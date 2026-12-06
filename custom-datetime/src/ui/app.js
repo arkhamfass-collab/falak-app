@@ -7,6 +7,7 @@ import engine from '../core/engine.js'
 import timeutil from '../core/timeutil.js'
 import reader from '../core/reader.js'
 import i18n from '../core/i18n.js'
+import geocode from '../core/geocode.js'
 import render from './render.js'
 
 // مفتاح تخزين مستقل كليا عن النسخة الأولى (../../index.html): كلا النسختين تُستضافان على نفس
@@ -20,6 +21,7 @@ const DEFAULT_STATE = {
   locMode: 'manual', // 'auto' | 'manual' - نبدأ يدويا بموقع افتراضي حتى يختار المستخدم تلقائيا
   autoCoords: null, // {lat, lon} من آخر تحديد تلقائي ناجح للموقع الجغرافي فقط (لا علاقة له بالمنطقة الزمنية - انظر detectLocation أدناه)
   autoTimeZone: null, // آخر منطقة زمنية اكتشفها الجهاز (لعرضها كمعلومة فقط - لا تُطبَّق تلقائيا أبدا، راجع applyDetectedPosition)
+  autoPlaceName: null, // اسم المكان التقريبي (ترميز عكسي) لآخر إحداثيات اكتُشفت - يُجلب من خدمة خارجية بعد نجاح التحديد، ويبقى null إن تعذّر ذلك (راجع src/core/geocode.js وapplyDetectedPosition)
   manualLat: 21.3891,
   manualLon: 39.8579,
   tzMode: 'offset', // 'tz' | 'offset' - مستقل كليا عن locMode (يُضبط يدويا دائما، تلبية لطلب فصل الاثنين)
@@ -406,6 +408,9 @@ function fillSettingsFormFromState () {
   document.getElementById('inCustomTime').value = `${pad2(c.hour)}:${pad2(c.minute)}:${pad2(c.second)}`
 
   document.querySelector(`input[name="locMode"][value="${state.locMode}"]`).checked = true
+  // نعيد بناء نص نتيجة "تحديد تلقائي" من الحالة المحفوظة (لا نتركه فارغا لمجرد إغلاق الإعدادات
+  // وإعادة فتحها) - دالة واحدة مشتركة مع applyDetectedPosition أدناه، راجع تعليقها.
+  document.getElementById('autoLocResult').textContent = buildAutoLocResultMessage(state.language)
   document.getElementById('inLat').value = state.manualLat
   document.getElementById('inLon').value = state.manualLon
   document.querySelector(`input[name="tzMode"][value="${state.tzMode}"]`).checked = true
@@ -570,6 +575,31 @@ function wireSignToggle (id) {
   syncSignButton(id)
 }
 
+// تتبُّع: الإحداثيات (إن وُجدت) التي يجري الآن فعليا جلب اسم مكان لها عبر خدمة الترميز العكسي -
+// null يعني لا طلب معلَّق حاليا. عمدا خارج state (ليس جزءا من البيانات المحفوظة، بل مجرد تفصيل
+// عرض لحظي لا معنى لحفظه عبر إعادة تحميل الصفحة)، ومشترك بين applyDetectedPosition
+// وfillSettingsFormFromState حتى يتّفقا دوما على عرض ملاحظة الانتظار من عدمه - بدل أن يطمس
+// أحدهما عرض الآخر (كما كشف اختبار فعلي: fillSettingsFormFromState كانت تطمس ملاحظة الانتظار
+// فور ظهورها لأنها لم تكن تعرف أن طلبا لا يزال معلَّقا).
+let pendingGeocodeCoords = null
+
+function isPlaceNameLookupPending () {
+  return pendingGeocodeCoords !== null
+}
+
+// يبني نص نتيجة "تحديد الموقع تلقائيا" من الحالة الحالية (الإحداثيات، اسم المكان التقريبي إن
+// تيسّر جلبه أو ملاحظة انتظار مؤقتة إن كان الجلب لا يزال معلَّقا، والمنطقة الزمنية المكتشَفة) -
+// يُستعمل من applyDetectedPosition أدناه فور نجاح التحديد، وأيضا من fillSettingsFormFromState
+// عند إعادة فتح الإعدادات لاحقا حتى لا تُفقَد النتيجة المعروضة بمجرد إغلاق النافذة وإعادة فتحها.
+function buildAutoLocResultMessage (lang) {
+  if (!state.autoCoords) return ''
+  let msg = i18n.t('geo.successTemplate', lang, { lat: state.autoCoords.lat.toFixed(4), lon: state.autoCoords.lon.toFixed(4) })
+  if (state.autoPlaceName) msg += i18n.t('geo.placeNameNote', lang, { place: state.autoPlaceName })
+  else if (isPlaceNameLookupPending()) msg += i18n.t('geo.resolvingPlaceName', lang)
+  if (state.autoTimeZone) msg += i18n.t('geo.detectedTzNote', lang, { tz: state.autoTimeZone })
+  return msg
+}
+
 // نجاح تحديد الموقع الجغرافي يحدّث الإحداثيات (ويُفعّل الوضع التلقائي للموقع) فقط - ولا يمسّ
 // المنطقة الزمنية مطلقا (لا state.tzMode ولا state.timeZone ولا state.utcOffsetHours) بناء على
 // طلب صريح لفصل الاثنين: "تحديد منطقة الزمنية يدويا بينما يمكن تحديد منطقة الجغرافية تلقائيا".
@@ -579,18 +609,41 @@ function applyDetectedPosition (pos, resultEl) {
   const lang = state.language
   state.locMode = 'auto' // نجاح التحديد يعني الالتزام بالوضع التلقائي للموقع الجغرافي فقط
   state.autoCoords = { lat: pos.coords.latitude, lon: pos.coords.longitude }
-  let detectedTz = null
-  try { detectedTz = Intl.DateTimeFormat().resolvedOptions().timeZone } catch (e) { detectedTz = null }
-  state.autoTimeZone = detectedTz // معلومة محفوظة للعرض فقط - راجع التعليق أعلاه
-  let msg = i18n.t('geo.successTemplate', lang, { lat: state.autoCoords.lat.toFixed(4), lon: state.autoCoords.lon.toFixed(4) })
-  if (detectedTz) msg += i18n.t('geo.detectedTzNote', lang, { tz: detectedTz })
-  resultEl.textContent = msg
+  // نُهمل اسم المكان السابق فورا (قد يخصّ موضعا مختلفا تماما) حتى ينجح جلب اسم جديد يطابق هذا
+  // الموضع تحديدا - لا نعرض أبدا اسم مكان قديم منسوبا بالخطأ إلى إحداثيات جديدة.
+  state.autoPlaceName = null
+  try { state.autoTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone } catch (e) { state.autoTimeZone = null }
+  const requestedLat = state.autoCoords.lat
+  const requestedLon = state.autoCoords.lon
+  pendingGeocodeCoords = { lat: requestedLat, lon: requestedLon } // قبل أول رسم أدناه - ليظهر "جارٍ تحديد اسم المكان" من اللحظة الأولى
+  resultEl.textContent = buildAutoLocResultMessage(lang)
   // لازم نُعيد مزامنة كل حقول النموذج مع الحالة الآن (بعد تحديث locMode أعلاه) - وإلا فسيقرأ
   // زر "حفظ" قيما قديمة من النموذج (وضعا يدويا سابقا مثلا) ويطمس التحديد التلقائي الذي تم للتو.
   // ملاحظة: هذا لا يمسّ حقول المنطقة الزمنية في النموذج أصلا - فهي لم تتغيّر في state لتبدأ.
   fillSettingsFormFromState()
   saveState()
   tick()
+
+  // اسم المكان (ترميز عكسي) تحسين إضافي اختياري عبر خدمة خارجية - لا يُعطّل أي مما سبق إن تعذّر
+  // (لا اتصال بالإنترنت، حظر من المتصفح، تجاوز حد الطلبات...)؛ تبقى الإحداثيات والمنطقة الزمنية
+  // المكتشَفة معروضتين وصحيحتين بصرف النظر عن نجاحه. راجع src/core/geocode.js.
+  geocode.reverseGeocode(requestedLat, requestedLon, lang).then((placeName) => {
+    // نُسقط "التعليق" لهذا الطلب بعينه فقط إن كان لا يزال هو المسجَّل فعلا - قد يكون طلب أحدث
+    // (نقرة ثانية على الزر) قد بدأ وتجاوزه، فنترك علمه هو ليُسقطه هو حين يستقر هو، لا نلمسه من هنا.
+    if (pendingGeocodeCoords && pendingGeocodeCoords.lat === requestedLat && pendingGeocodeCoords.lon === requestedLon) {
+      pendingGeocodeCoords = null
+    }
+    // نتجاهل نتيجة متأخرة لا تخص آخر موضع/وضع حاليا (بدّل المستخدم الوضع أو أعاد التحديد خلال الانتظار)
+    if (state.locMode !== 'auto' || !state.autoCoords ||
+        state.autoCoords.lat !== requestedLat || state.autoCoords.lon !== requestedLon) return
+    if (placeName) { state.autoPlaceName = placeName; saveState() }
+    resultEl.textContent = buildAutoLocResultMessage(state.language) // نعيد الرسم دوما هنا لإسقاط ملاحظة الانتظار، نجح جلب الاسم أم لا
+  }).catch(() => {
+    // geocode.reverseGeocode لا يرفض أصلا (يُرجع null دوما عند أي خطأ) - هذا احتياط إضافي فقط.
+    if (pendingGeocodeCoords && pendingGeocodeCoords.lat === requestedLat && pendingGeocodeCoords.lon === requestedLon) {
+      pendingGeocodeCoords = null
+    }
+  })
 }
 
 // رسالة تشخيصية بحسب رمز الخطأ (1=رفض الإذن، 2=تعذّر تحديد الموضع، 3=انتهاء الوقت) -
