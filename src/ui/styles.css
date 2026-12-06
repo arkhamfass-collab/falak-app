@@ -300,6 +300,23 @@ html[dir="ltr"] .field-row input.signed-decimal {
 .radio-row { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 10px; font-size: 13.5px; }
 .radio-row label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
 .modal-actions { display: flex; gap: 10px; margin-top: 16px; }
+
+/* نتائج البحث في "اختيار مدينة" (الموقع الجغرافي) - كل زر يمثّل مدينة واحدة من النتائج، بالضغط
+   عليه يُختار فورا (راجع selectCityFromCatalog في app.js) */
+.city-results-list { display: flex; flex-direction: column; gap: 4px; max-height: 240px; overflow-y: auto; margin-bottom: 10px; }
+.city-result-row {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-family: inherit;
+  font-size: 13px;
+  text-align: start;
+  cursor: pointer;
+}
+.city-result-row:hover { border-color: var(--accent); }
+.city-result-row:active { transform: translateY(1px); }
 /* تحري الهلال: بطاقات أيام مسح يالوب/عودة (عدد متغيّر، تُبنى ديناميكيا - انظر render.js) */
 .crescent-days { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
 .crescent-day {

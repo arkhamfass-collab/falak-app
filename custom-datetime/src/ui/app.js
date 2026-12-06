@@ -8,6 +8,7 @@ import timeutil from '../core/timeutil.js'
 import reader from '../core/reader.js'
 import i18n from '../core/i18n.js'
 import geocode from '../core/geocode.js'
+import cityCatalog from '../core/cityCatalog.js'
 import render from './render.js'
 
 // مفتاح تخزين مستقل كليا عن النسخة الأولى (../../index.html): كلا النسختين تُستضافان على نفس
@@ -24,6 +25,11 @@ const DEFAULT_STATE = {
   autoPlaceName: null, // اسم المكان التقريبي (ترميز عكسي) لآخر إحداثيات اكتُشفت - يُجلب من خدمة خارجية بعد نجاح التحديد، ويبقى null إن تعذّر ذلك (راجع src/core/geocode.js وapplyDetectedPosition)
   manualLat: 21.3891,
   manualLon: 39.8579,
+  // {number, continent, country, city, lat, lon, utcOffsetHours} آخر مدينة اختارها المستخدم من
+  // قاعدة بيانات مدن العالم (راجع src/core/cityCatalog.js) عبر وضع "اختيار مدينة" الثالث - خلافا
+  // لـ"auto"/"manual"، اختيار مدينة يضبط أيضا tzMode/utcOffsetHours تلقائيا من بيانات المدينة نفسها
+  // (قرار صريح من المستخدم بكسر استقلالية الموقع/التوقيت المعتادة هنا تحديدا، راجع selectCityFromCatalog)
+  selectedCity: null,
   tzMode: 'offset', // 'tz' | 'offset' - مستقل كليا عن locMode (يُضبط يدويا دائما، تلبية لطلب فصل الاثنين)
   timeZone: 'Asia/Riyadh',
   utcOffsetHours: 3,
@@ -87,6 +93,9 @@ function currentLocation () {
   if (state.locMode === 'auto' && state.autoCoords) {
     latDeg = state.autoCoords.lat
     lonEastDeg = state.autoCoords.lon
+  } else if (state.locMode === 'city' && state.selectedCity) {
+    latDeg = state.selectedCity.lat
+    lonEastDeg = state.selectedCity.lon
   } else {
     latDeg = Number(state.manualLat)
     lonEastDeg = Number(state.manualLon)
@@ -389,6 +398,10 @@ function openSettingsModal () {
   document.getElementById('settingsModal').classList.remove('hidden')
   fillSettingsFormFromState()
   populateVoiceSelect()
+  // تحميل مسبق هادئ لقاعدة مدن العالم (راجع cityCatalog.js) كلما فُتحت الإعدادات - بصرف النظر
+  // عن وضع الموقع الحالي - حتى تكون جاهزة فورا إن انتقل المستخدم إلى "اختيار مدينة" ليبحث؛
+  // لا ضرر في تجاهل الفشل هنا بصمت (ستُعاد المحاولة تلقائيا عند أول بحث فعلي، راجع onCitySearchInput)
+  cityCatalog.loadCities().catch(() => {})
 }
 function closeSettingsModal () {
   document.getElementById('settingsModal').classList.add('hidden')
@@ -413,6 +426,9 @@ function fillSettingsFormFromState () {
   document.getElementById('autoLocResult').textContent = buildAutoLocResultMessage(state.language)
   document.getElementById('inLat').value = state.manualLat
   document.getElementById('inLon').value = state.manualLon
+  // نعيد بناء نص "المدينة المختارة" من الحالة المحفوظة أيضا (نفس سبب autoLocResult أعلاه) -
+  // دالة واحدة مشتركة مع selectCityFromCatalog أدناه، راجع تعليقها.
+  document.getElementById('citySelectedResult').textContent = buildSelectedCityMessage(state.language)
   document.querySelector(`input[name="tzMode"][value="${state.tzMode}"]`).checked = true
   document.getElementById('inTzOffset').value = state.utcOffsetHours
   document.getElementById('inGnomon').value = state.gnomonCm
@@ -449,6 +465,7 @@ function updateSettingsVisibility () {
   const locMode = document.querySelector('input[name="locMode"]:checked').value
   document.getElementById('locAutoBlock').classList.toggle('hidden', locMode !== 'auto')
   document.getElementById('locManualBlock').classList.toggle('hidden', locMode !== 'manual')
+  document.getElementById('locCityBlock').classList.toggle('hidden', locMode !== 'city')
 
   // قسم المنطقة الزمنية مستقل كليا عن locMode أعلاه (لا يُخفى أبدا بسببه) - يظهر فقط حقل
   // الاسم أو حقل الإزاحة بحسب tzMode، تماما كما كان الحال سابقا، لكن القسم نفسه الآن ثابت الظهور.
@@ -717,6 +734,94 @@ function detectLocation () {
   )
 }
 
+// ------------------------- اختيار مدينة من قاعدة بيانات مدن العالم -------------------------
+// الوضع الثالث لتحديد الموقع (راجع settings.locModeCity): بحث في ٢٠٦٨ مدينة محمَّلة من
+// src/data/worldCities.json (عبر cityCatalog.js) بالاسم أو بالرقم في الجدول، ثم اختيار نتيجة
+// واحدة تُطبَّق فورا - تماما كنجاح "تحديد تلقائي" أعلاه، بصرف النظر عن زر "حفظ".
+
+// يبني نص "المدينة المختارة حاليا" من الحالة المحفوظة - يُستعمل من selectCityFromCatalog أدناه
+// فور الاختيار، وأيضا من fillSettingsFormFromState عند إعادة فتح الإعدادات لاحقا حتى لا يُفقَد
+// الاختيار المعروض بمجرد إغلاق النافذة وإعادة فتحها (بنفس منطق buildAutoLocResultMessage أعلاه).
+function buildSelectedCityMessage (lang) {
+  if (!state.selectedCity) return i18n.t('settings.citySelectedNone', lang)
+  const c = state.selectedCity
+  const offsetTxt = `UTC${c.utcOffsetHours >= 0 ? '+' : ''}${c.utcOffsetHours}`
+  return i18n.t('settings.citySelectedTemplate', lang, {
+    city: c.city,
+    country: c.country,
+    number: c.number,
+    lat: c.lat.toFixed(4),
+    lon: c.lon.toFixed(4),
+    offset: offsetTxt
+  }) + i18n.t('settings.cityTzAutoNote', lang)
+}
+
+function renderCityResults (records, lang) {
+  const container = document.getElementById('cityResultsList')
+  container.innerHTML = ''
+  if (records.length === 0) {
+    const p = document.createElement('p')
+    p.className = 'hint'
+    p.textContent = i18n.t('settings.cityNoResults', lang)
+    container.appendChild(p)
+    return
+  }
+  for (const c of records) {
+    const btn = document.createElement('button')
+    btn.type = 'button'
+    btn.className = 'city-result-row'
+    const offsetTxt = `UTC${c.utcOffsetHours >= 0 ? '+' : ''}${c.utcOffsetHours}`
+    btn.textContent = i18n.t('settings.cityResultTemplate', lang, {
+      city: c.city, country: c.country, number: c.number, offset: offsetTxt
+    })
+    btn.addEventListener('click', () => selectCityFromCatalog(c))
+    container.appendChild(btn)
+  }
+}
+
+// بحث حيّ أثناء الكتابة (بلا زر "بحث" منفصل) - نتجاهل نتيجة متأخرة لا تخص آخر نص مكتوب فعليا
+// (قارنوا مباشرة بقيمة الحقل الآن، لا بمتغيّر وسيط، فهذا أبسط ويحقق نفس الغرض) بدل إظهار نتائج
+// بحث قديمة لا تطابق ما يراه المستخدم مكتوبا حاليا في الحقل (سباق محتمل إن كتب بسرعة قبل اكتمال
+// أول تحميل لقاعدة المدن من الشبكة).
+function onCitySearchInput () {
+  const input = document.getElementById('inCitySearch')
+  const query = input.value
+  const lang = state.language
+  const container = document.getElementById('cityResultsList')
+  if (!query.trim()) { container.innerHTML = ''; return }
+  cityCatalog.loadCities().then((cities) => {
+    if (document.getElementById('inCitySearch').value !== query) return
+    renderCityResults(cityCatalog.searchCities(cities, query), state.language)
+  }).catch(() => {
+    if (document.getElementById('inCitySearch').value !== query) return
+    container.innerHTML = ''
+    const p = document.createElement('p')
+    p.className = 'hint'
+    p.textContent = i18n.t('settings.cityLoadError', lang)
+    container.appendChild(p)
+  })
+}
+
+// اختيار مدينة من نتائج البحث يُفعَّل فورا (بصرف النظر عن زر "حفظ" - تماما كنجاح "تحديد تلقائي"
+// في applyDetectedPosition أعلاه) ويضبط أيضا المنطقة الزمنية تلقائيا من بيانات المدينة نفسها
+// (tzMode='offset' وutcOffsetHours من سجلّها) - خلافا لاستقلالية الموقع/التوقيت الصارمة في وضعي
+// auto/manual، بناء على طلب صريح من المستخدم حين سُئل تحديدا عن هذه النقطة.
+function selectCityFromCatalog (record) {
+  state.locMode = 'city'
+  state.selectedCity = record
+  state.tzMode = 'offset'
+  state.utcOffsetHours = record.utcOffsetHours
+  document.getElementById('citySelectedResult').textContent = buildSelectedCityMessage(state.language)
+  // لازم نُعيد مزامنة كل حقول النموذج مع الحالة الآن (locMode/tzMode/utcOffsetHours تغيّرت جميعا) -
+  // وإلا فسيقرأ زر "حفظ" قيما قديمة من النموذج ويطمس هذا الاختيار الذي تم للتو.
+  fillSettingsFormFromState()
+  saveState()
+  tick()
+  if (lastCrescentSurvey && document.getElementById('tab-crescent').classList.contains('active')) {
+    computeAndRenderCrescent(true)
+  }
+}
+
 // تسجيل عامل خدمة (Service Worker) دفاعي: مطلوب في بعض المتصفحات كشرط لإمكانية "تثبيت" الصفحة
 // كتطبيق مستقل. التسجيل هنا بلا أي تأثير على وظائف التطبيق: إن فشل (مثلا لأن بيئة استضافة الصفحة
 // تحظره) يستمر كل شيء آخر في العمل بشكل طبيعي تماما - لذلك نتجاهل أي خطأ بصمت.
@@ -827,6 +932,7 @@ function wireEvents () {
   })
 
   document.getElementById('btnDetectLocation').addEventListener('click', detectLocation)
+  document.getElementById('inCitySearch').addEventListener('input', onCitySearchInput)
   ;['inLat', 'inLon', 'inTzOffset', 'inFajrAngle', 'inIshaAngle', 'inIsfarAngle'].forEach((id) => {
     wireSignedDecimalInput(id)
     wireSignToggle(id)

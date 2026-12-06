@@ -245,6 +245,7 @@
     <div class="radio-row">
       <label><input type="radio" name="locMode" value="auto" checked> <span data-i18n="settings.locModeAuto">تحديد تلقائي</span></label>
       <label><input type="radio" name="locMode" value="manual"> <span data-i18n="settings.locModeManual">إدخال يدوي</span></label>
+      <label><input type="radio" name="locMode" value="city"> <span data-i18n="settings.locModeCity">اختيار مدينة</span></label>
     </div>
 
     <div id="locAutoBlock">
@@ -267,6 +268,19 @@
           <input type="text" inputmode="decimal" pattern="-?[0-9]*\.?[0-9]*" class="signed-decimal" id="inLon" value="39.8579">
         </div>
       </div>
+    </div>
+
+    <!-- اختيار مدينة من قاعدة بيانات مدن العالم (٢٠٦٨ مدينة) بالاسم أو بالرقم في الجدول - راجع
+         src/core/cityCatalog.js وsrc/data/worldCities.json، وselectCityFromCatalog في app.js
+         لتفاصيل ضبط المنطقة الزمنية تلقائيا من المدينة المختارة (خلافا لوضعي auto/manual أعلاه). -->
+    <div id="locCityBlock" class="hidden">
+      <p class="hint" data-i18n="settings.cityModeHint">اختاروا مدينة من قاعدة بيانات مدن العالم...</p>
+      <div class="field-row">
+        <label data-i18n="settings.citySearchLabel">ابحثوا بالاسم أو بالرقم في الجدول</label>
+        <input type="text" id="inCitySearch" autocomplete="off" data-i18n-attr="placeholder:settings.citySearchPlaceholder" placeholder="مثلا: Jakarta أو 502">
+      </div>
+      <div id="cityResultsList" class="city-results-list"></div>
+      <p id="citySelectedResult" class="hint"></p>
     </div>
 
     <!-- المنطقة الزمنية: قسم مستقل تماما عن قسم الموقع الجغرافي أعلاه (تلقائيا كان أو يدويا) -
