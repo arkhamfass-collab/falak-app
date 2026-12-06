@@ -22,7 +22,16 @@ const DEFAULT_STATE = {
   locMode: 'manual', // 'auto' | 'manual' - نبدأ يدويا بموقع افتراضي حتى يختار المستخدم تلقائيا
   autoCoords: null, // {lat, lon} من آخر تحديد تلقائي ناجح للموقع الجغرافي فقط (لا علاقة له بالمنطقة الزمنية - انظر detectLocation أدناه)
   autoTimeZone: null, // آخر منطقة زمنية اكتشفها الجهاز (لعرضها كمعلومة فقط - لا تُطبَّق تلقائيا أبدا، راجع applyDetectedPosition)
-  autoPlaceName: null, // اسم المكان التقريبي (ترميز عكسي) لآخر إحداثيات اكتُشفت - يُجلب من خدمة خارجية بعد نجاح التحديد، ويبقى null إن تعذّر ذلك (راجع src/core/geocode.js وapplyDetectedPosition)
+  autoPlaceName: null, // اسم المكان التقريبي (ترميز عكسي) لآخر إحداثيات اكتُشفت - يُجلب من خدمة خارجية بعد نجاح التحديد، ويبقى null إن تعذّر ذلك أو وُجدت مطابقة في قاعدة بياناتنا (راجع src/core/geocode.js وapplyDetectedPosition)
+  // {number, continent, country, city, lat, lon, utcOffsetHours} سجل من قاعدة بيانات مدن العالم
+  // (راجع src/core/cityCatalog.js) إن طابقت إحداثيات آخر تحديد تلقائي مدينةً نعرفها فعلا بدقة كافية
+  // (راجع CATALOG_MATCH_MAX_KM أدناه) - له الأولوية على autoPlaceName عند العرض (مطابقة واثقة من
+  // قاعدتنا الخاصة أدق من تخمين خدمة خارجية)؛ يبقى null إن لم تُوجد مطابقة قريبة كفاية، فنلجأ حينها
+  // لخدمة الترميز العكسي الخارجية كالمعتاد. بطلب صريح من المستخدم بعد ملاحظته أن قريته نفسها موجودة
+  // أصلا في الجدول. لا علاقة له البتة بـselectedCity (ذاك من اختيار المستخدم اليدوي الصريح عبر وضع
+  // "اختيار مدينة"، ويضبط المنطقة الزمنية أيضا - هذا مجرد تحسين اسم عرض ضمن وضع "تحديد تلقائي" نفسه،
+  // لا يُغيّر locMode ولا يمسّ المنطقة الزمنية إطلاقا).
+  autoMatchedCity: null,
   manualLat: 21.3891,
   manualLon: 39.8579,
   // {number, continent, country, city, lat, lon, utcOffsetHours} آخر مدينة اختارها المستخدم من
@@ -611,7 +620,10 @@ function isPlaceNameLookupPending () {
 function buildAutoLocResultMessage (lang) {
   if (!state.autoCoords) return ''
   let msg = i18n.t('geo.successTemplate', lang, { lat: state.autoCoords.lat.toFixed(4), lon: state.autoCoords.lon.toFixed(4) })
-  if (state.autoPlaceName) msg += i18n.t('geo.placeNameNote', lang, { place: state.autoPlaceName })
+  if (state.autoMatchedCity) {
+    const c = state.autoMatchedCity
+    msg += i18n.t('geo.placeNameCatalogNote', lang, { city: c.city, country: c.country, number: c.number })
+  } else if (state.autoPlaceName) msg += i18n.t('geo.placeNameNote', lang, { place: state.autoPlaceName })
   else if (isPlaceNameLookupPending()) msg += i18n.t('geo.resolvingPlaceName', lang)
   if (state.autoTimeZone) msg += i18n.t('geo.detectedTzNote', lang, { tz: state.autoTimeZone })
   return msg
@@ -622,13 +634,22 @@ function buildAutoLocResultMessage (lang) {
 // طلب صريح لفصل الاثنين: "تحديد منطقة الزمنية يدويا بينما يمكن تحديد منطقة الجغرافية تلقائيا".
 // نكتشف منطقة الجهاز الزمنية المحتملة لعرضها كمعلومة مفيدة فقط (قد تساعد المستخدم على ضبطها
 // يدويا بنفسه في قسم "المنطقة الزمنية" المستقل) لكن لا نطبّقها أبدا من تلقاء أنفسنا.
+// حدّ المسافة (كم) الذي دونه نعتبر إحداثيات "تحديد تلقائي" مطابقة بثقة لمدينة في قاعدة بياناتنا
+// الخاصة (src/data/worldCities.json)، فنعرض اسمها هي مباشرة بدل اللجوء لخدمة ترميز عكسي خارجية.
+// اختيرت القيمة بعد فحص فعلي لتباعد الجدول (٢٠٦٨ مدينة حول العالم): متوسط أقرب-جار بين مدينتين
+// مختلفتين فيه نحو ٧٢ كم، وأقل من ٣٪ من المدن لها جارة أخرى في الجدول أقرب من ٥كم - فحدّ ٥كم ضيق
+// بما يكفي عمليا ليعني "أنتم في هذه المدينة/القرية فعلا تقريبا" (يتسع لعدم دقة GPS وفارق بسيط بين
+// مركز القرية المسجَّل والموضع الفعلي) دون خطر مطابقة قرية مجاورة مختلفة باسم آخر في الجدول.
+const CATALOG_MATCH_MAX_KM = 5
+
 function applyDetectedPosition (pos, resultEl) {
   const lang = state.language
   state.locMode = 'auto' // نجاح التحديد يعني الالتزام بالوضع التلقائي للموقع الجغرافي فقط
   state.autoCoords = { lat: pos.coords.latitude, lon: pos.coords.longitude }
-  // نُهمل اسم المكان السابق فورا (قد يخصّ موضعا مختلفا تماما) حتى ينجح جلب اسم جديد يطابق هذا
-  // الموضع تحديدا - لا نعرض أبدا اسم مكان قديم منسوبا بالخطأ إلى إحداثيات جديدة.
+  // نُهمل اسم المكان/المدينة المطابقة السابقين فورا (قد يخصّان موضعا مختلفا تماما) حتى تنجح مطابقة أو
+  // جلب اسم جديد يطابق هذا الموضع تحديدا - لا نعرض أبدا اسم مكان قديم منسوبا بالخطأ إلى إحداثيات جديدة.
   state.autoPlaceName = null
+  state.autoMatchedCity = null
   try { state.autoTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone } catch (e) { state.autoTimeZone = null }
   const requestedLat = state.autoCoords.lat
   const requestedLon = state.autoCoords.lon
@@ -641,26 +662,47 @@ function applyDetectedPosition (pos, resultEl) {
   saveState()
   tick()
 
-  // اسم المكان (ترميز عكسي) تحسين إضافي اختياري عبر خدمة خارجية - لا يُعطّل أي مما سبق إن تعذّر
-  // (لا اتصال بالإنترنت، حظر من المتصفح، تجاوز حد الطلبات...)؛ تبقى الإحداثيات والمنطقة الزمنية
-  // المكتشَفة معروضتين وصحيحتين بصرف النظر عن نجاحه. راجع src/core/geocode.js.
-  geocode.reverseGeocode(requestedLat, requestedLon, lang).then((placeName) => {
-    // نُسقط "التعليق" لهذا الطلب بعينه فقط إن كان لا يزال هو المسجَّل فعلا - قد يكون طلب أحدث
-    // (نقرة ثانية على الزر) قد بدأ وتجاوزه، فنترك علمه هو ليُسقطه هو حين يستقر هو، لا نلمسه من هنا.
+  // نُسقط "التعليق" لهذا الطلب بعينه فقط إن كان لا يزال هو المسجَّل فعلا - قد يكون طلب أحدث (نقرة
+  // ثانية على الزر) قد بدأ وتجاوزه، فنترك علمه هو ليُسقطه هو حين يستقر هو، لا نلمسه من هنا.
+  function clearPendingForThisRequest () {
     if (pendingGeocodeCoords && pendingGeocodeCoords.lat === requestedLat && pendingGeocodeCoords.lon === requestedLon) {
       pendingGeocodeCoords = null
     }
-    // نتجاهل نتيجة متأخرة لا تخص آخر موضع/وضع حاليا (بدّل المستخدم الوضع أو أعاد التحديد خلال الانتظار)
-    if (state.locMode !== 'auto' || !state.autoCoords ||
-        state.autoCoords.lat !== requestedLat || state.autoCoords.lon !== requestedLon) return
-    if (placeName) { state.autoPlaceName = placeName; saveState() }
-    resultEl.textContent = buildAutoLocResultMessage(state.language) // نعيد الرسم دوما هنا لإسقاط ملاحظة الانتظار، نجح جلب الاسم أم لا
-  }).catch(() => {
-    // geocode.reverseGeocode لا يرفض أصلا (يُرجع null دوما عند أي خطأ) - هذا احتياط إضافي فقط.
-    if (pendingGeocodeCoords && pendingGeocodeCoords.lat === requestedLat && pendingGeocodeCoords.lon === requestedLon) {
-      pendingGeocodeCoords = null
-    }
-  })
+  }
+  // نتجاهل نتيجة متأخرة لا تخص آخر موضع/وضع حاليا (بدّل المستخدم الوضع أو أعاد التحديد خلال الانتظار)
+  function isStaleRequest () {
+    return state.locMode !== 'auto' || !state.autoCoords ||
+      state.autoCoords.lat !== requestedLat || state.autoCoords.lon !== requestedLon
+  }
+
+  // اسم المكان تحسين إضافي اختياري لا يُعطّل أي مما سبق إن تعذّر كليا (لا اتصال، حظر من المتصفح...)؛
+  // تبقى الإحداثيات والمنطقة الزمنية المكتشَفة معروضتين وصحيحتين بصرف النظر عنه. نحاول أولا مطابقة
+  // الإحداثيات مع قاعدة مدننا الخاصة (أدق من أي تخمين خارجي حين تُوجد مطابقة قريبة كفاية - راجع
+  // CATALOG_MATCH_MAX_KM أعلاه)، ولا نلجأ لخدمة الترميز العكسي الخارجية (src/core/geocode.js) إلا
+  // إن لم تُوجد مثل هذه المطابقة أو تعذّر تحميل قاعدة المدن نفسها.
+  cityCatalog.loadCities()
+    .then((cities) => cityCatalog.findNearestCity(cities, requestedLat, requestedLon))
+    .catch(() => null)
+    .then((nearest) => {
+      if (isStaleRequest()) { clearPendingForThisRequest(); return }
+      if (nearest && nearest.distanceKm <= CATALOG_MATCH_MAX_KM) {
+        state.autoMatchedCity = nearest.city
+        saveState()
+        resultEl.textContent = buildAutoLocResultMessage(state.language)
+        clearPendingForThisRequest()
+        return
+      }
+      return geocode.reverseGeocode(requestedLat, requestedLon, lang).then((placeName) => {
+        if (isStaleRequest()) { clearPendingForThisRequest(); return }
+        if (placeName) { state.autoPlaceName = placeName; saveState() }
+        resultEl.textContent = buildAutoLocResultMessage(state.language) // نعيد الرسم دوما هنا لإسقاط ملاحظة الانتظار، نجح جلب الاسم أم لا
+        clearPendingForThisRequest()
+      })
+    })
+    .catch(() => {
+      // geocode.reverseGeocode لا يرفض أصلا (يُرجع null دوما عند أي خطأ) - هذا احتياط إضافي فقط.
+      clearPendingForThisRequest()
+    })
 }
 
 // رسالة تشخيصية بحسب رمز الخطأ (1=رفض الإذن، 2=تعذّر تحديد الموضع، 3=انتهاء الوقت) -

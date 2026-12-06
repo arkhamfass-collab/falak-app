@@ -43,6 +43,44 @@ function byNumber (cities, n) {
   return cities.find((c) => c.number === n) || null
 }
 
+const EARTH_RADIUS_KM = 6371
+
+function toRad (deg) {
+  return (deg * Math.PI) / 180
+}
+
+/** المسافة بالكيلومترات بين نقطتين (صيغة Haversine) - تُهمل الارتفاع، كافية جدا لمطابقة مدينة. */
+function haversineKm (lat1, lon1, lat2, lon2) {
+  const dLat = toRad(lat2 - lat1)
+  const dLon = toRad(lon2 - lon1)
+  const a = Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2
+  return 2 * EARTH_RADIUS_KM * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
+}
+
+/**
+ * يبحث عن أقرب مدينة في cities إلى إحداثيات (latDeg, lonDeg) معطاة - يُستعمل لمطابقة إحداثيات
+ * "تحديد الموقع تلقائيا" مع قاعدة بياناتنا نفسها (بدل أو قبل اللجوء لخدمة ترميز عكسي خارجية)،
+ * فإن كانت إحداثيات المستخدم قريبة جدا من مدينة نعرفها فعلا، نعرض اسمها هي مباشرة بثقة تامة -
+ * بطلب صريح من المستخدم بعد ملاحظته أن قريته نفسها موجودة أصلا في الجدول. راجع app.js:
+ * applyDetectedPosition لحدّ المسافة المعتمَد ولماذا (CATALOG_MATCH_MAX_KM).
+ * يُرجع {city, distanceKm} لأقرب سجل (مهما بعدت المسافة) أو null إن كانت cities فارغة - تحديد
+ * "قريب بما يكفي" من عدمه متروك كليا للمستدعي عبر مقارنة distanceKm بحدّه الخاص.
+ */
+export function findNearestCity (cities, latDeg, lonDeg) {
+  if (!Array.isArray(cities) || cities.length === 0) return null
+  let best = null
+  let bestDist = Infinity
+  for (const c of cities) {
+    const d = haversineKm(latDeg, lonDeg, c.lat, c.lon)
+    if (d < bestDist) {
+      bestDist = d
+      best = c
+    }
+  }
+  return best ? { city: best, distanceKm: bestDist } : null
+}
+
 /**
  * يبحث في cities عن rawQuery: إن كانت كلها أرقاما (بعد إزالة الفراغات) تُعامَل رقما صريحا لمدينة
  * واحدة بعينها (مطابقة تامة لرقمها في الجدول، ١ إلى ٢٠٦٨) - وإلا تُعامَل جزءا من اسم مدينة، فنرجّح
@@ -74,4 +112,4 @@ export function searchCities (cities, rawQuery, limit = 40) {
   return ranked.slice(0, limit).map((r) => r.c)
 }
 
-export default { loadCities, searchCities }
+export default { loadCities, searchCities, findNearestCity }
