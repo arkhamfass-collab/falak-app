@@ -137,7 +137,11 @@ export function renderSun (root, r, localPartsFn, lang = 'ar') {
   setByDataF(root, 'sun.eq.dec', format.formatDMS(s.equatorial.declinationDeg, { showPlus: true }))
   setByDataF(root, 'sun.hz.alt', format.formatDMS(s.horizontal.altitudeDeg, { showPlus: true }))
   setByDataF(root, 'sun.hz.az', format.formatDMS(s.horizontal.azimuthDeg))
-  setByDataF(root, 'sun.hz.ha', format.formatHMS(s.horizontal.hourAngleDeg / 15, { showPlus: true }))
+  // الزاوية الساعية مُخزَّنة موقَّعة (±١٨٠°) داخليا لأن الإشارة ضرورية لحساب الشروق/العبور/الغروب
+  // (انظر riseSetUtil.findDayCrossings) - لكن للعرض وحده نُطبِّعها إلى ٠-٣٦٠° (كما فعلنا للمطلع
+  // المستقيم أعلاه تماما، ونظير اصطلاح SkyMap وغيره من تطبيقات الفلك) فتُعرض كساعة نجمية-الطابع
+  // دوما موجبة (٠-٢٤سا) بدل سالبة قبل الزوال، بطلب المستخدم صراحة (بلاغ 2026-12-06).
+  setByDataF(root, 'sun.hz.ha', format.formatHMS(format.normalizeDeg360(s.horizontal.hourAngleDeg) / 15))
   setByDataF(root, 'sun.rts.rise', fmtClockOrDash(s.riseTransitSet.riseDate, localPartsFn))
   setByDataF(root, 'sun.rts.transit', fmtClockOrDash(s.riseTransitSet.transitDate, localPartsFn))
   setByDataF(root, 'sun.rts.set', fmtClockOrDash(s.riseTransitSet.setDate, localPartsFn))
@@ -182,7 +186,9 @@ export function renderMoon (root, r, localPartsFn, lang = 'ar') {
   setByDataF(root, 'moon.eq.dec', format.formatDMS(m.equatorial.declinationDeg, { showPlus: true }))
   setByDataF(root, 'moon.hz.alt', format.formatDMS(m.horizontal.altitudeDeg, { showPlus: true }))
   setByDataF(root, 'moon.hz.az', format.formatDMS(m.horizontal.azimuthDeg))
-  setByDataF(root, 'moon.hz.ha', format.formatHMS(m.horizontal.hourAngleDeg / 15, { showPlus: true }))
+  // نفس تطبيع الزاوية الساعية إلى ٠-٣٦٠° للعرض فقط (لا تُغيَّر القيمة الموقَّعة الداخلية) - انظر
+  // التعليق المفصَّل على sun.hz.ha أعلاه لنفس السبب والمصدر (بلاغ المستخدم 2026-12-06).
+  setByDataF(root, 'moon.hz.ha', format.formatHMS(format.normalizeDeg360(m.horizontal.hourAngleDeg) / 15))
   setByDataF(root, 'moon.rts.rise', fmtClockOrDash(m.riseTransitSet.riseDate, localPartsFn))
   setByDataF(root, 'moon.rts.transit', fmtClockOrDash(m.riseTransitSet.transitDate, localPartsFn))
   setByDataF(root, 'moon.rts.set', fmtClockOrDash(m.riseTransitSet.setDate, localPartsFn))
