@@ -32,6 +32,11 @@ const DEFAULT_STATE = {
   // "اختيار مدينة"، ويضبط المنطقة الزمنية أيضا - هذا مجرد تحسين اسم عرض ضمن وضع "تحديد تلقائي" نفسه،
   // لا يُغيّر locMode ولا يمسّ المنطقة الزمنية إطلاقا).
   autoMatchedCity: null,
+  // نصف قطر دقة الموضع بالأمتار كما أعلنه المتصفح (pos.coords.accuracy، عادة ثقة ٩٥٪) لآخر "تحديد
+  // تلقائي" ناجح - يبقى null إن لم يُبلِّغ المتصفح عن قيمة صالحة. يُعرض للمستخدم كمعلومة تشخيصية
+  // مباشرة (دقة ضعيفة ملحوظة = غالبا تحديد تقريبي عبر الشبكة/الأبراج لا GPS حقيقي)، ويُستعمَل أيضا
+  // لتوسيع حدّ مطابقة قاعدة مدننا تناسبيا معه - راجع catalogMatchThresholdKm أدناه.
+  autoAccuracyM: null,
   manualLat: 21.3891,
   manualLon: 39.8579,
   // {number, continent, country, city, lat, lon, utcOffsetHours} آخر مدينة اختارها المستخدم من
@@ -620,6 +625,10 @@ function isPlaceNameLookupPending () {
 function buildAutoLocResultMessage (lang) {
   if (!state.autoCoords) return ''
   let msg = i18n.t('geo.successTemplate', lang, { lat: state.autoCoords.lat.toFixed(4), lon: state.autoCoords.lon.toFixed(4) })
+  if (typeof state.autoAccuracyM === 'number' && isFinite(state.autoAccuracyM) && state.autoAccuracyM > 0) {
+    msg += i18n.t('geo.accuracyNote', lang, { accuracy: formatAccuracyText(state.autoAccuracyM, lang) })
+    if (state.autoAccuracyM > LOW_ACCURACY_TIP_THRESHOLD_M) msg += i18n.t('geo.lowAccuracyTip', lang)
+  }
   if (state.autoMatchedCity) {
     const c = state.autoMatchedCity
     msg += i18n.t('geo.placeNameCatalogNote', lang, { city: c.city, country: c.country, number: c.number })
@@ -641,11 +650,49 @@ function buildAutoLocResultMessage (lang) {
 // بما يكفي عمليا ليعني "أنتم في هذه المدينة/القرية فعلا تقريبا" (يتسع لعدم دقة GPS وفارق بسيط بين
 // مركز القرية المسجَّل والموضع الفعلي) دون خطر مطابقة قرية مجاورة مختلفة باسم آخر في الجدول.
 const CATALOG_MATCH_MAX_KM = 5
+// بلاغ مستخدم حقيقي (ديسمبر ٢٠٢٦): ظهر اسم مكان خارجي خاطئ (محلة مجاورة لا قريته بعينها) رغم أن
+// قريته فعلا مسجَّلة في جدولنا - والسبب ليس قصورا في الجدول أو خدمة الترميز العكسي، بل أن المتصفح
+// أرجع موضعا تقريبيا (نصف قطر دقة عدة كيلومترات، غالبا تحديد عبر الشبكة/الأبراج لا GPS حقيقي، وقد
+// يعود لإذن "موقع تقريبي" بدل "دقيق" للمتصفح تحديدا من إعدادات نظام الجهاز) أبعد من حدّ ٥كم الثابت.
+// حدّ ٥كم يبقى الافتراضي الآمن دوما، لكن نُوسِّعه تناسبيا مع نصف قطر الدقة المُعلَن نفسه (إن وُجد)
+// حتى سقف أقصى - أقل بكثير من ٧٢كم (متوسط أقرب-جار بين مدينتين مختلفتين في الجدول، أعلاه) فلا خطر
+// مطابقة قرية مجاورة خاطئة حتى عند التوسيع. راجع catalogMatchThresholdKm وapplyDetectedPosition.
+const CATALOG_MATCH_ACCURACY_CAP_KM = 25
+// نصف قطر دقة (بالأمتار) نعتبر تجاوزه "ضعيفا بما يستحق تنبيه" المستخدم لمراجعة إذن الموقع - GPS
+// حقيقي بإشارة جيدة يُعطي عادة دقة من بضع أمتار إلى بضع مئات الأمتار، فتجاوز ٣كم مؤشر قوي على تحديد
+// تقريبي (شبكة/أبراج) لا GPS فعلي، بصرف النظر عن أي مطابقة لاحقة مع قاعدة مدننا.
+const LOW_ACCURACY_TIP_THRESHOLD_M = 3000
+
+/** حدّ مطابقة قاعدة مدننا (كم) الفعلي لنصف قطر دقة معطى (بالأمتار): يتسع مع الدقة المُعلَنة نفسها
+ * (كلما اتسع نصف قطر عدم اليقين، اتسع حدّ القبول تناسبيا معه منطقيا) لكن بين حدّين: لا يقلّ أبدا عن
+ * CATALOG_MATCH_MAX_KM الثابت (حتى مع دقة ممتازة)، ولا يتجاوز أبدا CATALOG_MATCH_ACCURACY_CAP_KM
+ * (حتى مع دقة سيئة جدا) تفاديا لمطابقة واثقة خاطئة حين تكون الدقة ضعيفة جدا. قيمة غير صالحة
+ * (null أو NaN أو سالبة) تُعامَل كعدم توفر معلومة دقة، فيُستعمَل الحدّ الثابت وحده كسابقا تماما. */
+function catalogMatchThresholdKm (accuracyM) {
+  if (typeof accuracyM !== 'number' || !isFinite(accuracyM) || accuracyM <= 0) return CATALOG_MATCH_MAX_KM
+  const accuracyKm = accuracyM / 1000
+  return Math.min(CATALOG_MATCH_ACCURACY_CAP_KM, Math.max(CATALOG_MATCH_MAX_KM, accuracyKm))
+}
+
+/** يُنسِّق نصف قطر الدقة لعرضه للمستخدم: بالأمتار إن كان أقل من كم واحد، وإلا بالكيلومترات برقم
+ * عشري واحد - يبقى مقروءا مختصرا بصرف النظر عن حجم القيمة (قد تبلغ عشرات الكيلومترات أحيانا مع
+ * تحديد تقريبي جدا عبر الشبكة لا GPS). */
+function formatAccuracyText (accuracyM, lang) {
+  if (accuracyM < 1000) {
+    const m = Math.round(accuracyM)
+    return lang === 'fr' ? `${m} m` : `${m} م`
+  }
+  const km = (accuracyM / 1000).toFixed(1)
+  return lang === 'fr' ? `${km} km` : `${km} كم`
+}
 
 function applyDetectedPosition (pos, resultEl) {
   const lang = state.language
   state.locMode = 'auto' // نجاح التحديد يعني الالتزام بالوضع التلقائي للموقع الجغرافي فقط
   state.autoCoords = { lat: pos.coords.latitude, lon: pos.coords.longitude }
+  state.autoAccuracyM = (typeof pos.coords.accuracy === 'number' && isFinite(pos.coords.accuracy) && pos.coords.accuracy > 0)
+    ? pos.coords.accuracy
+    : null
   // نُهمل اسم المكان/المدينة المطابقة السابقين فورا (قد يخصّان موضعا مختلفا تماما) حتى تنجح مطابقة أو
   // جلب اسم جديد يطابق هذا الموضع تحديدا - لا نعرض أبدا اسم مكان قديم منسوبا بالخطأ إلى إحداثيات جديدة.
   state.autoPlaceName = null
@@ -653,6 +700,7 @@ function applyDetectedPosition (pos, resultEl) {
   try { state.autoTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone } catch (e) { state.autoTimeZone = null }
   const requestedLat = state.autoCoords.lat
   const requestedLon = state.autoCoords.lon
+  const requestedAccuracyM = state.autoAccuracyM
   pendingGeocodeCoords = { lat: requestedLat, lon: requestedLon } // قبل أول رسم أدناه - ليظهر "جارٍ تحديد اسم المكان" من اللحظة الأولى
   resultEl.textContent = buildAutoLocResultMessage(lang)
   // لازم نُعيد مزامنة كل حقول النموذج مع الحالة الآن (بعد تحديث locMode أعلاه) - وإلا فسيقرأ
@@ -677,15 +725,16 @@ function applyDetectedPosition (pos, resultEl) {
 
   // اسم المكان تحسين إضافي اختياري لا يُعطّل أي مما سبق إن تعذّر كليا (لا اتصال، حظر من المتصفح...)؛
   // تبقى الإحداثيات والمنطقة الزمنية المكتشَفة معروضتين وصحيحتين بصرف النظر عنه. نحاول أولا مطابقة
-  // الإحداثيات مع قاعدة مدننا الخاصة (أدق من أي تخمين خارجي حين تُوجد مطابقة قريبة كفاية - راجع
-  // CATALOG_MATCH_MAX_KM أعلاه)، ولا نلجأ لخدمة الترميز العكسي الخارجية (src/core/geocode.js) إلا
-  // إن لم تُوجد مثل هذه المطابقة أو تعذّر تحميل قاعدة المدن نفسها.
+  // الإحداثيات مع قاعدة مدننا الخاصة (أدق من أي تخمين خارجي حين تُوجد مطابقة قريبة كفاية - حدّها
+  // يتّسع تناسبيا مع نصف قطر دقة الموضع المُعلَن، راجع catalogMatchThresholdKm أعلاه)، ولا نلجأ
+  // لخدمة الترميز العكسي الخارجية (src/core/geocode.js) إلا إن لم تُوجد مثل هذه المطابقة أو تعذّر
+  // تحميل قاعدة المدن نفسها.
   cityCatalog.loadCities()
     .then((cities) => cityCatalog.findNearestCity(cities, requestedLat, requestedLon))
     .catch(() => null)
     .then((nearest) => {
       if (isStaleRequest()) { clearPendingForThisRequest(); return }
-      if (nearest && nearest.distanceKm <= CATALOG_MATCH_MAX_KM) {
+      if (nearest && nearest.distanceKm <= catalogMatchThresholdKm(requestedAccuracyM)) {
         state.autoMatchedCity = nearest.city
         saveState()
         resultEl.textContent = buildAutoLocResultMessage(state.language)
