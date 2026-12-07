@@ -605,15 +605,71 @@ export function buildNarrationScriptArabic (r, localPartsFn) {
   return sections.join('\n\n')
 }
 
+// ------------------------- قراءة الموقع الجغرافي وفرق التوقيت (مقدمة القراءة) -------------------------
+// طلب المستخدم: تذكر القراءة الصوتية موقعكم الجغرافي (خط العرض وخط الطول) وفرق التوقيت (الشقة
+// الساعية) عن التوقيت العالمي، قبل البدء في قراءة الوقت والتاريخ وبيانات الشمس والقمر - حتى يعرف
+// من يستمع (لا يرى الشاشة بالضرورة) فورا عن أي موقع وتوقيت تتحدث كل البيانات التالية، خصوصا أن
+// التطبيق يدعم عدة طرق لتحديد الموقع (تلقائي/يدوي/اختيار مدينة) وقد يسافر المستخدم بين مواضع عدة.
+// اسم الموقع (إن وُجد) لا يأتي من r (محرك الحساب لا يعرف أسماء الأماكن إطلاقا) بل يُمرَّر من app.js
+// مباشرة (راجع currentLocationName هناك) - يبقى null في وضع "إدخال يدوي" أو حين لا يتوفر اسم بعد.
+
+/** يحوّل فرق التوقيت عن التوقيت العالمي (بالساعات، قد يكون كسريا) إلى عبارة عربية مقروءة، بلا
+ * اختصار "UTC" اللاتيني (يصعب نطقه آليا أو يُنطق خطأ) - "التوقيت العالمي" فقط، كبقية هذا الملف. */
+function utcOffsetToArabicWords (utcOffsetHours) {
+  if (!Number.isFinite(utcOffsetHours)) return 'غير متوفر'
+  if (utcOffsetHours === 0) return 'بلا أي فرق عن التوقيت العالمي (بتوقيت غرينتش نفسه)'
+  const magnitude = hoursDecimalToArabicDuration(Math.abs(utcOffsetHours))
+  return utcOffsetHours > 0
+    ? `بفرق توقيت قدره ${magnitude}، متقدما على التوقيت العالمي`
+    : `بفرق توقيت قدره ${magnitude}، متأخرا عن التوقيت العالمي`
+}
+
+/** يبني جملة الافتتاح المقروءة: اسم الموقع إن وُجد، ثم خط العرض وخط الطول (بصيغة الدرجات-الدقائق-
+ * الثواني المعتادة في هذا الملف)، ثم فرق التوقيت - تُقال قبل أي قراءة أخرى (راجع buildNarrationScript). */
+export function buildLocationIntroArabic (location, utcOffsetHours, placeName) {
+  const latWords = dmsToArabicWords(location.latDeg, 'latitude')
+  const lonWords = dmsToArabicWords(location.lonEastDeg, 'longitude')
+  const offsetWords = utcOffsetToArabicWords(utcOffsetHours)
+  const core = `موقعكم الحالي عند خط عرض ${latWords}، وخط طول ${lonWords}، ${offsetWords}.`
+  return placeName ? `${placeName}. ${core}` : core
+}
+
+/** نظير utcOffsetToArabicWords بالفرنسية */
+function utcOffsetToFrenchWords (utcOffsetHours) {
+  if (!Number.isFinite(utcOffsetHours)) return 'non disponible'
+  if (utcOffsetHours === 0) return "sans aucun décalage par rapport au temps universel (à l'heure de Greenwich)"
+  const magnitude = hoursDecimalToFrenchDuration(Math.abs(utcOffsetHours))
+  return utcOffsetHours > 0
+    ? `en avance de ${magnitude} sur le temps universel`
+    : `en retard de ${magnitude} sur le temps universel`
+}
+
+/** نظير buildLocationIntroArabic بالفرنسية */
+export function buildLocationIntroFrench (location, utcOffsetHours, placeName) {
+  const latWords = dmsToFrenchWords(location.latDeg, 'latitude')
+  const lonWords = dmsToFrenchWords(location.lonEastDeg, 'longitude')
+  const offsetWords = utcOffsetToFrenchWords(utcOffsetHours)
+  const core = `Votre position actuelle est à une latitude de ${latWords}, et une longitude de ${lonWords}, ${offsetWords}.`
+  return placeName ? `${placeName}. ${core}` : core
+}
+
 /**
  * يبني نص القراءة الكامل باللغة المطلوبة (عربي افتراضيا، أو فرنسي) - نقطة الدخول الموحَّدة
- * التي يستعملها app.js، فلا يحتاج استدعاؤها إلى معرفة وجود نسختين منفصلتين داخليا.
+ * التي يستعملها app.js، فلا يحتاج استدعاؤها إلى معرفة وجود نسختين منفصلتين داخليا. تبدأ دوما
+ * بجملة الموقع/الإحداثيات/فرق التوقيت (placeName اختياري: اسم الموقع الحالي إن توفر من app.js،
+ * null في وضع الإدخال اليدوي أو حين لا يتوفر اسم بعد) - بطلب المستخدم صراحة: تُذكر هذه المعطيات
+ * قبل البدء في قراءة الوقت والتاريخ وبيانات الشمس والقمر.
  * @param {ReturnType<import('./engine.js').computeAll>} r
  * @param {(utcDate:Date)=>{year:number,month:number,day:number,hour:number,minute:number,second:number}} localPartsFn
  * @param {'ar'|'fr'} [lang='ar']
+ * @param {string|null} [placeName=null]
  */
-export function buildNarrationScript (r, localPartsFn, lang = 'ar') {
-  return lang === 'fr' ? buildNarrationScriptFrench(r, localPartsFn) : buildNarrationScriptArabic(r, localPartsFn)
+export function buildNarrationScript (r, localPartsFn, lang = 'ar', placeName = null) {
+  const intro = lang === 'fr'
+    ? buildLocationIntroFrench(r.location, r.time.utcOffsetHours, placeName)
+    : buildLocationIntroArabic(r.location, r.time.utcOffsetHours, placeName)
+  const body = lang === 'fr' ? buildNarrationScriptFrench(r, localPartsFn) : buildNarrationScriptArabic(r, localPartsFn)
+  return intro + '\n\n' + body
 }
 
 // ------------------------- قراءة تحري الهلال (كل أيام المسح دفعة واحدة) -------------------------

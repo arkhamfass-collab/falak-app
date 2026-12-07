@@ -952,6 +952,32 @@ function currentSpeechOptions () {
   }
 }
 
+// اسم الموقع الحالي (إن وُجد) ليُقال في مقدمة القراءة الصوتية (راجع buildLocationIntroArabic/French
+// وbuildNarrationScript في reader.js) - بطلب المستخدم: تُذكر القراءة موقعكم وإحداثياتكم وفرق توقيتكم
+// قبل البدء في قراءة بقية البيانات. يطابق هذا تماما أولوية العرض المستعملة فعلا في الواجهة لكل وضع
+// من أوضاع تحديد الموقع الثلاثة (بلا تكرار منطقها من الصفر هنا، فقط بناء نفس الاسم المعروض فعلا):
+// - "اختيار مدينة": اسم المدينة المختارة ودولتها (كـbuildSelectedCityMessage أعلاه).
+// - "تحديد تلقائي": مطابقة قاعدتنا الخاصة أولا (مع التقسيم الفرعي إن وصل الإثراء)، ثم اسم الخدمة
+//   الخارجية الجاهز أصلا إن غابت مطابقة (كـbuildAutoLocResultMessage أعلاه).
+// - "إدخال يدوي": لا اسم أصلا (المستخدم يُدخل الإحداثيات مباشرة بلا اسم مكان) - تُرجَع null، فتبدأ
+//   الجملة المقروءة بالإحداثيات وفرق التوقيت مباشرة بلا اسم (راجع reader.js).
+function currentLocationName (lang) {
+  const sep = lang === 'fr' ? ', ' : '، '
+  if (state.locMode === 'city' && state.selectedCity) {
+    const c = state.selectedCity
+    return `${c.city}${sep}${c.country}`
+  }
+  if (state.locMode === 'auto') {
+    if (state.autoMatchedCity) {
+      const c = state.autoMatchedCity
+      const cityLabel = state.autoMatchedCitySubdivision ? `${c.city}/${state.autoMatchedCitySubdivision}` : c.city
+      return `${cityLabel}${sep}${c.country}`
+    }
+    if (state.autoPlaceName) return state.autoPlaceName
+  }
+  return null
+}
+
 // تحري الهلال في نص القراءة الصوتية: تُقرأ بيانات أقرب مسح (من يوم الاقتران إلى يوم الرؤية) في
 // كل مرة دون شرط - تماما كقسم "الاقتران القادم" العادي الذي يُقرأ كل يوم بصرف النظر عن اليوم
 // الحالي (انظر nextNewMoonSentence في reader.js). كانت تُضاف هذه البيانات سابقا فقط حين تقع لحظة
@@ -968,7 +994,7 @@ function currentSpeechOptions () {
 // على الوقت الحقيقي الجاري بصرف النظر عن التجميد.
 function buildFullNarrationText () {
   if (!lastResult) return ''
-  let text = reader.buildNarrationScript(lastResult, localPartsFn, state.language)
+  let text = reader.buildNarrationScript(lastResult, localPartsFn, state.language, currentLocationName(state.language))
   const survey = engine.computeCrescentSurvey(currentLocation(), currentNowUtc())
   const crescentText = reader.buildCrescentNarration(survey, localPartsFn, state.language)
   if (crescentText) text += '\n\n' + crescentText
