@@ -32,6 +32,13 @@ const DEFAULT_STATE = {
   // "اختيار مدينة"، ويضبط المنطقة الزمنية أيضا - هذا مجرد تحسين اسم عرض ضمن وضع "تحديد تلقائي" نفسه،
   // لا يُغيّر locMode ولا يمسّ المنطقة الزمنية إطلاقا).
   autoMatchedCity: null,
+  // اسم التقسيم الفرعي (إقليم/ولاية عادة) لإثراء عرض autoMatchedCity فقط - "Fass Toure/Louga" بدل
+  // "Fass Toure" مجردة، بطلب صريح من المستخدم لتفادي التباس بين موقعين متشابهي الاسم. يُجلب بمحاولة
+  // إضافية لا تُعطِّل عرض المطابقة نفسها (تظهر فورا بثقة تامة من قاعدتنا بلا انتظار)، من نفس خدمة
+  // الترميز العكسي الخارجية - لكن حقل التقسيم الفرعي فقط (نطاق واسع يصعب أن تُخطئه حتى إحداثيات غير
+  // دقيقة جدا، بخلاف حقل المحلة/المدينة الذي تجاهلناه تماما هنا عمدا - نثق فيه لقاعدتنا وحدها، لا
+  // لهذه الخدمة). يبقى null إن تعذّر الجلب أو غاب الحقل من الاستجابة - فيُعرض اسم المدينة وحده كسابقا.
+  autoMatchedCitySubdivision: null,
   // نصف قطر دقة الموضع بالأمتار كما أعلنه المتصفح (pos.coords.accuracy، عادة ثقة ٩٥٪) لآخر "تحديد
   // تلقائي" ناجح - يبقى null إن لم يُبلِّغ المتصفح عن قيمة صالحة. يُعرض للمستخدم كمعلومة تشخيصية
   // مباشرة (دقة ضعيفة ملحوظة = غالبا تحديد تقريبي عبر الشبكة/الأبراج لا GPS حقيقي)، ويُستعمَل أيضا
@@ -631,7 +638,8 @@ function buildAutoLocResultMessage (lang) {
   }
   if (state.autoMatchedCity) {
     const c = state.autoMatchedCity
-    msg += i18n.t('geo.placeNameCatalogNote', lang, { city: c.city, country: c.country, number: c.number })
+    const cityLabel = state.autoMatchedCitySubdivision ? `${c.city}/${state.autoMatchedCitySubdivision}` : c.city
+    msg += i18n.t('geo.placeNameCatalogNote', lang, { city: cityLabel, country: c.country, number: c.number })
   } else if (state.autoPlaceName) msg += i18n.t('geo.placeNameNote', lang, { place: state.autoPlaceName })
   else if (isPlaceNameLookupPending()) msg += i18n.t('geo.resolvingPlaceName', lang)
   if (state.autoTimeZone) msg += i18n.t('geo.detectedTzNote', lang, { tz: state.autoTimeZone })
@@ -697,6 +705,7 @@ function applyDetectedPosition (pos, resultEl) {
   // جلب اسم جديد يطابق هذا الموضع تحديدا - لا نعرض أبدا اسم مكان قديم منسوبا بالخطأ إلى إحداثيات جديدة.
   state.autoPlaceName = null
   state.autoMatchedCity = null
+  state.autoMatchedCitySubdivision = null
   try { state.autoTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone } catch (e) { state.autoTimeZone = null }
   const requestedLat = state.autoCoords.lat
   const requestedLon = state.autoCoords.lon
@@ -737,8 +746,20 @@ function applyDetectedPosition (pos, resultEl) {
       if (nearest && nearest.distanceKm <= catalogMatchThresholdKm(requestedAccuracyM)) {
         state.autoMatchedCity = nearest.city
         saveState()
-        resultEl.textContent = buildAutoLocResultMessage(state.language)
+        resultEl.textContent = buildAutoLocResultMessage(state.language) // تظهر المطابقة فورا بثقة تامة، بلا انتظار الإثراء أدناه
         clearPendingForThisRequest()
+        // إثراء إضافي اختياري بالتقسيم الفرعي (إقليم/ولاية) من خدمة الترميز العكسي الخارجية - لا
+        // يُستعمَل اسم المحلة/المدينة من هذه الاستجابة إطلاقا (نثق فقط بقاعدتنا للهوية الدقيقة، هذا ما
+        // بنيت كل الميزة من أجله)، فقط حقل التقسيم الفرعي لتفادي التباس بين موقعين متشابهي الاسم (بطلب
+        // صريح من المستخدم). لا يُعطّل عرض المطابقة نفسه بأي حال - يظهر لاحقا إن توفَّر فقط.
+        geocode.reverseGeocodeParts(requestedLat, requestedLon, lang).then((parts) => {
+          if (isStaleRequest() || !state.autoMatchedCity || state.autoMatchedCity.number !== nearest.city.number) return
+          if (parts && parts.subdivision) {
+            state.autoMatchedCitySubdivision = parts.subdivision
+            saveState()
+            resultEl.textContent = buildAutoLocResultMessage(state.language)
+          }
+        }).catch(() => {})
         return
       }
       return geocode.reverseGeocode(requestedLat, requestedLon, lang).then((placeName) => {

@@ -32,12 +32,10 @@ function joinPlaceParts (parts, lang) {
   return out.join(sep)
 }
 
-/**
- * يحاول تحديد اسم المكان (محلة/مدينة، تقسيم فرعي، دولة) للإحداثيات المعطاة، بلغة عرض مفضَّلة
- * (قد لا تُترجَم أسماء الأماكن نفسها دائما - معظم خدمات الترميز العكسي تُبقي العَلَم كما هو).
- * يُرجع Promise تؤول إلى نص جاهز للعرض، أو null إن تعذّر الحصول على اسم مفيد لأي سبب.
- */
-export async function reverseGeocode (latDeg, lonDeg, lang) {
+// يبني رابط الطلب ويُنفّذه، ويُرجع الحقول الخام (محلة/مدينة، تقسيم فرعي، دولة) منفصلة بلا دمج -
+// يشترك فيه reverseGeocode (يدمج الحقول الثلاثة في نص واحد) وreverseGeocodeParts (يُبقيها منفصلة،
+// مفيد حين نريد حقلا بعينه فقط - التقسيم الفرعي تحديدا لإثراء مطابقة قاعدة مدننا، راجع app.js).
+async function fetchParts (latDeg, lonDeg, lang) {
   const localityLanguage = lang === 'fr' ? 'fr' : 'ar'
   const url = `${ENDPOINT}?latitude=${encodeURIComponent(latDeg)}&longitude=${encodeURIComponent(lonDeg)}` +
     `&localityLanguage=${encodeURIComponent(localityLanguage)}`
@@ -49,8 +47,8 @@ export async function reverseGeocode (latDeg, lonDeg, lang) {
     const res = await fetch(url, controller ? { signal: controller.signal } : {})
     if (!res.ok) return null
     const data = await res.json()
-    const name = joinPlaceParts([data.locality || data.city, data.principalSubdivision, data.countryName], lang)
-    return name || null
+    const clean = (v) => { const t = (v == null ? '' : String(v)).trim(); return t || null }
+    return { locality: clean(data.locality || data.city), subdivision: clean(data.principalSubdivision), country: clean(data.countryName) }
   } catch (e) {
     return null // فشل صامت متعمَّد (لا اتصال، انتهاء مهلة، حظر من المتصفح...) - راجع التعليق أعلى الملف
   } finally {
@@ -58,4 +56,27 @@ export async function reverseGeocode (latDeg, lonDeg, lang) {
   }
 }
 
-export default { reverseGeocode }
+/**
+ * يحاول تحديد اسم المكان (محلة/مدينة، تقسيم فرعي، دولة) للإحداثيات المعطاة، بلغة عرض مفضَّلة
+ * (قد لا تُترجَم أسماء الأماكن نفسها دائما - معظم خدمات الترميز العكسي تُبقي العَلَم كما هو).
+ * يُرجع Promise تؤول إلى نص جاهز للعرض (الحقول الثلاثة مدموجة)، أو null إن تعذّر الحصول على اسم
+ * مفيد لأي سبب.
+ */
+export async function reverseGeocode (latDeg, lonDeg, lang) {
+  const parts = await fetchParts(latDeg, lonDeg, lang)
+  if (!parts) return null
+  const name = joinPlaceParts([parts.locality, parts.subdivision, parts.country], lang)
+  return name || null
+}
+
+/**
+ * كـreverseGeocode تماما لكن يُبقي الحقول الثلاثة منفصلة بدل دمجها في نص واحد - مفيد حين يُراد حقل
+ * بعينه فقط (التقسيم الفرعي: إقليم/ولاية عادة - نطاق واسع يصعب أن تُخطئه حتى إحداثيات غير دقيقة جدا،
+ * بخلاف اسم محلة بعينها). يُرجع Promise تؤول إلى {locality, subdivision, country} (كل حقل نص أو
+ * null إن غاب) أو null كليا إن تعذّر الطلب بالكامل.
+ */
+export async function reverseGeocodeParts (latDeg, lonDeg, lang) {
+  return fetchParts(latDeg, lonDeg, lang)
+}
+
+export default { reverseGeocode, reverseGeocodeParts }
