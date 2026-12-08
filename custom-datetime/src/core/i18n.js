@@ -23,12 +23,21 @@ export const STRINGS = {
     // شارة الترويسة التي تظهر فقط في وضع "تاريخ ووقت محدد" (راجع app.js → updateCustomTimeBadge)
     'datetime.badgeCustom': '⏸ محسوبة عند: {datetime} — ثابتة، لا تتحدّث مع الساعة الحقيقية',
 
+    'tabs.location': 'الموقع',
     'tabs.time': 'الصلاة والوقت',
     'tabs.sun': 'الشمس',
     'tabs.moon': 'القمر',
     'tabs.sidereal': 'الوقت النجمي',
     'tabs.qibla': 'القبلة',
     'tabs.crescent': 'تحري الهلال',
+
+    'location.panelTitle': 'الموقع الجغرافي',
+    'location.nameLabel': 'اسم الموقع',
+    'location.nameNotSet': 'لم يُحدَّد (وضع الإدخال اليدوي للإحداثيات)',
+    'location.latLabel': 'خط العرض',
+    'location.lonLabel': 'خط الطول',
+    'location.utcOffsetLabel': 'فرق التوقيت عن التوقيت العالمي',
+    'location.hint': 'تُحدَّث هذه البيانات فورا عند تغيير طريقة تحديد الموقع من الإعدادات ⚙ (تحديد تلقائي، إدخال يدوي، أو اختيار مدينة)، وهي نفسها المستعملة في كل حسابات هذا التطبيق الأخرى.',
 
     'prayer.panelTitle': 'مواقيت الصلاة',
     'prayer.fajr': 'الفجر',
@@ -83,6 +92,7 @@ export const STRINGS = {
     'sun.nightLenLabel': 'طول الليل',
     'sun.auSuffix': ' و.ف',
     'sun.cmSuffix': ' سم',
+    'sun.mSuffix': ' م',
 
     'moon.panelTitle': 'بيانات القمر',
     'moon.eclGroupTitle': 'الإحداثيات البروجية',
@@ -269,12 +279,21 @@ export const STRINGS = {
 
     'datetime.badgeCustom': "⏸ Calculé pour : {datetime} — figé, ne suit pas l'horloge réelle",
 
+    'tabs.location': 'Position',
     'tabs.time': 'Prière et heure',
     'tabs.sun': 'Soleil',
     'tabs.moon': 'Lune',
     'tabs.sidereal': 'Temps sidéral',
     'tabs.qibla': 'Qibla',
     'tabs.crescent': 'Observation du croissant',
+
+    'location.panelTitle': 'Position géographique',
+    'location.nameLabel': 'Nom du lieu',
+    'location.nameNotSet': 'Non défini (mode de saisie manuelle des coordonnées)',
+    'location.latLabel': 'Latitude',
+    'location.lonLabel': 'Longitude',
+    'location.utcOffsetLabel': "Décalage par rapport au temps universel",
+    'location.hint': "Ces données se mettent à jour immédiatement dès que vous changez le mode de localisation dans les réglages ⚙ (détection automatique, saisie manuelle, ou choix d'une ville) ; ce sont elles qui servent à tous les autres calculs de cette application.",
 
     'prayer.panelTitle': 'Horaires de prière',
     'prayer.fajr': 'Fajr',
@@ -329,6 +348,7 @@ export const STRINGS = {
     'sun.nightLenLabel': 'Durée de la nuit',
     'sun.auSuffix': ' UA',
     'sun.cmSuffix': ' cm',
+    'sun.mSuffix': ' m',
 
     'moon.panelTitle': 'Données de la Lune',
     'moon.eclGroupTitle': 'Coordonnées écliptiques',

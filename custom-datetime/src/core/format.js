@@ -57,6 +57,24 @@ export function formatDeg (deg, precision = 4) {
   return `${deg.toFixed(precision)}°`
 }
 
+// حدّ التحوّل من سنتيمتر إلى متر لعرض/قراءة طول الظل - بطلب المستخدم صراحة (بلاغ 2026-12-08):
+// يطول الظل كثيرا قرب الشروق/الغروب (الشمس قريبة من الأفق) فتصير قيمته بالسنتيمتر كبيرة جدا
+// وصعبة القراءة بصريا أو صوتيا، فيُفضَّل التحوّل للمتر فوق هذا الحد (١٤٥سم ← ١.٤٥م).
+const SHADOW_METER_THRESHOLD_CM = 100
+
+/**
+ * يحدِّد وحدة عرض طول الظل المناسبة (سم دوما تحت الحدّ، أو م فوقه) قيمةً رقمية مجردة بلا كلمة
+ * وحدة - يستعمله كل من render.js (عرض مرئي) وreader.js (قراءة صوتية) معا بنفس الحدّ والتقريب
+ * تماما، فلا يتعارض أبدا ما يُرى على الشاشة مع ما يُقال صوتيا لنفس اللحظة.
+ * @param {number} shadowCm - طول الظل بالسنتيمتر كما يُعيده المحرك دوما (engine.js)
+ * @returns {{value:number, unit:'cm'|'m'}}
+ */
+export function formatShadowLengthValue (shadowCm) {
+  if (!Number.isFinite(shadowCm)) return { value: shadowCm, unit: 'cm' }
+  if (Math.abs(shadowCm) > SHADOW_METER_THRESHOLD_CM) return { value: shadowCm / 100, unit: 'm' }
+  return { value: shadowCm, unit: 'cm' }
+}
+
 /**
  * ينسق عدد ساعات عشري (0..24 أو أي مجال) كـ "HH:MM:SS"
  * @param {number} hoursDecimal
@@ -163,6 +181,7 @@ export default {
   degToDMSParts,
   formatDMS,
   formatDeg,
+  formatShadowLengthValue,
   formatHMS,
   formatSecondsOfDayAsHMS,
   weekdayNameArabic,

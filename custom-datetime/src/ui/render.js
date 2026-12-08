@@ -77,6 +77,31 @@ export function renderHeader (root, r, lang = 'ar') {
   }
 }
 
+/**
+ * تبويب "الموقع" الجديد (بطلب المستخدم صراحة، بلاغ 2026-12-08): عرض دائم في تبويب مستقل لاسم
+ * الموقع الحالي وإحداثياته وفرق توقيته - نفس البيانات المذكورة أصلا في مقدمة القراءة الصوتية
+ * (reader.buildLocationIntroArabic/French)، لكن معروضة هنا بصريا وبشكل دائم (لا يحتاج تشغيل
+ * القراءة لرؤيتها، ويبقى ظاهرا طالما التبويب مفتوحا). خط العرض وخط الطول بصيغة درجة-دقيقة-ثانية
+ * (كبقية الزوايا في هذا الملف) مع حرف الجهة (ش/ج أو شرق/غرب) بدل إشارة ±، أوضح لإحداثية جغرافية.
+ * placeName وutcOffsetText بيانات حالة التطبيق (اسم المكان، وصيغة فرق التوقيت المعروضة أصلا في
+ * ملخص الترويسة #locationSummary) لا يعرفهما محرك الحساب r، فتُمرَّران من app.js صراحة (كـ
+ * placeName في buildNarrationScript تماما) حفاظا على نقاء دوال هذا الملف من أي حالة تطبيق خاصة.
+ */
+export function renderLocation (root, r, placeName, utcOffsetText, lang = 'ar') {
+  const loc = r.location
+  const isAr = lang !== 'fr'
+  const northLetter = i18n.t('compass.north', lang)
+  const southLetter = i18n.t('compass.south', lang)
+  const eastLetter = i18n.t('compass.east', lang)
+  const westLetter = i18n.t('compass.west', lang)
+  const latText = `${format.formatDMS(Math.abs(loc.latDeg))} ${loc.latDeg >= 0 ? northLetter : southLetter}`
+  const lonText = `${format.formatDMS(Math.abs(loc.lonEastDeg))} ${loc.lonEastDeg >= 0 ? eastLetter : westLetter}`
+  setByDataF(root, 'location.name', placeName || i18n.t('location.nameNotSet', lang), { rtl: !placeName && isAr })
+  setByDataF(root, 'location.lat', latText)
+  setByDataF(root, 'location.lon', lonText)
+  setByDataF(root, 'location.utcOffset', utcOffsetText || '—')
+}
+
 // ترتيب موحَّد واحد للمواقيت الشرعية العشرة (الستة الأصلية + الأربعة الإضافية)، بالترتيب
 // الزمني المتسلسل الذي طلب المستخدم اعتماده: الثلث الأخير، الفجر، الإسفار الأعلى، الشروق،
 // حل النافلة، الزوال (الظهر)، العصر، نهاية المختار للعصر، المغرب، العشاء. data-k هنا هو مفتاح
@@ -147,8 +172,16 @@ export function renderSun (root, r, localPartsFn, lang = 'ar') {
   setByDataF(root, 'sun.rts.set', fmtClockOrDash(s.riseTransitSet.setDate, localPartsFn))
   setText(root, '#sunShadowGroupTitle', i18n.t('sun.shadowGroupTitle', lang, { gnomon: s.gnomonCm }))
   const isAr = lang !== 'fr'
-  setByDataF(root, 'sun.shadowZawal', s.shadowAtZawalCm != null ? s.shadowAtZawalCm.toFixed(1) + cmSuffix : '—', { rtl: isAr })
-  setByDataF(root, 'sun.shadowNow', s.shadowNowCm != null ? s.shadowNowCm.toFixed(1) + cmSuffix : i18n.t('sun.shadowNowFallback', lang), { rtl: isAr })
+  const mSuffix = i18n.t('sun.mSuffix', lang)
+  // طول الظل نفسه (بخلاف ارتفاع عود الظل الثابت أعلاه) قد يكبر كثيرا قرب الشروق/الغروب، فيتحوّل
+  // تلقائيا من سم إلى م فوق ١٠٠سم (بطلب المستخدم صراحة) - راجع format.formatShadowLengthValue،
+  // المُستعملة بنفس المنطق والحدّ تماما في القراءة الصوتية (reader.js) فلا يتعارض معها.
+  const fmtShadow = (cm) => {
+    const { value, unit } = format.formatShadowLengthValue(cm)
+    return unit === 'm' ? value.toFixed(2) + mSuffix : value.toFixed(1) + cmSuffix
+  }
+  setByDataF(root, 'sun.shadowZawal', s.shadowAtZawalCm != null ? fmtShadow(s.shadowAtZawalCm) : '—', { rtl: isAr })
+  setByDataF(root, 'sun.shadowNow', s.shadowNowCm != null ? fmtShadow(s.shadowNowCm) : i18n.t('sun.shadowNowFallback', lang), { rtl: isAr })
   // سمت الظل: قيمة زاوية بصيغة DMS (كسمت الشمس sun.hz.az أعلاه، بلا rtl) حين يوجد ظل، أو نفس
   // نص "الشمس تحت الأفق" (نص عربي/فرنسي صرف، يحتاج rtl في العربية كـsun.shadowNow) حين لا يوجد.
   setByDataF(root, 'sun.shadowAzimuthNow',
@@ -355,8 +388,9 @@ export function applyStaticLanguage (root, lang) {
   i18n.applyTranslations(root, lang)
 }
 
-export function renderAll (root, r, localPartsFn, lang = 'ar') {
+export function renderAll (root, r, localPartsFn, lang = 'ar', locationExtras = {}) {
   renderHeader(root, r, lang)
+  renderLocation(root, r, locationExtras.placeName, locationExtras.utcOffsetText, lang)
   renderPrayerTimes(root, r, localPartsFn, lang)
   renderSun(root, r, localPartsFn, lang)
   renderMoon(root, r, localPartsFn, lang)
@@ -366,6 +400,7 @@ export function renderAll (root, r, localPartsFn, lang = 'ar') {
 
 export default {
   renderHeader,
+  renderLocation,
   renderPrayerTimes,
   renderSun,
   renderMoon,

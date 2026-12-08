@@ -38,6 +38,7 @@
 <div id="customTimeBadge" class="custom-time-badge hidden">—</div>
 
 <nav class="tabs" role="tablist">
+  <button class="tab-btn" data-tab="tab-location" role="tab" aria-selected="false" data-i18n="tabs.location">الموقع</button>
   <button class="tab-btn active" data-tab="tab-time" role="tab" aria-selected="true" data-i18n="tabs.time">الصلاة والوقت</button>
   <button class="tab-btn" data-tab="tab-sun" role="tab" aria-selected="false" data-i18n="tabs.sun">الشمس</button>
   <button class="tab-btn" data-tab="tab-moon" role="tab" aria-selected="false" data-i18n="tabs.moon">القمر</button>
@@ -47,6 +48,17 @@
 </nav>
 
 <main>
+
+  <section id="tab-location" class="tab-panel">
+    <h2 class="panel-title" data-i18n="location.panelTitle">الموقع الجغرافي</h2>
+    <div class="data-group">
+      <div class="kv"><span data-i18n="location.nameLabel">اسم الموقع</span><b data-f="location.name">—</b></div>
+      <div class="kv"><span data-i18n="location.latLabel">خط العرض</span><b data-f="location.lat">—</b></div>
+      <div class="kv"><span data-i18n="location.lonLabel">خط الطول</span><b data-f="location.lon">—</b></div>
+      <div class="kv"><span data-i18n="location.utcOffsetLabel">فرق التوقيت عن التوقيت العالمي</span><b data-f="location.utcOffset">—</b></div>
+    </div>
+    <p class="hint" data-i18n="location.hint">تُحدَّث هذه البيانات فورا عند تغيير طريقة تحديد الموقع من الإعدادات ⚙ (تحديد تلقائي، إدخال يدوي، أو اختيار مدينة)، وهي نفسها المستعملة في كل حسابات هذا التطبيق الأخرى.</p>
+  </section>
 
   <section id="tab-time" class="tab-panel active">
     <h2 class="panel-title" data-i18n="prayer.panelTitle">مواقيت الصلاة</h2>

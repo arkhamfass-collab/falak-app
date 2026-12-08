@@ -224,11 +224,23 @@ function checkAdhanTriggers (r) {
 
 let lastResult = null
 
+// نص فرق التوقيت المختصر (مطابق لِما كان يُبنى محليا داخل updateLocationSummary وحدها سابقا) -
+// استُخرج دالة مستقلة ليُعاد استعماله أيضا في تبويب "الموقع" الجديد (render.renderLocation)
+// بلا ازدواج المنطق نفسه في موضعين. "UTC±رقم" في وضع "إزاحة ثابتة"، أو اسم المنطقة الزمنية
+// الجغرافي (IANA) نفسه في وضع "منطقة زمنية" (حيث لا UTC offset ثابت مفردا أصلا، بل يتغيّر فعليا
+// بتغيّر التوقيت الصيفي/الشتوي في تلك المنطقة - الاسم الجغرافي أدق تمثيلا من أي رقم مفرد هنا).
+function utcOffsetSummaryText (loc) {
+  return state.tzMode === 'tz' ? state.timeZone : `UTC${loc.observerTime.utcOffsetHours >= 0 ? '+' : ''}${loc.observerTime.utcOffsetHours}`
+}
+
 function tick () {
   const location = currentLocation()
   const r = engine.computeAll(location, currentNowUtc(), currentPrayerSettings(), state.hijriCalendarMethod, state.moonCoordFrame)
   lastResult = r
-  render.renderAll(document, r, localPartsFn, state.language)
+  render.renderAll(document, r, localPartsFn, state.language, {
+    placeName: currentLocationName(state.language),
+    utcOffsetText: utcOffsetSummaryText(location)
+  })
   render.renderPrayerHints(document, currentPrayerSettings(), state.language)
   updateLocationSummary()
   updateCustomTimeBadge(r)
@@ -260,8 +272,7 @@ function updateLocationSummary () {
   const westLetter = i18n.t('compass.west', lang)
   const latTxt = Math.abs(loc.latDeg).toFixed(2) + '°' + (loc.latDeg >= 0 ? northLetter : southLetter)
   const lonTxt = Math.abs(loc.lonEastDeg).toFixed(2) + '°' + (loc.lonEastDeg >= 0 ? eastLetter : westLetter)
-  const tzTxt = state.tzMode === 'tz' ? state.timeZone : `UTC${loc.observerTime.utcOffsetHours >= 0 ? '+' : ''}${loc.observerTime.utcOffsetHours}`
-  el.textContent = `${latTxt} ${lonTxt} — ${tzTxt}`
+  el.textContent = `${latTxt} ${lonTxt} — ${utcOffsetSummaryText(loc)}`
 }
 
 // ------------------------- اللغة -------------------------

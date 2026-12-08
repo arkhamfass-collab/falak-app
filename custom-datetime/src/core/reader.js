@@ -465,6 +465,12 @@ export function buildNarrationScriptFrench (r, localPartsFn) {
   // قسم مستقل في آخر النص كما كان سابقا)
   const s = r.sun
   const q = r.qibla
+  // طول الظل قد يكبر كثيرا قرب الشروق/الغروب فيتحوّل تلقائيا من سم إلى م فوق ١٠٠سم (بطلب
+  // المستخدم صراحة) - بنفس المنطق والحدّ المستعملين في العرض المرئي تماما (format.js، render.js).
+  const shadowPhraseFr = (cm) => {
+    const { value, unit } = format.formatShadowLengthValue(cm)
+    return unit === 'm' ? `${value.toFixed(2)} mètres` : `${value.toFixed(1)} centimètres`
+  }
   sections.push(
     'Données du Soleil : ' +
     `longitude écliptique ${dmsToFrenchWords(s.ecliptic.longitudeDeg)}, distance à la Terre ${s.ecliptic.distanceAU.toFixed(4)} unités astronomiques. ` +
@@ -472,8 +478,8 @@ export function buildNarrationScriptFrench (r, localPartsFn) {
     `Ascension droite ${hmsAngleToFrenchWords(s.equatorial.rightAscensionDeg)}, déclinaison ${dmsToFrenchWords(s.equatorial.declinationDeg, 'declination')}. ` +
     `Hauteur actuelle ${dmsToFrenchWords(s.horizontal.altitudeDeg)}, azimut ${dmsToFrenchWords(s.horizontal.azimuthDeg)}, angle horaire ${hmsAngleToFrenchWords(s.horizontal.hourAngleDeg, 'hourAngle')}. ` +
     `Lever à ${dateToClockWordsFrench(s.riseTransitSet.riseDate, localPartsFn)}, passage au méridien à ${dateToClockWordsFrench(s.riseTransitSet.transitDate, localPartsFn)}, coucher à ${dateToClockWordsFrench(s.riseTransitSet.setDate, localPartsFn)}. ` +
-    (s.shadowAtZawalCm != null ? `La longueur de l'ombre au passage au méridien, pour un gnomon de ${frenchCountedNoun(s.gnomonCm, FRENCH_NOUN_FORMS.cm)}, est de ${s.shadowAtZawalCm.toFixed(1)} centimètres. ` : '') +
-    (s.shadowNowCm != null ? `La longueur de l'ombre actuelle est de ${s.shadowNowCm.toFixed(1)} centimètres. ` : "Le Soleil est actuellement sous l'horizon, il n'y a donc pas d'ombre. ") +
+    (s.shadowAtZawalCm != null ? `La longueur de l'ombre au passage au méridien, pour un gnomon de ${frenchCountedNoun(s.gnomonCm, FRENCH_NOUN_FORMS.cm)}, est de ${shadowPhraseFr(s.shadowAtZawalCm)}. ` : '') +
+    (s.shadowNowCm != null ? `La longueur de l'ombre actuelle est de ${shadowPhraseFr(s.shadowNowCm)}. ` : "Le Soleil est actuellement sous l'horizon, il n'y a donc pas d'ombre. ") +
     (s.shadowAzimuthNowDeg != null ? `Et l'azimut de cette ombre est de ${dmsToFrenchWords(s.shadowAzimuthNowDeg)}. ` : '') +
     `Durée du jour ${hoursDecimalToFrenchDuration(s.dayLengthHours)}, durée de la nuit ${hoursDecimalToFrenchDuration(s.nightLengthHours)}. ` +
     `L'arc de l'azimut de la Qibla depuis votre position est de ${dmsToFrenchWords(q.azimuthDeg)}, soit en direction ${q.directionNameFrench}. ` +
@@ -557,15 +563,21 @@ export function buildNarrationScriptArabic (r, localPartsFn) {
   // بدل قسم مستقل في آخر النص كما كان سابقا)
   const s = r.sun
   const q = r.qibla
+  // طول الظل قد يكبر كثيرا قرب الشروق/الغروب فيتحوّل تلقائيا من سم إلى م فوق ١٠٠سم (بطلب
+  // المستخدم صراحة) - بنفس المنطق والحدّ المستعملين في العرض المرئي تماما (format.js، render.js).
+  const shadowPhraseAr = (cm) => {
+    const { value, unit } = format.formatShadowLengthValue(cm)
+    return unit === 'm' ? `${value.toFixed(2)} مترا` : `${value.toFixed(1)} سنتيمترا`
+  }
   sections.push(
     'أما بيانات الشمس: ' +
     `طولها البروجي ${dmsToArabicWords(s.ecliptic.longitudeDeg)}، وبعدها عن الأرض ${s.ecliptic.distanceAU.toFixed(4)} وحدة فلكية. ` +
     `وهي الآن عند ${dmsToArabicWords(s.zodiac.degreeInSign)} من برجها الحقيقي: ${s.zodiac.nameArabic}، وعند ${dmsToArabicWords(s.manzil.degreeInManzil)} من منزلتها: ${s.manzil.nameArabic}. ` +
-    `مطلعها المستقيم ${hmsAngleToArabicWords(s.equatorial.rightAscensionDeg)}، وميلها ${dmsToArabicWords(s.equatorial.declinationDeg, 'declination')}. ` +
+    `مطلعها المستقيم ${hmsAngleToArabicWords(s.equatorial.rightAscensionDeg)}، ومَيْلها ${dmsToArabicWords(s.equatorial.declinationDeg, 'declination')}. ` +
     `ارتفاعها الآن ${dmsToArabicWords(s.horizontal.altitudeDeg)}، وسمتها ${dmsToArabicWords(s.horizontal.azimuthDeg)}، وزاويتها الساعية ${hmsAngleToArabicWords(s.horizontal.hourAngleDeg, 'hourAngle')}. ` +
     `شروقها ${dateToClockWords(s.riseTransitSet.riseDate, localPartsFn)}، وزوالها ${dateToClockWords(s.riseTransitSet.transitDate, localPartsFn)}، وغروبها ${dateToClockWords(s.riseTransitSet.setDate, localPartsFn)}. ` +
-    (s.shadowAtZawalCm != null ? `طول ظل الزوال لعود ${arabicNumberToWords(s.gnomonCm)} سنتيمترا هو ${s.shadowAtZawalCm.toFixed(1)} سنتيمترا. ` : '') +
-    (s.shadowNowCm != null ? `وطول الظل الآن ${s.shadowNowCm.toFixed(1)} سنتيمترا. ` : 'والشمس الآن تحت الأفق فلا ظل لها. ') +
+    (s.shadowAtZawalCm != null ? `طول ظل الزوال لعود ${arabicNumberToWords(s.gnomonCm)} سنتيمترا هو ${shadowPhraseAr(s.shadowAtZawalCm)}. ` : '') +
+    (s.shadowNowCm != null ? `وطول الظل الآن ${shadowPhraseAr(s.shadowNowCm)}. ` : 'والشمس الآن تحت الأفق فلا ظل لها. ') +
     (s.shadowAzimuthNowDeg != null ? `وسمت هذا الظل ${dmsToArabicWords(s.shadowAzimuthNowDeg)}. ` : '') +
     `طول النهار ${hoursDecimalToArabicDuration(s.dayLengthHours)}، وطول الليل ${hoursDecimalToArabicDuration(s.nightLengthHours)}. ` +
     `ثم قوس سمت القبلة من موقعكم ${dmsToArabicWords(q.azimuthDeg)}، وجهتها ${q.directionNameArabic}. ` +
@@ -578,9 +590,9 @@ export function buildNarrationScriptArabic (r, localPartsFn) {
   const m = r.moon
   sections.push(
     'وأما بيانات القمر: ' +
-    `طوله البروجي ${dmsToArabicWords(m.ecliptic.longitudeDeg)}، وعرضه البروجي ${dmsToArabicWords(m.ecliptic.latitudeDeg, 'latitude')}. ` +
+    `طوله البروجي ${dmsToArabicWords(m.ecliptic.longitudeDeg)}، وعَرْضه البروجي ${dmsToArabicWords(m.ecliptic.latitudeDeg, 'latitude')}. ` +
     `وهو الآن عند ${dmsToArabicWords(m.zodiac.degreeInSign)} من برجه الحقيقي: ${m.zodiac.nameArabic}، وعند ${dmsToArabicWords(m.manzil.degreeInManzil)} من منزلته: ${m.manzil.nameArabic}. ` +
-    `مطلعه المستقيم ${hmsAngleToArabicWords(m.equatorial.rightAscensionDeg)}، وميله ${dmsToArabicWords(m.equatorial.declinationDeg, 'declination')}. ` +
+    `مطلعه المستقيم ${hmsAngleToArabicWords(m.equatorial.rightAscensionDeg)}، ومَيْله ${dmsToArabicWords(m.equatorial.declinationDeg, 'declination')}. ` +
     `ارتفاعه الآن ${dmsToArabicWords(m.horizontal.altitudeDeg)}، وسمته ${dmsToArabicWords(m.horizontal.azimuthDeg)}، وزاويته الساعية ${hmsAngleToArabicWords(m.horizontal.hourAngleDeg, 'hourAngle')}. ` +
     `شروقه ${dateToClockWords(m.riseTransitSet.riseDate, localPartsFn)}، وعبوره ${dateToClockWords(m.riseTransitSet.transitDate, localPartsFn)}، وغروبه ${dateToClockWords(m.riseTransitSet.setDate, localPartsFn)}. ` +
     `مطاله عن الشمس ${dmsToArabicWords(m.elongationDeg)}، وعمره ${m.ageDays.toFixed(1)} يوما، وبعده عن الأرض ${Math.round(m.distanceKm).toLocaleString('en-US')} كيلومترا، ` +
