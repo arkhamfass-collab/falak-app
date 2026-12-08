@@ -970,6 +970,32 @@ export function splitForSpeech (text, maxChars = MAX_UTTERANCE_CHARS) {
   return chunks
 }
 
+// تحسين أداء الصوت (بلاغ المستخدم 2026-12-08 الرابع: "يرجى تحسين أداء الصوت أكثر قدر الإمكان"):
+// Web Speech API لا تكشف عن جودة الصوت الفعلية (محرك سحابي/عصبي عالي الجودة أم محرك مضغوط محلي
+// آلي الطابع) - الاسم الذي يمنحه المتصفح/النظام هو الإشارة الوحيدة المتاحة أصلا. بعض الأجهزة
+// (أندرويد تحديدا) تُدرج للغة واحدة عدة أصوات معا: صوتا سحابيا طبيعي النبرة (يحتاج اتصالا)
+// وصوتا محليا مضغوطا (يعمل بلا اتصال لكنه أكثر آلية) - والمتصفح لا يُرتبهما بالضرورة حسب الجودة،
+// فقد يُختار المضغوط تلقائيا رغم توفر الأفضل. السطور التالية تُرجِّح الأسماء الموحية بجودة أعلى
+// تقريبيا فقط (لا معيار قياسيا موحدا بين المتصفحات/الأنظمة) - حياد تام (صفر) لاسم لا يطابق أيا
+// من القائمتين، فلا يتغيّر ترتيبه الأصلي قط (sort مستقر/stable، قياسي من ES2019).
+const HIGH_QUALITY_VOICE_NAME_HINTS = [/natural/i, /neural/i, /online/i, /enhanced/i, /premium/i, /wavenet/i, /\bgoogle\b/i]
+const LOW_QUALITY_VOICE_NAME_HINTS = [/compact/i, /espeak/i, /\boffline\b/i, /\blite\b/i]
+
+/** يُقدِّر جودة صوت نطق محتملة من اسمه فقط - ١ (أعلى)، ٠ (محايد/غير معروف)، أو ١- (أدنى). */
+export function voiceQualityScore (voiceName) {
+  if (!voiceName) return 0
+  if (HIGH_QUALITY_VOICE_NAME_HINTS.some((re) => re.test(voiceName))) return 1
+  if (LOW_QUALITY_VOICE_NAME_HINTS.some((re) => re.test(voiceName))) return -1
+  return 0
+}
+
+/** يرتّب مصفوفة أصوات (SpeechSynthesisVoice) تنازليا حسب voiceQualityScore - ترتيب مستقر، فتبقى
+ * الأصوات متساوية التقدير بترتيبها الأصلي (ترتيب المتصفح/النظام) فيما بينها بلا أي تغيير؛ هذا
+ * احتياط تقريبي إضافي فوق اختيار المتصفح التلقائي، لا بديل عنه. */
+export function sortVoicesByQuality (voices) {
+  return [...voices].sort((a, b) => voiceQualityScore(b.name) - voiceQualityScore(a.name))
+}
+
 /**
  * ينطق قطعة نص واحدة عبر Web Speech API - اللبنة الأساسية التي يبنى عليها speak() أدناه.
  * المهم ألا يُخلَط نص لغة بصوت لغة أخرى (نص فرنسي بصوت عربي ينطق حروفا لا معنى لها، والعكس
@@ -991,7 +1017,12 @@ function speakOneUtterance (text, opts) {
       const voices = synth.getVoices()
       let voice = null
       if (voiceNameHint) voice = voices.find((v) => v.name.includes(voiceNameHint))
-      if (!voice) voice = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(langPrefix))
+      if (!voice) {
+        // لا تفضيل مطلوب من المستخدم ("تلقائي") - نختار الأفضل تقريبا من كل أصوات هذه اللغة،
+        // لا أول صوت يُصادف ترتيب المتصفح/النظام الأصلي له (انظر تعليق sortVoicesByQuality أعلاه).
+        const matching = voices.filter((v) => v.lang && v.lang.toLowerCase().startsWith(langPrefix))
+        voice = sortVoicesByQuality(matching)[0] || null
+      }
       if (voice) utter.voice = voice
     }
 
@@ -1120,6 +1151,8 @@ export default {
   buildCrescentNarrationFrench,
   buildCrescentNarration,
   splitForSpeech,
+  voiceQualityScore,
+  sortVoicesByQuality,
   speak,
   speakArabic,
   scheduleHourlyReadings

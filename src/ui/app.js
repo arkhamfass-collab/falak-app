@@ -328,7 +328,9 @@ function populateVoiceSelect () {
   if (!sel || typeof window === 'undefined' || !window.speechSynthesis) return
   const langPrefix = state.language === 'fr' ? 'fr' : 'ar'
   const allVoices = window.speechSynthesis.getVoices()
-  const matchingVoices = allVoices.filter((v) => v.lang && v.lang.toLowerCase().startsWith(langPrefix))
+  // مرتَّبة بحسب الجودة التقريبية المُستنتجة من الاسم (انظر reader.sortVoicesByQuality) حتى تظهر
+  // الأصوات الأعلى جودة على الأرجح أول القائمة - تحسين أداء الصوت المطلوب (بلاغ 2026-12-08 الرابع).
+  const matchingVoices = reader.sortVoicesByQuality(allVoices.filter((v) => v.lang && v.lang.toLowerCase().startsWith(langPrefix)))
   const prevValue = sel.value || state.voiceName || ''
   sel.innerHTML = ''
   const autoOpt = document.createElement('option')
