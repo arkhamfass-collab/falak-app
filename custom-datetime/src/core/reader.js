@@ -187,7 +187,7 @@ export function arabicCountedNoun (n, forms) {
  * يحوّل زاوية عشرية إلى عبارة "X درجة وY دقيقة وZ ثانية" مع وصف العلامة بحسب mode،
  * مناسب للقراءة الصوتية (الثواني تُقرَّب لأقرب ثانية صحيحة).
  * @param {number} deg
- * @param {'plain'|'latitude'|'longitude'|'declination'|'hourAngle'} [mode='plain']
+ * @param {'plain'|'latitude'|'longitude'|'declination'} [mode='plain']
  */
 export function dmsToArabicWords (deg, mode = 'plain') {
   if (!Number.isFinite(deg)) return 'غير متوفر'
@@ -208,7 +208,6 @@ export function dmsToArabicWords (deg, mode = 'plain') {
   if (mode === 'latitude') return magnitude + (sign < 0 ? ' جنوبا' : ' شمالا')
   if (mode === 'longitude') return magnitude + (sign < 0 ? ' غربا' : ' شرقا')
   if (mode === 'declination') return magnitude + (sign < 0 ? ' جنوبيا' : ' شماليا')
-  if (mode === 'hourAngle') return (sign < 0 ? 'قبل الزوال بـ' : 'بعد الزوال بـ') + magnitude
   return (sign < 0 ? 'سالب ' : '') + magnitude
 }
 
@@ -216,19 +215,17 @@ export function dmsToArabicWords (deg, mode = 'plain') {
  * يحوّل زاوية عشرية (بالدرجات) إلى عبارة "X ساعة وY دقيقة وZ ثانية" - للمطلع المستقيم والزاوية
  * الساعية تحديدا، فهما فلكيا قياس زمني (توقيت عبور خط الزوال) يُعبَّر عنه بالساعات لا بالدرجات
  * (الساعة الواحدة = 15 درجة)، بخلاف الميل والارتفاع والسمت فتبقى بالدرجات عبر dmsToArabicWords.
+ * تُطبَّع الزاوية دوما إلى مدى ٠-٢٤ ساعة (٠-٣٦٠°) قبل التحويل، فتُقرأ الزاوية الساعية بنفس
+ * الاصطلاح المعروض في النسخة المرئية تماما (render.js يستعمل format.formatHMS بعد
+ * normalizeDeg360 أيضا) بلا أي إضافة كـ"قبل/بعد الزوال" - بطلب المستخدم صراحة (بلاغ
+ * 2026-12-08 الرابع: "ذكر قيمة الزاوية الساعية كما هي في النسخة النصية دون إضافة").
  * @param {number} deg
- * @param {'plain'|'hourAngle'} [mode='plain']
  */
-export function hmsAngleToArabicWords (deg, mode = 'plain') {
+export function hmsAngleToArabicWords (deg) {
   if (!Number.isFinite(deg)) return 'غير متوفر'
-  // المطلع المستقيم زاوية دائرية دوما موجبة (٠-٢٤سا)، أما الزاوية الساعية فإشارتها (قبل/بعد
-  // الزوال) معنى مقصود فنُبقيها كما وردت (موقَّعة ضمن ±١٨٠°/±١٢سا) ولا نُطبّعها إلى ٠-٣٦٠
-  const degForConversion = (mode === 'hourAngle') ? deg : format.normalizeDeg360(deg)
-  const hoursDecimal = degForConversion / 15
-  const sign = hoursDecimal < 0 ? -1 : 1
-  const a = Math.abs(hoursDecimal)
-  let h = Math.floor(a)
-  let mFull = (a - h) * 60
+  const hoursDecimal = format.normalizeDeg360(deg) / 15
+  let h = Math.floor(hoursDecimal)
+  let mFull = (hoursDecimal - h) * 60
   let m = Math.floor(mFull)
   let s = Math.round((mFull - m) * 60)
   if (s >= 60) { s -= 60; m += 1 }
@@ -237,10 +234,7 @@ export function hmsAngleToArabicWords (deg, mode = 'plain') {
   const parts = [arabicCountedNoun(h, NOUN_FORMS.hour)]
   if (m > 0 || s > 0) parts.push(arabicCountedNoun(m, NOUN_FORMS.minute))
   if (s > 0) parts.push(arabicCountedNoun(s, NOUN_FORMS.second))
-  const magnitude = joinArabicList(parts)
-
-  if (mode === 'hourAngle') return (sign < 0 ? 'قبل الزوال بـ' : 'بعد الزوال بـ') + magnitude
-  return magnitude
+  return joinArabicList(parts)
 }
 
 // ------------------------- قراءة الوقت والتاريخ -------------------------
@@ -344,19 +338,19 @@ export function dmsToFrenchWords (deg, mode = 'plain') {
   if (mode === 'latitude') return magnitude + (sign < 0 ? ' sud' : ' nord')
   if (mode === 'longitude') return magnitude + (sign < 0 ? ' ouest' : ' est')
   if (mode === 'declination') return magnitude + (sign < 0 ? ' sud' : ' nord')
-  if (mode === 'hourAngle') return (sign < 0 ? 'avant le passage au méridien de ' : 'après le passage au méridien de ') + magnitude
   return (sign < 0 ? 'moins ' : '') + magnitude
 }
 
-/** نظير hmsAngleToArabicWords بالفرنسية (للمطلع المستقيم والزاوية الساعية، بالساعات-دقائق-ثواني) */
-export function hmsAngleToFrenchWords (deg, mode = 'plain') {
+/**
+ * نظير hmsAngleToArabicWords بالفرنسية (للمطلع المستقيم والزاوية الساعية، بالساعات-دقائق-ثواني).
+ * تُطبَّع الزاوية دوما إلى مدى ٠-٢٤ ساعة قبل التحويل لتطابق الاصطلاح المعروض في النسخة المرئية
+ * (بلا أي إضافة من نوع "قبل/بعد الزوال" - انظر تعليق hmsAngleToArabicWords أعلاه لنفس السبب).
+ */
+export function hmsAngleToFrenchWords (deg) {
   if (!Number.isFinite(deg)) return 'non disponible'
-  const degForConversion = (mode === 'hourAngle') ? deg : format.normalizeDeg360(deg)
-  const hoursDecimal = degForConversion / 15
-  const sign = hoursDecimal < 0 ? -1 : 1
-  const a = Math.abs(hoursDecimal)
-  let h = Math.floor(a)
-  let mFull = (a - h) * 60
+  const hoursDecimal = format.normalizeDeg360(deg) / 15
+  let h = Math.floor(hoursDecimal)
+  let mFull = (hoursDecimal - h) * 60
   let m = Math.floor(mFull)
   let s = Math.round((mFull - m) * 60)
   if (s >= 60) { s -= 60; m += 1 }
@@ -365,10 +359,7 @@ export function hmsAngleToFrenchWords (deg, mode = 'plain') {
   const parts = [frenchCountedNoun(h, FRENCH_NOUN_FORMS.hour)]
   if (m > 0 || s > 0) parts.push(frenchCountedNoun(m, FRENCH_NOUN_FORMS.minute))
   if (s > 0) parts.push(frenchCountedNoun(s, FRENCH_NOUN_FORMS.second))
-  const magnitude = joinFrenchList(parts)
-
-  if (mode === 'hourAngle') return (sign < 0 ? 'avant le passage au méridien de ' : 'après le passage au méridien de ') + magnitude
-  return magnitude
+  return joinFrenchList(parts)
 }
 
 
@@ -476,7 +467,7 @@ export function buildNarrationScriptFrench (r, localPartsFn) {
     `longitude écliptique ${dmsToFrenchWords(s.ecliptic.longitudeDeg)}, distance à la Terre ${s.ecliptic.distanceAU.toFixed(4)} unités astronomiques. ` +
     `Il se trouve actuellement à ${dmsToFrenchWords(s.zodiac.degreeInSign)} de son signe zodiacal véritable : ${s.zodiac.nameFrench}, et à ${dmsToFrenchWords(s.manzil.degreeInManzil)} de sa demeure lunaire : ${s.manzil.nameFrench}. ` +
     `Ascension droite ${hmsAngleToFrenchWords(s.equatorial.rightAscensionDeg)}, déclinaison ${dmsToFrenchWords(s.equatorial.declinationDeg, 'declination')}. ` +
-    `Hauteur actuelle ${dmsToFrenchWords(s.horizontal.altitudeDeg)}, azimut ${dmsToFrenchWords(s.horizontal.azimuthDeg)}, angle horaire ${hmsAngleToFrenchWords(s.horizontal.hourAngleDeg, 'hourAngle')}. ` +
+    `Hauteur actuelle ${dmsToFrenchWords(s.horizontal.altitudeDeg)}, azimut ${dmsToFrenchWords(s.horizontal.azimuthDeg)}, angle horaire ${hmsAngleToFrenchWords(s.horizontal.hourAngleDeg)}. ` +
     `Lever à ${dateToClockWordsFrench(s.riseTransitSet.riseDate, localPartsFn)}, passage au méridien à ${dateToClockWordsFrench(s.riseTransitSet.transitDate, localPartsFn)}, coucher à ${dateToClockWordsFrench(s.riseTransitSet.setDate, localPartsFn)}. ` +
     (s.shadowAtZawalCm != null ? `La longueur de l'ombre au passage au méridien, pour un gnomon de ${frenchCountedNoun(s.gnomonCm, FRENCH_NOUN_FORMS.cm)}, est de ${shadowPhraseFr(s.shadowAtZawalCm)}. ` : '') +
     (s.shadowNowCm != null ? `La longueur de l'ombre actuelle est de ${shadowPhraseFr(s.shadowNowCm)}. ` : "Le Soleil est actuellement sous l'horizon, il n'y a donc pas d'ombre. ") +
@@ -495,7 +486,7 @@ export function buildNarrationScriptFrench (r, localPartsFn) {
     `longitude écliptique ${dmsToFrenchWords(m.ecliptic.longitudeDeg)}, latitude écliptique ${dmsToFrenchWords(m.ecliptic.latitudeDeg, 'latitude')}. ` +
     `Elle se trouve actuellement à ${dmsToFrenchWords(m.zodiac.degreeInSign)} de son signe zodiacal véritable : ${m.zodiac.nameFrench}, et à ${dmsToFrenchWords(m.manzil.degreeInManzil)} de sa demeure lunaire : ${m.manzil.nameFrench}. ` +
     `Ascension droite ${hmsAngleToFrenchWords(m.equatorial.rightAscensionDeg)}, déclinaison ${dmsToFrenchWords(m.equatorial.declinationDeg, 'declination')}. ` +
-    `Hauteur actuelle ${dmsToFrenchWords(m.horizontal.altitudeDeg)}, azimut ${dmsToFrenchWords(m.horizontal.azimuthDeg)}, angle horaire ${hmsAngleToFrenchWords(m.horizontal.hourAngleDeg, 'hourAngle')}. ` +
+    `Hauteur actuelle ${dmsToFrenchWords(m.horizontal.altitudeDeg)}, azimut ${dmsToFrenchWords(m.horizontal.azimuthDeg)}, angle horaire ${hmsAngleToFrenchWords(m.horizontal.hourAngleDeg)}. ` +
     `Lever à ${dateToClockWordsFrench(m.riseTransitSet.riseDate, localPartsFn)}, passage au méridien à ${dateToClockWordsFrench(m.riseTransitSet.transitDate, localPartsFn)}, coucher à ${dateToClockWordsFrench(m.riseTransitSet.setDate, localPartsFn)}. ` +
     `Élongation par rapport au Soleil ${dmsToFrenchWords(m.elongationDeg)}, âge ${m.ageDays.toFixed(1)} jours, distance à la Terre ${Math.round(m.distanceKm).toLocaleString('en-US')} kilomètres, ` +
     `parallaxe horizontale ${m.parallaxArcmin.toFixed(1)} minutes d'arc, et demi-diamètre apparent ${m.semiDiameterArcmin.toFixed(1)} minutes d'arc. ` +
@@ -533,7 +524,7 @@ export function buildNarrationScriptArabic (r, localPartsFn) {
 
   // 1) الوقت والتاريخان
   sections.push(
-    `الوقت الآن ${hmsClockToArabicWords(r.time.local.hour, r.time.local.minute)}، يوم ${r.time.local.weekdayNameArabic}.`
+    `الوقت الآنَ ${hmsClockToArabicWords(r.time.local.hour, r.time.local.minute)}، يوم ${r.time.local.weekdayNameArabic}.`
   )
   sections.push(
     `التاريخ الهجري: ${arabicNumberToWords(r.time.hijri.day)} ${r.time.hijri.monthNameArabic} سنة ${arabicNumberToWords(r.time.hijri.year)} للهجرة.`
@@ -551,7 +542,7 @@ export function buildNarrationScriptArabic (r, localPartsFn) {
     `ثم الفجر ${dateToClockWords(p.fajr, localPartsFn)}، ` +
     `ثم الإسفار الأعلى ${dateToClockWords(p.isfarAlaStart, localPartsFn)}، ` +
     `ثم الشروق ${dateToClockWords(p.sunrise, localPartsFn)}، ` +
-    `ثم وقت حل النافلة ${dateToClockWords(p.naflTime, localPartsFn)}، ` +
+    `ثم وقت حِلِّ النافلة ${dateToClockWords(p.naflTime, localPartsFn)}، ` +
     `ثم الزوال ${dateToClockWords(p.dhuhr, localPartsFn)}، ` +
     `ثم العصر ${dateToClockWords(p.asr, localPartsFn)}، ` +
     `ثم نهاية الوقت المختار للعصر ${dateToClockWords(p.asrMukhtarEnd, localPartsFn)}، ` +
@@ -571,33 +562,33 @@ export function buildNarrationScriptArabic (r, localPartsFn) {
   }
   sections.push(
     'أما بيانات الشمس: ' +
-    `طولها البروجي ${dmsToArabicWords(s.ecliptic.longitudeDeg)}، وبُعْدها عن الأرض ${s.ecliptic.distanceAU.toFixed(4)} وحدة فلكية. ` +
-    `وهي الآن عند ${dmsToArabicWords(s.zodiac.degreeInSign)} من بُرْجها الحقيقي: ${s.zodiac.nameArabic}، وعند ${dmsToArabicWords(s.manzil.degreeInManzil)} من منزلتها: ${s.manzil.nameArabic}. ` +
-    `مطلعها المستقيم ${hmsAngleToArabicWords(s.equatorial.rightAscensionDeg)}، ومَيْلها ${dmsToArabicWords(s.equatorial.declinationDeg, 'declination')}. ` +
-    `ارتفاعها الآن ${dmsToArabicWords(s.horizontal.altitudeDeg)}، وسَمْتُها ${dmsToArabicWords(s.horizontal.azimuthDeg)}، وزاويتها الساعية ${hmsAngleToArabicWords(s.horizontal.hourAngleDeg, 'hourAngle')}. ` +
+    `طولها البروجي ${dmsToArabicWords(s.ecliptic.longitudeDeg)}، وبُعْدُها عن الأرض ${s.ecliptic.distanceAU.toFixed(4)} وحدة فلكية. ` +
+    `وهي الآن عند ${dmsToArabicWords(s.zodiac.degreeInSign)} من بُرْجِها الحقيقي: ${s.zodiac.nameArabic}، وعند ${dmsToArabicWords(s.manzil.degreeInManzil)} من منزلتها: ${s.manzil.nameArabic}. ` +
+    `مطلعها المستقيم ${hmsAngleToArabicWords(s.equatorial.rightAscensionDeg)}، ومَيْلُها ${dmsToArabicWords(s.equatorial.declinationDeg, 'declination')}. ` +
+    `ارتفاعها الآن ${dmsToArabicWords(s.horizontal.altitudeDeg)}، وسَمْتُها ${dmsToArabicWords(s.horizontal.azimuthDeg)}، وزاويتها الساعية ${hmsAngleToArabicWords(s.horizontal.hourAngleDeg)}. ` +
     `شروقها ${dateToClockWords(s.riseTransitSet.riseDate, localPartsFn)}، وزوالها ${dateToClockWords(s.riseTransitSet.transitDate, localPartsFn)}، وغروبها ${dateToClockWords(s.riseTransitSet.setDate, localPartsFn)}. ` +
     (s.shadowAtZawalCm != null ? `طول ظل الزوال لعود ${arabicNumberToWords(s.gnomonCm)} سنتيمترا هو ${shadowPhraseAr(s.shadowAtZawalCm)}. ` : '') +
     (s.shadowNowCm != null ? `وطول الظل الآن ${shadowPhraseAr(s.shadowNowCm)}. ` : 'والشمس الآن تحت الأفق فلا ظل لها. ') +
     (s.shadowAzimuthNowDeg != null ? `وسَمْتُ هذا الظل ${dmsToArabicWords(s.shadowAzimuthNowDeg)}. ` : '') +
     `طول النهار ${hoursDecimalToArabicDuration(s.dayLengthHours)}، وطول الليل ${hoursDecimalToArabicDuration(s.nightLengthHours)}. ` +
-    `ثم قوس سَمْتِ القبلة من موقعكم ${dmsToArabicWords(q.azimuthDeg)}، وجهتها ${q.directionNameArabic}. ` +
-    `وارتفاع الشمس عند استقبال القبلة ${q.sunAltitudeAtFacingDeg != null ? dmsToArabicWords(q.sunAltitudeAtFacingDeg) : 'لا يحدث اليوم عند موقعكم'}. ` +
-    `ويكون اتجاه الشمس نحو القبلة اليوم ${dateToClockWordsOr(q.sunTowardQiblaDate, localPartsFn, 'لا يحدث اليوم عند موقعكم')}، ` +
-    `واتجاه الظل نحو القبلة ${dateToClockWordsOr(q.shadowTowardQiblaDate, localPartsFn, 'لا يحدث اليوم عند موقعكم')}.`
+    `ثم قوس سَمْتِ القِبلة من موقعكم ${dmsToArabicWords(q.azimuthDeg)}، وَجِهَتُها ${q.directionNameArabic}. ` +
+    `وارتفاع الشمس عند استقبال القِبلة ${q.sunAltitudeAtFacingDeg != null ? dmsToArabicWords(q.sunAltitudeAtFacingDeg) : 'لا يحدث اليوم عند موقعكم'}. ` +
+    `ويكون اتجاه الشمس نحو القِبلة اليوم ${dateToClockWordsOr(q.sunTowardQiblaDate, localPartsFn, 'لا يحدث اليوم عند موقعكم')}، ` +
+    `واتجاه الظل نحو القِبلة ${dateToClockWordsOr(q.shadowTowardQiblaDate, localPartsFn, 'لا يحدث اليوم عند موقعكم')}.`
   )
 
   // 4) القمر
   const m = r.moon
   sections.push(
     'وأما بيانات القمر: ' +
-    `طوله البروجي ${dmsToArabicWords(m.ecliptic.longitudeDeg)}، وعَرْضه البروجي ${dmsToArabicWords(m.ecliptic.latitudeDeg, 'latitude')}. ` +
-    `وهو الآن عند ${dmsToArabicWords(m.zodiac.degreeInSign)} من بُرْجه الحقيقي: ${m.zodiac.nameArabic}، وعند ${dmsToArabicWords(m.manzil.degreeInManzil)} من منزلته: ${m.manzil.nameArabic}. ` +
-    `مطلعه المستقيم ${hmsAngleToArabicWords(m.equatorial.rightAscensionDeg)}، ومَيْله ${dmsToArabicWords(m.equatorial.declinationDeg, 'declination')}. ` +
-    `ارتفاعه الآن ${dmsToArabicWords(m.horizontal.altitudeDeg)}، وسَمْتُه ${dmsToArabicWords(m.horizontal.azimuthDeg)}، وزاويته الساعية ${hmsAngleToArabicWords(m.horizontal.hourAngleDeg, 'hourAngle')}. ` +
+    `طوله البروجي ${dmsToArabicWords(m.ecliptic.longitudeDeg)}، وعَرْضُه البروجي ${dmsToArabicWords(m.ecliptic.latitudeDeg, 'latitude')}. ` +
+    `وهو الآن عند ${dmsToArabicWords(m.zodiac.degreeInSign)} من بُرْجِه الحقيقي: ${m.zodiac.nameArabic}، وعند ${dmsToArabicWords(m.manzil.degreeInManzil)} من منزلته: ${m.manzil.nameArabic}. ` +
+    `مطلعه المستقيم ${hmsAngleToArabicWords(m.equatorial.rightAscensionDeg)}، ومَيْلُه ${dmsToArabicWords(m.equatorial.declinationDeg, 'declination')}. ` +
+    `ارتفاعه الآن ${dmsToArabicWords(m.horizontal.altitudeDeg)}، وسَمْتُه ${dmsToArabicWords(m.horizontal.azimuthDeg)}، وزاويته الساعية ${hmsAngleToArabicWords(m.horizontal.hourAngleDeg)}. ` +
     `شروقه ${dateToClockWords(m.riseTransitSet.riseDate, localPartsFn)}، وعبوره ${dateToClockWords(m.riseTransitSet.transitDate, localPartsFn)}، وغروبه ${dateToClockWords(m.riseTransitSet.setDate, localPartsFn)}. ` +
-    `مطاله عن الشمس ${dmsToArabicWords(m.elongationDeg)}، وعمره ${m.ageDays.toFixed(1)} يوما، وبُعْده عن الأرض ${Math.round(m.distanceKm).toLocaleString('en-US')} كيلومترا، ` +
-    `واختلاف منظره الأفقي ${m.parallaxArcmin.toFixed(1)} دقيقة قوسية، ونصف قطره الظاهري ${m.semiDiameterArcmin.toFixed(1)} دقيقة قوسية. ` +
-    `طوره الحالي: ${m.phaseNameArabic}، بنسبة إضاءة ${Math.round(m.illuminatedFraction * 100)} بالمئة. ` +
+    `مطاله عن الشمس ${dmsToArabicWords(m.elongationDeg)}، وعُمْرُه ${m.ageDays.toFixed(1)} يوما، وبُعْدُه عن الأرض ${Math.round(m.distanceKm).toLocaleString('en-US')} كيلومترا، ` +
+    `واختلاف منظره الأفقي ${m.parallaxArcmin.toFixed(1)} دقيقة قوسية، ونصف قُطْرِه الظاهري ${m.semiDiameterArcmin.toFixed(1)} دقيقة قوسية. ` +
+    `طَوْرُه الحالي: ${m.phaseNameArabic}، بنسبة إضاءة ${Math.round(m.illuminatedFraction * 100)} بالمئة. ` +
     nextNewMoonSentence(m.nextNewMoon)
   )
 
@@ -629,11 +620,11 @@ export function buildNarrationScriptArabic (r, localPartsFn) {
  * اختصار "UTC" اللاتيني (يصعب نطقه آليا أو يُنطق خطأ) - "التوقيت العالمي" فقط، كبقية هذا الملف. */
 function utcOffsetToArabicWords (utcOffsetHours) {
   if (!Number.isFinite(utcOffsetHours)) return 'غير متوفر'
-  if (utcOffsetHours === 0) return 'بلا أي فَرْق عن التوقيت العالمي (بتوقيت غرينتش نفسه)'
+  if (utcOffsetHours === 0) return 'بلا أي فَرْقِ عن التوقيت العالمي (بتوقيت غرينتش نفسه)'
   const magnitude = hoursDecimalToArabicDuration(Math.abs(utcOffsetHours))
   return utcOffsetHours > 0
-    ? `بفَرْق توقيت قدره ${magnitude}، متقدما على التوقيت العالمي`
-    : `بفَرْق توقيت قدره ${magnitude}، متأخرا عن التوقيت العالمي`
+    ? `بفَرْقِ توقيت قدره ${magnitude}، متقدما على التوقيت العالمي`
+    : `بفَرْقِ توقيت قدره ${magnitude}، متأخرا عن التوقيت العالمي`
 }
 
 /** يبني جملة الافتتاح المقروءة: اسم الموقع إن وُجد، ثم خط العرض وخط الطول (بصيغة الدرجات-الدقائق-
@@ -755,7 +746,7 @@ function crescentDaySentenceArabic (day, idx, survey, localPartsFn) {
   else if (isSightingDay) roleText = 'وهو يوم الرؤية، إذ اتفق فيه معيارا يالوب وعودة معا على إمكان الرؤية'
   else roleText = 'ضمن أيام تحري رؤية الهلال'
 
-  let body = `بيانات يوم ${dateWords}، ${roleText}. `
+  let body = `بياناتُ يومِ ${dateWords}، ${roleText}. `
 
   if (day.status === 'noSunset') {
     return body + 'ولم تغرب الشمس هذا اليوم عند موقعكم، فتعذّر حساب التحري له.'
@@ -763,8 +754,8 @@ function crescentDaySentenceArabic (day, idx, survey, localPartsFn) {
 
   const s = day.snapshots.sunset
   body +=
-    `عند الغروب، أي ${dateToClockWords(day.sunsetDate, localPartsFn)}: عمر الهلال ${hoursDecimalToArabicDuration(s.ageHours)}، ` +
-    `ومكثه بعد الغروب ${s.lagMinutes != null ? arabicCountedNoun(Math.round(s.lagMinutes), NOUN_FORMS.minute) : 'غير متحقق، إذ يغرب القمر قبل الشمس أو معها'}، ` +
+    `عند الغروب، أي ${dateToClockWords(day.sunsetDate, localPartsFn)}: عُمْرُ الهلال ${hoursDecimalToArabicDuration(s.ageHours)}، ` +
+    `ومُكْثُه بعد الغروب ${s.lagMinutes != null ? arabicCountedNoun(Math.round(s.lagMinutes), NOUN_FORMS.minute) : 'غير متحقق، إذ يغرب القمر قبل الشمس أو معها'}، ` +
     `وارتفاعه ${dmsToArabicWords(s.moonAltitudeDeg)}، واستطالته عن الشمس ${dmsToArabicWords(s.elongationDeg)}، ` +
     `ونسبة النور فيه ${Math.round(s.illuminatedFraction * 100)} بالمئة. `
 
@@ -779,11 +770,11 @@ function crescentDaySentenceArabic (day, idx, survey, localPartsFn) {
     const yVisible = day.yallop.visible ? 'مرئي' : 'غير مرئي'
     const oVisible = day.odeh.visible ? 'مرئي' : 'غير مرئي'
     body +=
-      `وعند الوقت الأمثل لتقييم المعيارين، أي ${dateToClockWords(day.bestTime, localPartsFn)}: ` +
+      `وعند الوقت الأمثل لتقييم المعيارَيْنِ، أي ${dateToClockWords(day.bestTime, localPartsFn)}: ` +
       `نتيجة معيار يالوب هي المنطقة ${day.yallop.zone} بقيمة ${day.yallop.q.toFixed(3)}، أي ${yVisible}، ` +
       `ونتيجة معيار عودة هي المنطقة ${day.odeh.zone} بقيمة ${day.odeh.v.toFixed(2)}، أي ${oVisible}.`
   } else {
-    body += 'ويغرب القمر هذا المساء قبل غروب الشمس أو معه، فلا نافذة رصد فيه، ولم تُحسب نتيجتا المعيارين.'
+    body += 'ويغرب القمر هذا المساء قبل غروب الشمس أو معه، فلا نافذة رصد فيه، ولم تُحسب نتيجتا المعيارَيْنِ.'
   }
 
   return body
@@ -796,7 +787,7 @@ function crescentFatihSentenceArabic (survey) {
     const weekdayIdx = format.weekdayIndexFromYMD(fg.year, fg.month, fg.day)
     return `ويكون يوم الفاتح، أي غرة الشهر الجديد، يوم ${format.weekdayNameArabic(weekdayIdx)}، ${arabicNumberToWords(fg.day)} ${format.gregorianMonthNameArabic(fg.month)} سنة ${arabicNumberToWords(fg.year)}.`
   }
-  return 'ولم تتحقق بعد رؤية متفق عليها بين المعيارين ضمن نافذة المسح الحالية.'
+  return 'ولم تتحقق بعد رؤية متفق عليها بين المعيارَيْنِ ضمن نافذة المسح الحالية.'
 }
 
 /** يبني فقرة "تحري الهلال" الكاملة للقراءة الصوتية عربيا: جملة افتتاحية بتاريخ ووقت الاقتران،
