@@ -210,6 +210,15 @@ export function computeAll (location = DEFAULT_LOCATION, nowUtc = new Date(), pr
     shadowTowardQiblaDate: qiblaAlignment.shadowTowardQiblaDate
   }
 
+  // مثلث الظل والقبلة (طلب المستخدم 2026-12-09، مبني على مشروع "الهادي الناطق" المرفق - انظر
+  // الشرح المفصَّل في qibla.js:shadowQiblaTriangle): يُحسب هنا لا أعلى مع بقية بيانات الشمس، لأنه
+  // يحتاج qiblaAzimuthDeg المحسوبة لتوّها؛ يُلحَق بكائن sun نفسه (لا كائن قبلة) لأن مكانه في
+  // العرض/القراءة مباشرة بعد "ظل الوقت الآن"/"سمت الظل الآن" - بندا طلب المستخدم صراحة. لا معنى
+  // له بلا ظل فعلي (الشمس تحت الأفق)، فنفس شرط shadowNowCm أعلاه بالضبط.
+  sun.shadowQibla = shadowNowCm != null
+    ? qiblaModule.shadowQiblaTriangle(shadowNowCm, shadowAzimuthNowDeg, qiblaAzimuthDeg, lonEastDeg)
+    : null
+
   return { time, sun, moon, sidereal, prayerTimes, qibla, location }
 }
 

@@ -139,6 +139,56 @@ export function sunAltitudeAtDate (alignmentDate, latDeg, lonEastDeg) {
   return sunAltitudeAtUTC(alignmentDate, latDeg, lonEastDeg)
 }
 
+/**
+ * "مثلث الظل والقبلة": طريقة معروفة لتحديد اتجاه القبلة عمليا بالظل - نرسم (ذهنيا) خطا مستقيما
+ * يمر بقاعدة الشاخص في اتجاه سمت القبلة (ونظيره المضاد)، ثم نسقط رأس الظل الحالي عموديا على هذا
+ * الخط؛ طول هذا العمود هو "ساق" مثلث قائم الزاوية (الساق الآخر على خط القبلة نفسه، والوتر هو
+ * الظل)، وهو بالضبط المسافة بين رأس الظل وأقرب نقطة من خط القبلة - فيُفيد عمليا بمقدار ومكان
+ * الانحراف عن القبلة باستعمال الظل وحده، بلا حاجة لبوصلة.
+ *
+ * مبنية على طريقة مشروع "الهادي الناطق" (الإصدار الرابع، عبد العزيز محمد الهادي تورى) التي
+ * أرفقها المستخدم (دالة CalTriangleZlAndSmq في ClAlhady.vb)، مع تصحيح ثغرة حدّية وُجدت في
+ * منطقها الأصلي: تحديد "مكانالعمل" (العمل على سمت القبلة نفسه أم على نظيره المضاد) كان يعتمد
+ * هناك على فحص تقريبي (هل السمتان كلاهما بين ٠-١٨٠° أم كلاهما بين ١٨٠-٣٦٠°) ثم تصحيحا جزئيا
+ * واحدا فقط (حين تتجاوز الزاوية ٩٠° موجبة) بلا نظيره لو تجاوزتها سالبة - مما يقلب إشارة الفرق
+ * (وبالتالي جهة "شمالا/جنوبا" المعروضة، أي ينصح بالاتجاه المعاكس تماما!) في نحو ربع الحالات
+ * الممكنة لزاويتي السمت، تحقَّقنا منها عدديا، وبعضها واقع فعلا لمستخدمين غربي الكعبة (كهذا
+ * المستخدم نفسه) في فصل الصيف حين تميل الشمس شمال سَمْت الرأس عند الزوال. الصيغة أدناه تحسب
+ * نفس "الفرق السمتي" مباشرة من الفرق المُطبَّع بين ١٨٠- و١٨٠° (بلا فحص تقريبي ولا تصحيح جزئي)،
+ * فتبقى صحيحة ومستمرة في كل الحالات - وتتفق تماما مع المنطق الأصلي في كل الحالات غير الحدّية.
+ * جدول تحديد الجهة (شمالا/جنوبا من رأس الظل) وتوجيه الوقوف نفس جدول المصدر الأصلي بلا تغيير
+ * (تحقَّقنا هندسيا من صحته بمثالين، أحدهما غربي الكعبة والآخر شرقيها).
+ *
+ * @param {number} shadowLengthCm - طول الظل الآن (ظل الوقت الآن، بنفس طول الشاخص المُعتمَد)
+ * @param {number} shadowAzimuthDeg - سمت الظل الآن (٠-٣٦٠)
+ * @param {number} qiblaAzDeg - سمت القبلة من هذا الموقع (من qiblaAzimuthDeg أعلاه)
+ * @param {number} lonEastDeg - خط طول الموقع (شرقا موجب) - لتحديد هل هو غربي الكعبة أم شرقيها
+ * @returns {{legCm:number, directionSign:('north'|'south'|null), standingMode:('qibla'|'nadir')}}
+ *   legCm: طول ساق المثلث (=المسافة بين رأس الظل وأقرب نقطة من خط القبلة)، بوحدة شدة الظل نفسها.
+ *   directionSign: جهة أقرب نقطة من خط القبلة بالنسبة لرأس الظل - 'north'/'south'، أو null إذا
+ *     كان الظل على خط القبلة تماما عمليا (فارق أقل من ٣ دقائق قوسية، كما في المصدر الأصلي).
+ *   standingMode: 'qibla' (الشاخص على سمت القبلة نفسه تقريبا) أو 'nadir' (على نظيره المضاد) -
+ *     يحدِّد صيغة توجيه الوقوف (انظر reader.js/i18n.js).
+ */
+export function shadowQiblaTriangle (shadowLengthCm, shadowAzimuthDeg, qiblaAzDeg, lonEastDeg) {
+  const d = normalizeDegSigned180(shadowAzimuthDeg - qiblaAzDeg)
+  let standingMode; let frqSmt
+  if (d > 90) { standingMode = 'nadir'; frqSmt = d - 180 } else if (d <= -90) { standingMode = 'nadir'; frqSmt = d + 180 } else { standingMode = 'qibla'; frqSmt = d }
+
+  const legCm = Math.abs(shadowLengthCm * Math.sin(frqSmt * D2R))
+
+  const ON_TARGET_EPS_DEG = 3 / 60 // نفس عتبة "٣ دقائق قوسية" في المصدر الأصلي
+  let directionSign = null
+  if (Math.abs(frqSmt) >= ON_TARGET_EPS_DEG) {
+    const westOfMecca = lonEastDeg <= KAABA_LON_EAST_DEG
+    const negIsSouth = westOfMecca ? (standingMode === 'qibla') : (standingMode === 'nadir')
+    const isNeg = frqSmt < 0
+    directionSign = (isNeg === negIsSouth) ? 'south' : 'north'
+  }
+
+  return { legCm, directionSign, standingMode }
+}
+
 const QIBLA_DIR_QUAD_NAMES_AR = [['شمالية', 'شرقية'], ['شرقية', 'جنوبية'], ['جنوبية', 'غربية'], ['غربية', 'شمالية']]
 const QIBLA_DIR_PURE_AXES_AR = [[0, 'شمالية'], [90, 'شرقية'], [180, 'جنوبية'], [270, 'غربية'], [360, 'شمالية']]
 
@@ -176,6 +226,7 @@ export default {
   qiblaAzimuthDeg,
   qiblaAlignmentTimes,
   sunAltitudeAtDate,
+  shadowQiblaTriangle,
   qiblaDirectionNameArabic,
   qiblaDirectionNameFrench
 }

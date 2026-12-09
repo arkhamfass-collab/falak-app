@@ -456,6 +456,7 @@ export function buildNarrationScriptFrench (r, localPartsFn) {
   // قسم مستقل في آخر النص كما كان سابقا)
   const s = r.sun
   const q = r.qibla
+  const sq = s.shadowQibla
   // طول الظل قد يكبر كثيرا قرب الشروق/الغروب فيتحوّل تلقائيا من سم إلى م فوق ١٠٠سم (بطلب
   // المستخدم صراحة) - بنفس المنطق والحدّ المستعملين في العرض المرئي تماما (format.js، render.js).
   const shadowPhraseFr = (cm) => {
@@ -472,6 +473,22 @@ export function buildNarrationScriptFrench (r, localPartsFn) {
     (s.shadowAtZawalCm != null ? `La longueur de l'ombre au passage au méridien, pour un gnomon de ${frenchCountedNoun(s.gnomonCm, FRENCH_NOUN_FORMS.cm)}, est de ${shadowPhraseFr(s.shadowAtZawalCm)}. ` : '') +
     (s.shadowNowCm != null ? `La longueur de l'ombre actuelle est de ${shadowPhraseFr(s.shadowNowCm)}. ` : "Le Soleil est actuellement sous l'horizon, il n'y a donc pas d'ombre. ") +
     (s.shadowAzimuthNowDeg != null ? `Et l'azimut de cette ombre est de ${dmsToFrenchWords(s.shadowAzimuthNowDeg)}. ` : '') +
+    // Triangle ombre-Qibla (demande de l'utilisateur du 2026-12-09, d'après le projet "Al-Hadi
+    // An-Natiq" fourni - voir l'explication complète dans qibla.js:shadowQiblaTriangle) : quatre
+    // nouvelles données juste après l'azimut de l'ombre ci-dessus, dans le même ordre que la
+    // version texte (render.js).
+    (sq != null ? `La longueur du côté du triangle ombre-Qibla est de ${shadowPhraseFr(sq.legCm)}. ` : '') +
+    (sq != null
+      ? (sq.directionSign != null
+          ? `La distance entre l'extrémité de l'ombre et la direction de la Qibla est de ${shadowPhraseFr(sq.legCm)} ${sq.directionSign === 'north' ? 'au nord' : 'au sud'}. `
+          : "L'ombre est actuellement exactement sur la Qibla. ")
+      : '') +
+    (sq != null
+      ? (sq.standingMode === 'qibla'
+          ? "Pour faire face à la Qibla : mettez l'ombre devant vous, le gnomon entre vous et elle. "
+          : "Pour faire face à la Qibla : mettez le gnomon devant vous, l'ombre entre vous et lui. ")
+      : '') +
+    `Et l'azimut de la Qibla est de ${dmsToFrenchWords(q.azimuthDeg)}. ` +
     `Durée du jour ${hoursDecimalToFrenchDuration(s.dayLengthHours)}, durée de la nuit ${hoursDecimalToFrenchDuration(s.nightLengthHours)}. ` +
     `L'arc de l'azimut de la Qibla depuis votre position est de ${dmsToFrenchWords(q.azimuthDeg)}, soit en direction ${q.directionNameFrench}. ` +
     `La hauteur du Soleil au moment où il fait face à la Qibla est de ${q.sunAltitudeAtFacingDeg != null ? dmsToFrenchWords(q.sunAltitudeAtFacingDeg) : "cela ne se produit pas aujourd'hui à votre position"}. ` +
@@ -554,6 +571,7 @@ export function buildNarrationScriptArabic (r, localPartsFn) {
   // بدل قسم مستقل في آخر النص كما كان سابقا)
   const s = r.sun
   const q = r.qibla
+  const sq = s.shadowQibla
   // طول الظل قد يكبر كثيرا قرب الشروق/الغروب فيتحوّل تلقائيا من سم إلى م فوق ١٠٠سم (بطلب
   // المستخدم صراحة) - بنفس المنطق والحدّ المستعملين في العرض المرئي تماما (format.js، render.js).
   const shadowPhraseAr = (cm) => {
@@ -570,6 +588,23 @@ export function buildNarrationScriptArabic (r, localPartsFn) {
     (s.shadowAtZawalCm != null ? `طول ظل الزوال لعود ${arabicNumberToWords(s.gnomonCm)} سنتيمترا هو ${shadowPhraseAr(s.shadowAtZawalCm)}. ` : '') +
     (s.shadowNowCm != null ? `وطول الظل الآن ${shadowPhraseAr(s.shadowNowCm)}. ` : 'والشمس الآن تحت الأفق فلا ظل لها. ') +
     (s.shadowAzimuthNowDeg != null ? `وسَمْتُ هذا الظل ${dmsToArabicWords(s.shadowAzimuthNowDeg)}. ` : '') +
+    // مثلث الظل والقِبلة (طلب المستخدم 2026-12-09، عن مشروع "الهادي الناطق" المرفق - انظر الشرح
+    // الكامل في qibla.js:shadowQiblaTriangle): أربعة أعمدة جديدة مباشرة بعد سمت الظل الآن أعلاه،
+    // بنفس ترتيب النسخة النصية تماما (render.js). لا تكرار لعبارة "لا ظل" حين sq تكون null (كما
+    // في سمت الظل الآن أعلاه مباشرة) إذ قيلت للتو ضمن جملة طول الظل الآن. تشكيل "طُول" بضم الطاء
+    // كما طلب المستخدم صراحة، و"القِبلة" بكسر القاف كبقية هذا الملف (تفاديا للخلط مع "قُبلة").
+    (sq != null ? `وطُولُ ساق مثلث الظل والقِبلة ${shadowPhraseAr(sq.legCm)}. ` : '') +
+    (sq != null
+      ? (sq.directionSign != null
+          ? `والمسافة بين رأس الظل وجهة القِبلة ${shadowPhraseAr(sq.legCm)} ${sq.directionSign === 'north' ? 'شمالا' : 'جنوبا'}. `
+          : 'والظل الآن على القِبلة تماما. ')
+      : '') +
+    (sq != null
+      ? (sq.standingMode === 'qibla'
+          ? 'ولمواجهة القِبلة: اجعلوا الظل أمامكم والعود بينكم وبينه. '
+          : 'ولمواجهة القِبلة: اجعلوا العود أمامكم والظل بينكم وبينه. ')
+      : '') +
+    `وسَمْتُ القِبلة ${dmsToArabicWords(q.azimuthDeg)}. ` +
     `طول النهار ${hoursDecimalToArabicDuration(s.dayLengthHours)}، وطول الليل ${hoursDecimalToArabicDuration(s.nightLengthHours)}. ` +
     `ثم قوس سَمْتِ القِبلة من موقعكم ${dmsToArabicWords(q.azimuthDeg)}، وَجِهَتُها ${q.directionNameArabic}. ` +
     `وارتفاع الشمس عند استقبال القِبلة ${q.sunAltitudeAtFacingDeg != null ? dmsToArabicWords(q.sunAltitudeAtFacingDeg) : 'لا يحدث اليوم عند موقعكم'}. ` +
