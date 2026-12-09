@@ -174,7 +174,7 @@ export const STRINGS = {
     'crescent.hint': 'يبدأ المسح مساء يوم الاقتران الفلكي (الجيومركزي)، وينتهي عند "يوم الرؤية" (أول يوم يتفق فيه معيارا يالوب وعودة معا على إمكان الرؤية - الأشد احتياطا عند اختلافهما) بلا أي تمديد بعده. تُقيَّم نتيجتا المعيارين (المنطقة وq/V) عند "الوقت الأمثل" الذي عُيِّرا عليه تجريبيا (غروب الشمس + ٤/٩ من مدة بقاء القمر فوق الأفق بعده)، بينما العمر والمكث وارتفاع القمر والاستطالة ونسبة النور تُعرض عند الغروب نفسه، مع إعادة حساب ارتفاع القمر واستطالته فقط عند كون الشمس ٥° تحت الأفق (قرب بداية الشفق). هذه تقديرات نظرية محضة من حسابات فلكية، لا تُغني عن الرصد الفعلي المتأثر أيضا بعوامل جوية (صفاء الأفق، الغبار، الرطوبة) لا تدخل في هذين المعيارين.',
 
     'footer.speakNow': '🔊 قراءة الآن',
-    'footer.autoRead': 'القراءة الآلية كل نصف ساعة',
+    'footer.autoRead': 'القراءة الآلية عند الدقيقة ١٥ والدقيقة ٤٥ من كل ساعة',
 
     'settings.title': 'الإعدادات',
     'settings.languageHeading': 'اللغة',
@@ -239,7 +239,7 @@ export const STRINGS = {
     'settings.testAdhanBtn': '🔊 تجربة الأذان المختار',
     'settings.tahajjudEnabledLabel': 'تنبيه أذان سادس للتهجد قبل الفجر',
     'settings.tahajjudOffsetLabel': 'عدد الدقائق قبل أذان الفجر',
-    'settings.adhanHint': 'يرنّ الأذان المختار تلقائيا عند دخول كل وقت من الأوقات الخمسة (وتنبيه التهجد السادس إن فُعِّل)، بصرف النظر تماما عن نافذة القراءة الآلية أدناه (تلك خاصة بالنطق الآلي كل نصف ساعة فقط، لا بالأذان). يعمل هذا ما دامت الصفحة مفتوحة فعليا على الجهاز - لا يرن والجهاز نائم أو الصفحة مغلقة. ملاحظة: أذان القدس هنا تسجيل عام من فلسطين، لا تسجيل مؤكد من المسجد الأقصى بعينه.',
+    'settings.adhanHint': 'يرنّ الأذان المختار تلقائيا عند دخول كل وقت من الأوقات الخمسة (وتنبيه التهجد السادس إن فُعِّل)، بصرف النظر تماما عن نافذة القراءة الآلية أدناه (تلك خاصة بالنطق الآلي عند الدقيقة ١٥ والدقيقة ٤٥ من كل ساعة فقط، لا بالأذان). يعمل هذا ما دامت الصفحة مفتوحة فعليا على الجهاز - لا يرن والجهاز نائم أو الصفحة مغلقة. ملاحظة: أذان القدس هنا تسجيل عام من فلسطين، لا تسجيل مؤكد من المسجد الأقصى بعينه.',
     'settings.voiceHeading': 'القارئ الصوتي',
     'settings.voiceSelectLabel': 'صوت القراءة',
     'settings.voiceAutoOption': 'تلقائي (أول صوت عربي يوفّره الجهاز)',
@@ -250,7 +250,7 @@ export const STRINGS = {
     'settings.voiceHint': 'جودة النطق تعتمد على الصوت العربي المثبَّت على جهازكم لا على التطبيق نفسه - إن توفر أكثر من صوت عربي جرّبوها هنا واختاروا الأوضح. تقليل السرعة قد يحسّن وضوح بعض الأصوات.',
     'settings.autoReadStartLabel': 'بداية نافذة القراءة التلقائية',
     'settings.autoReadEndLabel': 'نهاية نافذة القراءة التلقائية',
-    'settings.autoReadWindowHint': 'تسري على "القراءة الآلية كل نصف ساعة" فقط (زر "قراءة الآن" يعمل دائما بصرف النظر عنها) - تبقى ساكتة خارج هذه النافذة الزمنية بدل القراءة طوال اليوم والليل، وتعاود القراءة تلقائيا عند دخول النافذة من جديد دون أي تدخل. اجعلا الوقتين متساويين لإلغاء القيد والقراءة طوال اليوم.',
+    'settings.autoReadWindowHint': 'تسري على "القراءة الآلية عند الدقيقة ١٥ والدقيقة ٤٥ من كل ساعة" فقط (زر "قراءة الآن" يعمل دائما بصرف النظر عنها) - تبقى ساكتة خارج هذه النافذة الزمنية بدل القراءة طوال اليوم والليل، وتعاود القراءة تلقائيا عند دخول النافذة من جديد دون أي تدخل. اجعلا الوقتين متساويين لإلغاء القيد والقراءة طوال اليوم.',
     'settings.save': 'حفظ',
     'settings.close': 'إغلاق',
 
@@ -436,7 +436,7 @@ export const STRINGS = {
     'crescent.hint': "L'analyse commence le soir de la conjonction astronomique (géocentrique) et se termine au « jour de visibilité » (premier jour où les critères de Yallop et d'Odeh s'accordent tous deux sur la visibilité - l'option la plus prudente en cas de désaccord), sans aucune prolongation après lui. Les résultats des deux critères (zone et q/V) sont évalués au « moment optimal » sur lequel ils ont été calibrés empiriquement (coucher du soleil + 4/9 de la durée pendant laquelle la Lune reste au-dessus de l'horizon après lui), tandis que l'âge, le décalage, la hauteur de la Lune, l'élongation et le taux d'éclairement sont donnés au coucher du soleil lui-même, avec un nouveau calcul de la hauteur de la Lune et de son élongation uniquement lorsque le Soleil est à 5° sous l'horizon (proche du début du crépuscule). Ce ne sont que des estimations théoriques issues de calculs astronomiques ; elles ne remplacent pas l'observation réelle, qui dépend aussi de facteurs atmosphériques (clarté de l'horizon, poussière, humidité) non pris en compte par ces deux critères.",
 
     'footer.speakNow': '🔊 Lire maintenant',
-    'footer.autoRead': 'Lecture automatique toutes les demi-heures',
+    'footer.autoRead': 'Lecture automatique aux minutes 15 et 45 de chaque heure',
 
     'settings.title': 'Réglages',
     'settings.languageHeading': 'Langue',
@@ -501,7 +501,7 @@ export const STRINGS = {
     'settings.testAdhanBtn': '🔊 Tester cet adhan',
     'settings.tahajjudEnabledLabel': "Alerte d'un sixième appel pour le Tahajjud avant le Fajr",
     'settings.tahajjudOffsetLabel': "Minutes avant l'adhan du Fajr",
-    'settings.adhanHint': "L'adhan choisi sonne automatiquement à l'entrée de chacune des cinq heures de prière (et à l'alerte Tahajjud si activée), indépendamment de la fenêtre de lecture automatique ci-dessous (celle-ci ne concerne que la narration vocale toutes les demi-heures, pas l'adhan). Cela fonctionne seulement tant que la page reste ouverte sur l'appareil - rien ne sonne si l'appareil est en veille ou la page fermée. Remarque : l'adhan de Jérusalem ici est un enregistrement général de Palestine, pas un enregistrement confirmé de la mosquée Al-Aqsa elle-même.",
+    'settings.adhanHint': "L'adhan choisi sonne automatiquement à l'entrée de chacune des cinq heures de prière (et à l'alerte Tahajjud si activée), indépendamment de la fenêtre de lecture automatique ci-dessous (celle-ci ne concerne que la narration vocale aux minutes 15 et 45 de chaque heure, pas l'adhan). Cela fonctionne seulement tant que la page reste ouverte sur l'appareil - rien ne sonne si l'appareil est en veille ou la page fermée. Remarque : l'adhan de Jérusalem ici est un enregistrement général de Palestine, pas un enregistrement confirmé de la mosquée Al-Aqsa elle-même.",
     'settings.voiceHeading': 'Lecture vocale',
     'settings.voiceSelectLabel': 'Voix de lecture',
     'settings.voiceAutoOption': 'Automatique (première voix française disponible)',
@@ -512,7 +512,7 @@ export const STRINGS = {
     'settings.voiceHint': "La qualité de la voix dépend de la voix française installée sur votre appareil, pas de l'application elle-même - si plusieurs voix françaises sont disponibles, essayez-les ici et choisissez la plus claire. Réduire la vitesse peut améliorer la clarté de certaines voix.",
     'settings.autoReadStartLabel': 'Début de la fenêtre de lecture automatique',
     'settings.autoReadEndLabel': 'Fin de la fenêtre de lecture automatique',
-    'settings.autoReadWindowHint': "S'applique uniquement à la « lecture automatique toutes les demi-heures » (le bouton « Lire maintenant » fonctionne toujours, quelle que soit cette fenêtre) - elle reste silencieuse en dehors de cette plage horaire au lieu de lire jour et nuit, et reprend automatiquement dès l'entrée dans la plage, sans aucune intervention. Mettez les deux heures à égalité pour supprimer la restriction et lire toute la journée.",
+    'settings.autoReadWindowHint': "S'applique uniquement à la « lecture automatique aux minutes 15 et 45 de chaque heure » (le bouton « Lire maintenant » fonctionne toujours, quelle que soit cette fenêtre) - elle reste silencieuse en dehors de cette plage horaire au lieu de lire jour et nuit, et reprend automatiquement dès l'entrée dans la plage, sans aucune intervention. Mettez les deux heures à égalité pour supprimer la restriction et lire toute la journée.",
     'settings.save': 'Enregistrer',
     'settings.close': 'Fermer',
 

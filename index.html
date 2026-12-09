@@ -235,7 +235,7 @@
   <button id="btnSpeakNow" class="action-btn" data-i18n="footer.speakNow">🔊 قراءة الآن</button>
   <label class="switch-label">
     <input type="checkbox" id="chkAutoRead" checked>
-    <span data-i18n="footer.autoRead">القراءة الآلية كل نصف ساعة</span>
+    <span data-i18n="footer.autoRead">القراءة الآلية عند الدقيقة ١٥ والدقيقة ٤٥ من كل ساعة</span>
   </label>
   <span id="readerStatus" class="reader-status"></span>
 </footer>
@@ -400,7 +400,7 @@
       <label data-i18n="settings.tahajjudOffsetLabel">عدد الدقائق قبل أذان الفجر</label>
       <input type="number" id="inTahajjudOffset" step="1" min="1" value="60">
     </div>
-    <p class="hint" data-i18n="settings.adhanHint">يرنّ الأذان المختار تلقائيا عند دخول كل وقت من الأوقات الخمسة (وتنبيه التهجد السادس إن فُعِّل)، بصرف النظر تماما عن نافذة القراءة الآلية أدناه (تلك خاصة بالنطق الآلي كل نصف ساعة فقط، لا بالأذان). يعمل هذا ما دامت الصفحة مفتوحة فعليا على الجهاز - لا يرن والجهاز نائم أو الصفحة مغلقة. ملاحظة: أذان القدس هنا تسجيل عام من فلسطين، لا تسجيل مؤكد من المسجد الأقصى بعينه.</p>
+    <p class="hint" data-i18n="settings.adhanHint">يرنّ الأذان المختار تلقائيا عند دخول كل وقت من الأوقات الخمسة (وتنبيه التهجد السادس إن فُعِّل)، بصرف النظر تماما عن نافذة القراءة الآلية أدناه (تلك خاصة بالنطق الآلي عند الدقيقة ١٥ والدقيقة ٤٥ من كل ساعة فقط، لا بالأذان). يعمل هذا ما دامت الصفحة مفتوحة فعليا على الجهاز - لا يرن والجهاز نائم أو الصفحة مغلقة. ملاحظة: أذان القدس هنا تسجيل عام من فلسطين، لا تسجيل مؤكد من المسجد الأقصى بعينه.</p>
 
     <h3 data-i18n="settings.voiceHeading">القارئ الصوتي</h3>
     <div class="field-row">
@@ -422,7 +422,7 @@
       <label data-i18n="settings.autoReadEndLabel">نهاية نافذة القراءة التلقائية</label>
       <input type="time" id="inAutoReadEnd" value="00:00">
     </div>
-    <p class="hint" data-i18n="settings.autoReadWindowHint">تسري على "القراءة الآلية كل نصف ساعة" فقط (زر "قراءة الآن" يعمل دائما بصرف النظر عنها) - تبقى ساكتة خارج هذه النافذة الزمنية بدل القراءة طوال اليوم والليل، وتعاود القراءة تلقائيا عند دخول النافذة من جديد دون أي تدخل. اجعلا الوقتين متساويين لإلغاء القيد والقراءة طوال اليوم.</p>
+    <p class="hint" data-i18n="settings.autoReadWindowHint">تسري على "القراءة الآلية عند الدقيقة ١٥ والدقيقة ٤٥ من كل ساعة" فقط (زر "قراءة الآن" يعمل دائما بصرف النظر عنها) - تبقى ساكتة خارج هذه النافذة الزمنية بدل القراءة طوال اليوم والليل، وتعاود القراءة تلقائيا عند دخول النافذة من جديد دون أي تدخل. اجعلا الوقتين متساويين لإلغاء القيد والقراءة طوال اليوم.</p>
 
     <div class="modal-actions">
       <button id="btnSaveSettings" class="action-btn primary" data-i18n="settings.save">حفظ</button>
