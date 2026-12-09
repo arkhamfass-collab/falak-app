@@ -212,6 +212,28 @@ export function dmsToArabicWords (deg, mode = 'plain') {
 }
 
 /**
+ * تصحيح نطق اسمي الشهر الهجري "جمادى الأولى"/"جمادى الآخرة" للقراءة الصوتية تحديدا (بلاغ
+ * المستخدم 2026-12-09): كان محرك النطق يقرأ "جمادى" بفتح الجيم وكسر الدال، والصواب بضم الجيم
+ * وفتح الدال ممدودا (جُمادَى) - فتُضاف هاتان الحركتان هنا فقط (لا في format.js الذي يبقى يُرجع
+ * الاسم كما هو بلا تشكيل للعرض النصي ولغرض الاتساق مع بقية الشهور). تُطبَّق على كل اسم شهر هجري
+ * قبل قراءته (لا أثر لها على الشهور العشرة الأخرى التي لا تحوي "جمادى" أصلا).
+ * @param {string} monthNameArabic - كما يُرجعه format.hijriMonthNameArabic (بلا تشكيل)
+ */
+function hijriMonthNameArabicSpoken (monthNameArabic) {
+  return monthNameArabic.replace('جمادى', 'جُمادَى')
+}
+
+/**
+ * تصحيح نطق اسم المنزلة "الشولة" (إحدى المنازل الثمانية والعشرين) للقراءة الصوتية تحديدا (بلاغ
+ * المستخدم 2026-12-09): كان محرك النطق يقرأها بضم الشين ممدودة، والصواب بفتح الشين وسكون الواو
+ * (الشَوْلة) - بلا تغيير في بقية أسماء المنازل (لا دليل على خطأ نطق مماثل فيها).
+ * @param {string} manzilNameArabic - كما يُرجعه zodiacModule.manzilName (بلا تشكيل)
+ */
+function manzilNameArabicSpoken (manzilNameArabic) {
+  return manzilNameArabic === 'الشولة' ? 'الشَوْلة' : manzilNameArabic
+}
+
+/**
  * يحوّل زاوية عشرية (بالدرجات) إلى عبارة "X ساعة وY دقيقة وZ ثانية" - للمطلع المستقيم والزاوية
  * الساعية تحديدا، فهما فلكيا قياس زمني (توقيت عبور خط الزوال) يُعبَّر عنه بالساعات لا بالدرجات
  * (الساعة الواحدة = 15 درجة)، بخلاف الميل والارتفاع والسمت فتبقى بالدرجات عبر dmsToArabicWords.
@@ -488,12 +510,15 @@ export function buildNarrationScriptFrench (r, localPartsFn) {
           ? "Pour faire face à la Qibla : mettez l'ombre devant vous, le gnomon entre vous et elle. "
           : "Pour faire face à la Qibla : mettez le gnomon devant vous, l'ombre entre vous et lui. ")
       : '') +
-    `Et l'azimut de la Qibla est de ${dmsToFrenchWords(q.azimuthDeg)}. ` +
-    `Durée du jour ${hoursDecimalToFrenchDuration(s.dayLengthHours)}, durée de la nuit ${hoursDecimalToFrenchDuration(s.nightLengthHours)}. ` +
+    // حُذف هنا تكرار "سمت القِبلة" (طلب المستخدم 2026-12-09: موجود أصلا في أعمدة تبويب القبلة
+    // التالية مباشرة فلا داعي له هنا)، ونُقل "طول النهار/الليل" (بطلب المستخدم، في القراءة الصوتية
+    // فقط - تبقى النسخة النصية كما كانت) إلى ما بعد أعمدة تبويب القبلة كلها، فتتوالى أعمدة القبلة
+    // (سمتها وجهتها، ثم محاذاتا الشمس والظل لها) مباشرة بعد "أين تقف لتتجه إلى القبلة" بلا فاصل.
     `L'arc de l'azimut de la Qibla depuis votre position est de ${dmsToFrenchWords(q.azimuthDeg)}, soit en direction ${q.directionNameFrench}. ` +
     `La hauteur du Soleil au moment où il fait face à la Qibla est de ${q.sunAltitudeAtFacingDeg != null ? dmsToFrenchWords(q.sunAltitudeAtFacingDeg) : "cela ne se produit pas aujourd'hui à votre position"}. ` +
     `Le Soleil fait face à la Qibla aujourd'hui à ${dateToClockWordsFrenchOr(q.sunTowardQiblaDate, localPartsFn, "cela ne se produit pas aujourd'hui à votre position")}, ` +
-    `et l'ombre indique la Qibla à ${dateToClockWordsFrenchOr(q.shadowTowardQiblaDate, localPartsFn, "cela ne se produit pas aujourd'hui à votre position")}.`
+    `et l'ombre indique la Qibla à ${dateToClockWordsFrenchOr(q.shadowTowardQiblaDate, localPartsFn, "cela ne se produit pas aujourd'hui à votre position")}. ` +
+    `Durée du jour ${hoursDecimalToFrenchDuration(s.dayLengthHours)}, durée de la nuit ${hoursDecimalToFrenchDuration(s.nightLengthHours)}.`
   )
 
   // 4) القمر
@@ -544,7 +569,7 @@ export function buildNarrationScriptArabic (r, localPartsFn) {
     `الوقت الآنَ ${hmsClockToArabicWords(r.time.local.hour, r.time.local.minute)}، يوم ${r.time.local.weekdayNameArabic}.`
   )
   sections.push(
-    `التاريخ الهجري: ${arabicNumberToWords(r.time.hijri.day)} ${r.time.hijri.monthNameArabic} سنة ${arabicNumberToWords(r.time.hijri.year)} للهجرة.`
+    `التاريخ الهجري: ${arabicNumberToWords(r.time.hijri.day)} ${hijriMonthNameArabicSpoken(r.time.hijri.monthNameArabic)} سنة ${arabicNumberToWords(r.time.hijri.year)} للهجرة.`
   )
   sections.push(
     `التاريخ الميلادي: ${arabicNumberToWords(r.time.gregorian.day)} ${r.time.gregorian.monthNameArabic} سنة ${arabicNumberToWords(r.time.gregorian.year)} ميلادية.`
@@ -581,7 +606,7 @@ export function buildNarrationScriptArabic (r, localPartsFn) {
   sections.push(
     'أما بيانات الشمس: ' +
     `طولها البروجي ${dmsToArabicWords(s.ecliptic.longitudeDeg)}، وبُعْدُها عن الأرض ${s.ecliptic.distanceAU.toFixed(4)} وحدة فلكية. ` +
-    `وهي الآن عند ${dmsToArabicWords(s.zodiac.degreeInSign)} من بُرْجِها الحقيقي: ${s.zodiac.nameArabic}، وعند ${dmsToArabicWords(s.manzil.degreeInManzil)} من منزلتها: ${s.manzil.nameArabic}. ` +
+    `وهي الآن عند ${dmsToArabicWords(s.zodiac.degreeInSign)} من بُرْجِها الحقيقي: ${s.zodiac.nameArabic}، وعند ${dmsToArabicWords(s.manzil.degreeInManzil)} من منزلتها: ${manzilNameArabicSpoken(s.manzil.nameArabic)}. ` +
     `مطلعها المستقيم ${hmsAngleToArabicWords(s.equatorial.rightAscensionDeg)}، ومَيْلُها ${dmsToArabicWords(s.equatorial.declinationDeg, 'declination')}. ` +
     `ارتفاعها الآن ${dmsToArabicWords(s.horizontal.altitudeDeg)}، وسَمْتُها ${dmsToArabicWords(s.horizontal.azimuthDeg)}، وزاويتها الساعية ${hmsAngleToArabicWords(s.horizontal.hourAngleDeg)}. ` +
     `شروقها ${dateToClockWords(s.riseTransitSet.riseDate, localPartsFn)}، وزوالها ${dateToClockWords(s.riseTransitSet.transitDate, localPartsFn)}، وغروبها ${dateToClockWords(s.riseTransitSet.setDate, localPartsFn)}. ` +
@@ -604,12 +629,15 @@ export function buildNarrationScriptArabic (r, localPartsFn) {
           ? 'ولمواجهة القِبلة: اجعلوا الظل أمامكم والعود بينكم وبينه. '
           : 'ولمواجهة القِبلة: اجعلوا العود أمامكم والظل بينكم وبينه. ')
       : '') +
-    `وسَمْتُ القِبلة ${dmsToArabicWords(q.azimuthDeg)}. ` +
-    `طول النهار ${hoursDecimalToArabicDuration(s.dayLengthHours)}، وطول الليل ${hoursDecimalToArabicDuration(s.nightLengthHours)}. ` +
+    // حُذف هنا تكرار "سمت القِبلة" (طلب المستخدم 2026-12-09: موجود أصلا في أعمدة تبويب القبلة
+    // التالية مباشرة فلا داعي له هنا)، ونُقل "طول النهار/الليل" (بطلب المستخدم، في القراءة الصوتية
+    // فقط - تبقى النسخة النصية كما كانت) إلى ما بعد أعمدة تبويب القبلة كلها، فتتوالى أعمدة القبلة
+    // (سمتها وجهتها، ثم محاذاتا الشمس والظل لها) مباشرة بعد "أين تقف لتتجه إلى القبلة" بلا فاصل.
     `ثم قوس سَمْتِ القِبلة من موقعكم ${dmsToArabicWords(q.azimuthDeg)}، وَجِهَتُها ${q.directionNameArabic}. ` +
     `وارتفاع الشمس عند استقبال القِبلة ${q.sunAltitudeAtFacingDeg != null ? dmsToArabicWords(q.sunAltitudeAtFacingDeg) : 'لا يحدث اليوم عند موقعكم'}. ` +
     `ويكون اتجاه الشمس نحو القِبلة اليوم ${dateToClockWordsOr(q.sunTowardQiblaDate, localPartsFn, 'لا يحدث اليوم عند موقعكم')}، ` +
-    `واتجاه الظل نحو القِبلة ${dateToClockWordsOr(q.shadowTowardQiblaDate, localPartsFn, 'لا يحدث اليوم عند موقعكم')}.`
+    `واتجاه الظل نحو القِبلة ${dateToClockWordsOr(q.shadowTowardQiblaDate, localPartsFn, 'لا يحدث اليوم عند موقعكم')}. ` +
+    `طول النهار ${hoursDecimalToArabicDuration(s.dayLengthHours)}، وطول الليل ${hoursDecimalToArabicDuration(s.nightLengthHours)}.`
   )
 
   // 4) القمر
@@ -617,7 +645,7 @@ export function buildNarrationScriptArabic (r, localPartsFn) {
   sections.push(
     'وأما بيانات القمر: ' +
     `طوله البروجي ${dmsToArabicWords(m.ecliptic.longitudeDeg)}، وعَرْضُه البروجي ${dmsToArabicWords(m.ecliptic.latitudeDeg, 'latitude')}. ` +
-    `وهو الآن عند ${dmsToArabicWords(m.zodiac.degreeInSign)} من بُرْجِه الحقيقي: ${m.zodiac.nameArabic}، وعند ${dmsToArabicWords(m.manzil.degreeInManzil)} من منزلته: ${m.manzil.nameArabic}. ` +
+    `وهو الآن عند ${dmsToArabicWords(m.zodiac.degreeInSign)} من بُرْجِه الحقيقي: ${m.zodiac.nameArabic}، وعند ${dmsToArabicWords(m.manzil.degreeInManzil)} من منزلته: ${manzilNameArabicSpoken(m.manzil.nameArabic)}. ` +
     `مطلعه المستقيم ${hmsAngleToArabicWords(m.equatorial.rightAscensionDeg)}، ومَيْلُه ${dmsToArabicWords(m.equatorial.declinationDeg, 'declination')}. ` +
     `ارتفاعه الآن ${dmsToArabicWords(m.horizontal.altitudeDeg)}، وسَمْتُه ${dmsToArabicWords(m.horizontal.azimuthDeg)}، وزاويته الساعية ${hmsAngleToArabicWords(m.horizontal.hourAngleDeg)}. ` +
     `شروقه ${dateToClockWords(m.riseTransitSet.riseDate, localPartsFn)}، وعبوره ${dateToClockWords(m.riseTransitSet.transitDate, localPartsFn)}، وغروبه ${dateToClockWords(m.riseTransitSet.setDate, localPartsFn)}. ` +
@@ -757,7 +785,7 @@ function crescentConjunctionSentenceArabic (conjunction) {
  * محسوب في crescentVisibility.crescentSurvey (survey.surveyedHijriYear/Month) بنفس قاعدة
  * "اقتران+غروب" المستعملة في حساب المسح نفسه، فيضمن الاتساق بين الشهر المُسمّى هنا وأيام المسح. */
 function crescentSurveyedMonthSentenceArabic (survey) {
-  const monthName = format.hijriMonthNameArabic(survey.surveyedHijriMonth)
+  const monthName = hijriMonthNameArabicSpoken(format.hijriMonthNameArabic(survey.surveyedHijriMonth))
   return (
     `والشهر الهجري المستطلع بهذا التحري هو شهر ${monthName} سنة ${arabicNumberToWords(survey.surveyedHijriYear)} للهجرة. ` +
     'وفيما يلي بيانات التحري من يوم الاقتران إلى يوم الرؤية:'

@@ -187,9 +187,11 @@ export function renderSun (root, r, localPartsFn, lang = 'ar') {
   setByDataF(root, 'sun.shadowAzimuthNow',
     s.shadowAzimuthNowDeg != null ? format.formatDMS(s.shadowAzimuthNowDeg) : i18n.t('sun.shadowNowFallback', lang),
     { rtl: s.shadowAzimuthNowDeg == null && isAr })
-  // مثلث الظل والقبلة (طلب المستخدم 2026-12-09، عن مشروع "الهادي الناطق" المرفق): أربعة أعمدة
+  // مثلث الظل والقبلة (طلب المستخدم 2026-12-09، عن مشروع "الهادي الناطق" المرفق): ثلاثة أعمدة
   // جديدة مباشرة بعد سمت الظل الآن أعلاه - انظر الشرح الكامل في qibla.js:shadowQiblaTriangle.
   // null (لا ظل أصلا) حين s.shadowQibla نفسها null - بنفس شرط/نص sun.shadowNow أعلاه تماما.
+  // (حُذف هنا عمود رابع "سمت القبلة" كان مكرَّرا - بطلب المستخدم 2026-12-09 - لوجوده أصلا في
+  // تبويب القبلة؛ القيمة نفسها r.qibla.azimuthDeg تبقى بلا تغيير هناك).
   {
     const sq = s.shadowQibla
     const noShadowText = i18n.t('sun.shadowNowFallback', lang)
@@ -203,9 +205,6 @@ export function renderSun (root, r, localPartsFn, lang = 'ar') {
     setByDataF(root, 'sun.shadowQiblaStand',
       sq != null ? i18n.t(sq.standingMode === 'qibla' ? 'sun.shadowQiblaStandOnQibla' : 'sun.shadowQiblaStandOnNadir', lang) : noShadowText,
       { rtl: isAr })
-    // سمت القبلة نفسه: نفس قيمة r.qibla.azimuthDeg تماما (لا حساب جديد)، معروض هنا أيضا
-    // للتيسير (بطلب المستخدم صراحة) بجانب بقية أعمدة هذا المثلث بلا حاجة لفتح تبويب القبلة.
-    setByDataF(root, 'sun.shadowQiblaAzimuth', format.formatDMS(r.qibla.azimuthDeg))
   }
   setByDataF(root, 'sun.dayLen', format.formatHMS(s.dayLengthHours, { showSeconds: false }))
   setByDataF(root, 'sun.nightLen', format.formatHMS(s.nightLengthHours, { showSeconds: false }))
