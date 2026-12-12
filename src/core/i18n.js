@@ -87,11 +87,22 @@ export const STRINGS = {
     'sun.shadowQiblaLegLabel': 'طول ساق مثلث الظل والقبلة',
     'sun.shadowQiblaDistanceLabel': 'المسافة بين رأس الظل وجهة القبلة',
     'sun.shadowQiblaStandLabel': 'أين تقف لتتجه إلى القبلة',
-    'sun.shadowQiblaStandOnQibla': 'اجعل الظل أمامك والعود بينكما وأنت إلى القبلة',
-    'sun.shadowQiblaStandOnNadir': 'اجعل العود أمامك والظل بينكما وأنت إلى القبلة',
+    // بلاغ 2026-12-12: النقطة الفعلية على خط القبلة ("نقطة القبلة" أو "نظيرها" حسب standingMode)
+    // تختلف عن رأس الظل نفسه بمقدار الساق (legCm) - فلا يصح تسمية رأس الظل نفسه في نص المسافة أو
+    // استعماله حرفيا في توجيه الوقوف، بل يجب تسمية تلك النقطة صراحة؛ قارنّا ذلك بمشروع "الهادي
+    // الناطق" (نسخة ثانية ب، دالة CalTriangleZlAndSmq) فوجدناه هناك يسمي الفرق بين الحالتين
+    // ("القبلة"/"نظير القبلة") في نص المسافة، و"نقطة القبلة"/"نقطة نظير القبلة" في توجيه الوقوف -
+    // نفس الفرق الذي أشار إليه المستخدم بمثاله. 'sun.shadowQiblaNorth'/'South' تحوّلتا من صيغة
+    // الحال ("شمالا"/"جنوبا") إلى صيغة الإضافة ("شمالي"/"جنوبي") لأنهما تُستعملان الآن فقط ضمن
+    // "{dir} الظل" (كـ"جنوبي الظل" لا "٧٩.٥سم جنوبا" كما كانتا سابقا) - منطق الإشارة (north/south)
+    // نفسه بلا تغيير، فهو صحيح أصلا (تحقَّقنا من مطابقته التامة للمصدر في ٨ حالات ممكنة).
+    'sun.shadowQiblaDistanceOnQibla': 'القبلة {dir} الظل ب{dist}',
+    'sun.shadowQiblaDistanceOnNadir': 'نظير القبلة {dir} الظل ب{dist}',
+    'sun.shadowQiblaStandOnQibla': 'اجعل نقطة القبلة أمامك والعود بينكما وأنت إلى القبلة',
+    'sun.shadowQiblaStandOnNadir': 'اجعل العود أمامك ونقطة نظير القبلة بينكما وأنت إلى القبلة',
     'sun.shadowQiblaOnTarget': 'الظل على القبلة تماما',
-    'sun.shadowQiblaNorth': 'شمالا',
-    'sun.shadowQiblaSouth': 'جنوبا',
+    'sun.shadowQiblaNorth': 'شمالي',
+    'sun.shadowQiblaSouth': 'جنوبي',
     'sun.dayNightGroupTitle': 'طول النهار والليل',
     'sun.dayLenLabel': 'طول النهار',
     'sun.nightLenLabel': 'طول الليل',
@@ -341,8 +352,11 @@ export const STRINGS = {
     'sun.shadowQiblaLegLabel': "Longueur du côté du triangle ombre-Qibla",
     'sun.shadowQiblaDistanceLabel': "Distance entre l'extrémité de l'ombre et la direction de la Qibla",
     'sun.shadowQiblaStandLabel': 'Où se tenir pour faire face à la Qibla',
-    'sun.shadowQiblaStandOnQibla': "Mettez l'ombre devant vous, le gnomon entre vous deux, face à la Qibla.",
-    'sun.shadowQiblaStandOnNadir': "Mettez le gnomon devant vous, l'ombre entre vous deux, face à la Qibla.",
+    // Signalé 2026-12-12 : voir le commentaire équivalent dans le dictionnaire arabe ci-dessus.
+    'sun.shadowQiblaDistanceOnQibla': "Le point de la Qibla est {dir} de l'ombre, à {dist}",
+    'sun.shadowQiblaDistanceOnNadir': "Le point de l'anti-Qibla est {dir} de l'ombre, à {dist}",
+    'sun.shadowQiblaStandOnQibla': "Mettez le point de la Qibla devant vous, le gnomon entre vous deux, face à la Qibla.",
+    'sun.shadowQiblaStandOnNadir': "Mettez le gnomon devant vous, le point de l'anti-Qibla entre vous deux, face à la Qibla.",
     'sun.shadowQiblaOnTarget': "L'ombre indique exactement la Qibla",
     'sun.shadowQiblaNorth': 'au nord',
     'sun.shadowQiblaSouth': 'au sud',

@@ -192,15 +192,24 @@ export function renderSun (root, r, localPartsFn, lang = 'ar') {
   // null (لا ظل أصلا) حين s.shadowQibla نفسها null - بنفس شرط/نص sun.shadowNow أعلاه تماما.
   // (حُذف هنا عمود رابع "سمت القبلة" كان مكرَّرا - بطلب المستخدم 2026-12-09 - لوجوده أصلا في
   // تبويب القبلة؛ القيمة نفسها r.qibla.azimuthDeg تبقى بلا تغيير هناك).
+  // بلاغ 2026-12-12: عمود المسافة كان "٧٩.٥سم جنوبا" بلا تسمية صريحة لِما يقع "جنوبا" فعلا -
+  // فقارنّاه بمشروع "الهادي الناطق" الذي يسمي صراحة هل الواقع جنوبي/شمالي الظل هو "نقطة القبلة"
+  // نفسها (standingMode='qibla') أم "نقطة نظيرها" (standingMode='nadir') - فرق معنوي حقيقي، لا
+  // لفظي فقط، لأن تلك النقطة تختلف عن رأس الظل بمقدار الساق (legCm) نفسه. القالبان الجديدان أدناه
+  // (sun.shadowQiblaDistanceOnQibla/OnNadir) يستعملان هذه التسمية صراحة (راجع تعليق i18n.js).
   {
     const sq = s.shadowQibla
     const noShadowText = i18n.t('sun.shadowNowFallback', lang)
     setByDataF(root, 'sun.shadowQiblaLeg', sq != null ? fmtShadow(sq.legCm) : noShadowText, { rtl: isAr })
-    const dirSuffix = sq != null && sq.directionSign != null
-      ? ' ' + i18n.t(sq.directionSign === 'north' ? 'sun.shadowQiblaNorth' : 'sun.shadowQiblaSouth', lang)
-      : ''
     setByDataF(root, 'sun.shadowQiblaDistance',
-      sq != null ? (sq.directionSign != null ? fmtShadow(sq.legCm) + dirSuffix : i18n.t('sun.shadowQiblaOnTarget', lang)) : noShadowText,
+      sq != null
+        ? (sq.directionSign != null
+            ? i18n.t(sq.standingMode === 'qibla' ? 'sun.shadowQiblaDistanceOnQibla' : 'sun.shadowQiblaDistanceOnNadir', lang, {
+                dir: i18n.t(sq.directionSign === 'north' ? 'sun.shadowQiblaNorth' : 'sun.shadowQiblaSouth', lang),
+                dist: fmtShadow(sq.legCm)
+              })
+            : i18n.t('sun.shadowQiblaOnTarget', lang))
+        : noShadowText,
       { rtl: isAr })
     setByDataF(root, 'sun.shadowQiblaStand',
       sq != null ? i18n.t(sq.standingMode === 'qibla' ? 'sun.shadowQiblaStandOnQibla' : 'sun.shadowQiblaStandOnNadir', lang) : noShadowText,

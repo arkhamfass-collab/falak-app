@@ -169,6 +169,13 @@ export function sunAltitudeAtDate (alignmentDate, latDeg, lonEastDeg) {
  *     كان الظل على خط القبلة تماما عمليا (فارق أقل من ٣ دقائق قوسية، كما في المصدر الأصلي).
  *   standingMode: 'qibla' (الشاخص على سمت القبلة نفسه تقريبا) أو 'nadir' (على نظيره المضاد) -
  *     يحدِّد صيغة توجيه الوقوف (انظر reader.js/i18n.js).
+ *
+ * ملحوظة (بلاغ 2026-12-12): "أقرب نقطة من خط القبلة" المذكورة في legCm/directionSign هي نقطة
+ * مختلفة عن رأس الظل نفسه (تبعد عنه بمقدار legCm بالضبط) - تُسمَّى "نقطة القبلة" حين standingMode
+ * تساوي 'qibla'، أو "نقطة نظير القبلة" حين تساوي 'nadir' (تماشيا مع تسمية مشروع "الهادي الناطق"
+ * المرجعي). استعمال رأس الظل ذاته بدل هذه النقطة في نصوص render.js/reader.js (كما كان قبل هذا
+ * البلاغ) كان يصلح فقط حين legCm صغيرة جدا، ويُضلِّل عمليا حين تكبر - فنُقِّحت تلك النصوص لتسمية
+ * النقطة الصحيحة صراحة، بلا حاجة لتغيير الحساب هنا (الذي كان صحيحا أصلا ومطابقا تماما للمصدر).
  */
 export function shadowQiblaTriangle (shadowLengthCm, shadowAzimuthDeg, qiblaAzDeg, lonEastDeg) {
   const d = normalizeDegSigned180(shadowAzimuthDeg - qiblaAzDeg)

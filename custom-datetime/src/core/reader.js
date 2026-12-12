@@ -499,16 +499,20 @@ export function buildNarrationScriptFrench (r, localPartsFn) {
     // An-Natiq" fourni - voir l'explication complète dans qibla.js:shadowQiblaTriangle) : quatre
     // nouvelles données juste après l'azimut de l'ombre ci-dessus, dans le même ordre que la
     // version texte (render.js).
+    // Signalé 2026-12-12 : voir le commentaire équivalent dans le bloc arabe ci-dessous - le point
+    // réel sur la ligne de la Qibla (le "point de la Qibla", ou son "anti-Qibla") n'est pas l'ombre
+    // elle-même, il en est distant de la longueur du côté (legCm) ; il est donc nommé explicitement
+    // ici au lieu de désigner l'ombre à sa place.
     (sq != null ? `La longueur du côté du triangle ombre-Qibla est de ${shadowPhraseFr(sq.legCm)}. ` : '') +
     (sq != null
       ? (sq.directionSign != null
-          ? `La distance entre l'extrémité de l'ombre et la direction de la Qibla est de ${shadowPhraseFr(sq.legCm)} ${sq.directionSign === 'north' ? 'au nord' : 'au sud'}. `
+          ? `Le point de ${sq.standingMode === 'qibla' ? 'la Qibla' : "l'anti-Qibla"} est ${sq.directionSign === 'north' ? 'au nord' : 'au sud'} de l'ombre, à ${shadowPhraseFr(sq.legCm)}. `
           : "L'ombre est actuellement exactement sur la Qibla. ")
       : '') +
     (sq != null
       ? (sq.standingMode === 'qibla'
-          ? "Pour faire face à la Qibla : mettez l'ombre devant vous, le gnomon entre vous et elle. "
-          : "Pour faire face à la Qibla : mettez le gnomon devant vous, l'ombre entre vous et lui. ")
+          ? "Pour faire face à la Qibla : mettez le point de la Qibla devant vous, le gnomon entre vous et lui. "
+          : "Pour faire face à la Qibla : mettez le gnomon devant vous, le point de l'anti-Qibla entre vous et lui. ")
       : '') +
     // حُذف هنا تكرار "سمت القِبلة" (طلب المستخدم 2026-12-09: موجود أصلا في أعمدة تبويب القبلة
     // التالية مباشرة فلا داعي له هنا)، ونُقل "طول النهار/الليل" (بطلب المستخدم، في القراءة الصوتية
@@ -618,16 +622,21 @@ export function buildNarrationScriptArabic (r, localPartsFn) {
     // بنفس ترتيب النسخة النصية تماما (render.js). لا تكرار لعبارة "لا ظل" حين sq تكون null (كما
     // في سمت الظل الآن أعلاه مباشرة) إذ قيلت للتو ضمن جملة طول الظل الآن. تشكيل "طُول" بضم الطاء
     // كما طلب المستخدم صراحة، و"القِبلة" بكسر القاف كبقية هذا الملف (تفاديا للخلط مع "قُبلة").
+    // بلاغ 2026-12-12: جملتا المسافة والموقف كانتا تسمّيان "الظل" نفسه كأنه هو النقطة الواقعة
+    // على خط القبلة - والصواب أن تلك نقطة أخرى (نقطة القبلة، أو نظيرها) تبعد عن رأس الظل بمقدار
+    // الساق (legCm) ذاته، فسُمِّيت صراحة الآن (راجع تعليق render.js/i18n.js لتفصيل كامل مطابق
+    // لمشروع "الهادي الناطق"). "نقطة" مؤنثة، فضمير "بينها/بينه" في جملة الموقف يطابق أول الاسمين
+    // المذكورين لا الثاني (كما في الأصل الفرنسي: "devant vous...entre vous et lui/elle").
     (sq != null ? `وطُولُ ساق مثلث الظل والقِبلة ${shadowPhraseAr(sq.legCm)}. ` : '') +
     (sq != null
       ? (sq.directionSign != null
-          ? `والمسافة بين رأس الظل وجهة القِبلة ${shadowPhraseAr(sq.legCm)} ${sq.directionSign === 'north' ? 'شمالا' : 'جنوبا'}. `
+          ? `و${sq.standingMode === 'qibla' ? 'القِبلة' : 'نظير القِبلة'} ${sq.directionSign === 'north' ? 'شمالي' : 'جنوبي'} الظل ب${shadowPhraseAr(sq.legCm)}. `
           : 'والظل الآن على القِبلة تماما. ')
       : '') +
     (sq != null
       ? (sq.standingMode === 'qibla'
-          ? 'ولمواجهة القِبلة: اجعلوا الظل أمامكم والعود بينكم وبينه. '
-          : 'ولمواجهة القِبلة: اجعلوا العود أمامكم والظل بينكم وبينه. ')
+          ? 'ولمواجهة القِبلة: اجعلوا نقطة القِبلة أمامكم والعود بينكم وبينها. '
+          : 'ولمواجهة القِبلة: اجعلوا العود أمامكم ونقطة نظير القِبلة بينكم وبينه. ')
       : '') +
     // حُذف هنا تكرار "سمت القِبلة" (طلب المستخدم 2026-12-09: موجود أصلا في أعمدة تبويب القبلة
     // التالية مباشرة فلا داعي له هنا)، ونُقل "طول النهار/الليل" (بطلب المستخدم، في القراءة الصوتية
