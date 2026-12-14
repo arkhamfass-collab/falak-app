@@ -135,7 +135,7 @@ input[readonly]{opacity:.75;cursor:default}
 <div><label>إلى: السنة</label><input id="cy2" type="number"></div><div><label>الشهر</label><input id="cm2" type="number" min="1" max="12"></div><div><label>اليوم</label><input id="cd2" type="number" min="1" max="31"></div></div>
 <div class="row"><button id="cYear">سنة</button><button id="cFromSel">البداية = التاريخ المحدد أعلاه</button><button class="p" id="cCalc">🌙 صفِّ الاقترانات</button><button id="cCsv">⬇ تنزيل CSV</button></div>
 <p class="note" id="cMsg" style="margin:6px 0"></p><div class="tw" id="cTbl"></div>
-<p class="note" style="margin:6px 0 0">لكل اقتران يقع في الفترة: مساء الاستطلاع (أول مساء يلي الاقتران ويكون القمر فيه بعد الاقتران)، وبيانات التحري عند غروب الشمس وأفضل وقت للرؤية، والمعياران (يالوب وعودة)، و«الشهر المستطلع» (الشهر الهجري الذي يبدأ بهذا الاقتران)، و«الفاتح» (أول يوم في الشهر بحسب المعيار المختار في بطاقة التاريخ الهجري).</p></section></div>
+<p class="note" style="margin:6px 0 0">لكل اقتران يقع في الفترة (ومعه بيانات مساء اليوم التالي إذا لم يُرَ الهلال مساء الاستطلاع الأول): مساء الاستطلاع (أول مساء يلي الاقتران ويكون القمر فيه بعد الاقتران)، وبيانات التحري عند غروب الشمس وأفضل وقت للرؤية، والمعياران (يالوب وعودة)، و«الشهر المستطلع» (الشهر الهجري الذي يبدأ بهذا الاقتران)، و«الفاتح» (أول يوم في الشهر بحسب المعيار المختار في بطاقة التاريخ الهجري).</p></section></div>
 <section class="card"><h2>الدقة والمنهج</h2>
 <p class="note" style="margin:0">الخوارزميات من كتاب «Astronomical Algorithms» لجان ميوس: القمر بالنظرية الكاملة لـ ELP‑2000/82 المختصرة (دقة نحو 10″ في الطول وقتاً قريباً)، والشمس بالطريقة المنخفضة الدقة (نحو 0.01°) مع انحراف الضوء والنتوء. الإحداثيات «ظاهرية» (apparent) بالاعتدال الحقيقي للتاريخ. ΔT من معادلات إسبيناك–ميوس للماضي، وتنبؤ تقريبي للمستقبل (بعد 2050 غير مؤكد بالدقائق). تُطبَّق على القمر والشمس تصحيحات اختلاف المنظر (التوبوسنتريك) للإحداثيات الأفقية، والانكسار الجوي بنموذج الغلاف القياسي. بعيداً عن العصر الحديث تتسع الأخطاء (عشرات الثواني القوسية إلى بضعة دقائق قوسية في القمر عند أطراف المدى)، وتأثير عدم اليقين في ΔT على موضع القمر قد يبلغ عدة دقائق قوسية في القرون البعيدة. التقويم قبل 15 أكتوبر 1582 يولياني (5–14 أكتوبر 1582 غير موجودة).</p>
 <p class="note" style="margin:8px 0 0"><b>الشروق والغروب:</b> زاوية الأفق −0.8333° للشمس، و0.7275π − 0.5667° للقمر (π اختلاف المنظر الأفقي)، دون تصحيح ارتفاع المكان (dip). <b>الهلال:</b> «العمر» الزمن منذ الاقتران الحقيقي في خط الطول، و«المكث» الفرق بين غروب القمر وغروب الشمس، والتقييم عند «أفضل وقت» = الغروب + 4/9 المكث. يالوب (1997): ARCV جيومركزي وW مرصدي. عودة (2006): ARCV مرصدي مع حد دانجون 6.4°. <b>التقويم الهجري:</b> يبدأ الشهر مساء أول يوم يتحقق فيه المعيار المختار بعد الاقتران في موقعك (فيتفاوت من مكان إلى مكان)، وشهر الهجرة (محرم 1هـ) مثبّت يدوياً على الجمعة 16 يوليو 622م (يولياني). ويبدأ اليوم الهجري عند الغروب. <b>المنزلة:</b> بمقارنة المطلع المستقيم للجرم بمطالع نجوم المنازل الـ28 (من بيانات تطبيق الهادي، مع حركتها الذاتية والمبادرة)؛ وهي مرتبطة بالنجوم أصلاً فلا تحتاج إلى أياناماسا. <b>البرج:</b> نجمي بحسب لاهيري: الطُول النجمي = الطُول الظاهري − (أياناماسا لاهيري)، حيث أياناماسا لاهيري = 23°51′11″ عند J2000 مضافاً إليها المبادرة العامة في الطُول (نحو 50.29″ في السنة)؛ ويُعرض البرج المداري للمقارنة. <b>الظل والقبلة:</b> شاخص 60 سم، والمنطلق من تطبيق الهادي مع تصحيح إشارة الفرق بين سمتي الظل والقبلة عندما يتجاوز 90° (انظر الملاحظة في الرد).</p></section>
@@ -604,18 +604,21 @@ function extras(inp,o){
  EVROWS={sun:evRows(evSun,'الشمس'),moon:evRows(evMoon,'القمر')};
  // crescent
  const ev=eveningEval(JDN,c),crit=$('crit').value;
- const sightO=nearestSighting(JDN,c),sight=sightO.cand,evc=eveningEval(sight,c),li=lunationInfo(sightO.k,c,crit),fc=jdnToCal(li.start,inp.cal),fatih=WDAYS[weekday(li.start-0.5)]+' '+fc.day+' / '+fc.month+' / '+yStr(fc.year),sdiff=sight-JDN,sc0=jdnToCal(sight,inp.cal),sdate=sc0.day+' / '+sc0.month+' / '+yStr(sc0.year),swd=weekday(sight-0.5);
+ LAST2=null;const sightO=nearestSighting(JDN,c),sight=sightO.cand,evc=eveningEval(sight,c),li=lunationInfo(sightO.k,c,crit),fc=jdnToCal(li.start,inp.cal),fatih=WDAYS[weekday(li.start-0.5)]+' '+fc.day+' / '+fc.month+' / '+yStr(fc.year),sdiff=sight-JDN,sc0=jdnToCal(sight,inp.cal),sdate=sc0.day+' / '+sc0.month+' / '+yStr(sc0.year),swd=weekday(sight-0.5);
  $('crescTitle').textContent='الهلال ومعايير الرؤية — أقرب استطلاع: مساء '+WDAYS[swd]+' '+sdate+' ('+(sdiff===0?'اليوم':sdiff>0?'بعد '+sdiff+' يوم':'قبل '+(-sdiff)+' يوم')+')';
  const sightFmt=j=>fmtT(j,sight,c.tz);
  if(!evc.ok){$('crescKV').innerHTML='';$('crescMsg').textContent='لا غروب للشمس في يوم الاستطلاع عند هذا الموقع.';}
  else{
-  const yz=yallopZone(evc.q),oz=odehZone(evc.V,evc.arcl);
+  LAST2=null;const yz=yallopZone(evc.q),oz=odehZone(evc.V,evc.arcl);
   kv($('crescKV'),[['الشهر المستطلع',li.monthYear],['تاريخ الفاتح (حسب المعيار المختار)',fatih+' ← 1 '+li.monthName],['غروب الشمس',sightFmt(evc.sunset)],['غروب القمر',evc.moonset===null?'لا يغرب قرب هذا الوقت':sightFmt(evc.moonset)],['مكث الهلال (Lag)',evc.lag===null?'—':evc.lag.toFixed(1)+' دقيقة'],
    ['أفضل وقت للرؤية',sightFmt(evc.tb)],['عمر الهلال عند الغروب',fHrs(evc.ageSunset)],['عمر الهلال عند أفضل وقت',fHrs(evc.age)],['الاقتران (محلي)',fmtDT(evc.conj,c.tz,inp.cal)],
    ['الاستطالة ARCL',evc.arcl.toFixed(3)+'°'],['قوس الرؤية ARCV (جيومركزي)',evc.arcvG.toFixed(3)+'°'],['قوس الرؤية ARCV (مرصدي)',evc.arcvT.toFixed(3)+'°'],['فرق السمت DAZ',evc.daz.toFixed(3)+'°'],
    ['ارتفاع القمر (جيومركزي)',evc.moonAltG.toFixed(3)+'°'],['نصف قطر القمر SD',evc.SD.toFixed(3)+'′ ('+(evc.SD*60).toFixed(1)+'″)'],['نصف القطر المرصدي SD′',evc.SDp.toFixed(3)+'′'],
    ['سمك الهلال W′ (العرض)',evc.W.toFixed(4)+'′ ('+(evc.W*60).toFixed(2)+'″)'],['الجزء المضيء',(evc.illum*100).toFixed(2)+'%'],
    ['يالوب q',evc.q.toFixed(4)+' · المنطقة '+yz[0]],['  ← الدلالة',`<span dir="rtl">${yz[1]}</span>`],['عودة V',evc.V.toFixed(3)+' · المنطقة '+oz[0]],['  ← الدلالة',`<span dir="rtl">${oz[1]}</span>`]]);
+  if(!CRITS[crit].test(evc)){const s2=sight+1,ev2=eveningEval(s2,c);if(ev2.ok){const yz2=yallopZone(ev2.q),oz2=odehZone(ev2.V,ev2.arcl),ok2=CRITS[crit].test(ev2),c2=jdnToCal(s2,inp.cal),f2=x=>fmtT(x,s2,c.tz);
+   $('crescKV').insertAdjacentHTML('beforeend',[['مساء اليوم التالي ('+WDAYS[weekday(s2-0.5)]+' '+c2.day+' / '+c2.month+' / '+yStr(c2.year)+') — لم يُرَ الهلال مساء الاستطلاع الأول'],['غروب الشمس',f2(ev2.sunset)],['غروب القمر',ev2.moonset===null?'—':f2(ev2.moonset)],['مكث الهلال',ev2.lag===null?'—':ev2.lag.toFixed(1)+' دقيقة'],['عمر الهلال عند الغروب',fHrs(ev2.ageSunset)],['الاستطالة ARCL',ev2.arcl.toFixed(3)+'°'],['قوس الرؤية ARCV (مرصدي)',ev2.arcvT.toFixed(3)+'°'],['سمك الهلال W′',(ev2.W*60).toFixed(2)+'″'],['يالوب q',ev2.q.toFixed(4)+' · المنطقة '+yz2[0]],['عودة V',ev2.V.toFixed(3)+' · المنطقة '+oz2[0]],['النتيجة (المعيار المختار)',ok2?'يُستهَل (يُرى)':'لا يُرى']].map(r=>r.length===1?`<div style="grid-column:1/-1;font-weight:600;color:var(--acc,inherit)">${r[0]}</div>`:`<div><b>${r[0]}</b><span>${r[1]}</span></div>`).join(''));
+   LAST2={ev:ev2,wd:weekday(s2-0.5),date:c2.day+' / '+c2.month+' / '+yStr(c2.year),fmt:f2,ok:ok2,yz:yz2[0],oz:oz2[0]};}}
   const msg=[];if(evc.lag===null||evc.lag<=0)msg.push('القمر يغرب قبل الشمس أو معها: الهلال غير مرئي هذا المساء.');if(evc.age<0)msg.push('الاقتران لم يقع بعد (العمر سالب): لا هلال.');
   if(evc.age>72)msg.push('عمر القمر يتجاوز 3 أيام: المعايير مصمّمة لهلال أول الشهر، فاعتبر القيم إرشادية.');
   $('crescMsg').textContent=msg.join(' ');
@@ -678,7 +681,7 @@ function setNow(){manualTime=false;const z=$('zone').value.trim(),n=new Date();
  else{const off=+$('tz').value||0,l=new Date(n.getTime()+off*3600000);$('y').value=l.getUTCFullYear();$('mo').value=l.getUTCMonth()+1;$('d').value=l.getUTCDate();$('h').value=l.getUTCHours();$('mi').value=l.getUTCMinutes();$('s').value=l.getUTCSeconds();$('tzAuto').checked=false;}
  $('cal').value='auto';}
 function setNowIfFirst(){if(!firstNow){firstNow=true;setNow();}}
-let LAST=null;
+let LAST=null,LAST2=null;
 // ----- reader -----
 let TTS=null;(async()=>{try{TTS=(window.claude&&claude.use)?await claude.use('tts'):null;}catch(e){TTS=null;}})();
 const rm=s=>{$('readMsg').textContent=s;};
@@ -742,6 +745,7 @@ function buildSpeech(mode){const L=LAST;if(!L)return [];const {inp,o,tri,Q}=L,S=
   else{const yz=yallopZone(ev.q),oz=odehZone(ev.V,ev.arcl),ot=ev.arcl<6.4?'دُونَ حَدِّ دَانْجُونَ فَلَا يُرَى':V_OZ[oz[0]];
    c+=`غُرُوبُ الشَّمْسِ ${spT(sgt.fmt(ev.sunset))}. غُرُوبُ القَمَرِ ${ev.moonset==null?'غَيْرُ مُتَاحٍ':spT(sgt.fmt(ev.moonset))}. مُكْثُ الهِلَالِ: ${ev.lag==null||ev.lag<=0?'لَا مُكْثَ، إِذْ يَغِيبُ القَمَرُ قَبْلَ الشَّمْسِ أَوْ مَعَهَا':cMin(ev.lag)}. عُمْرُ الهِلَالِ عِنْدَ الغُرُوبِ ${ageV(ev.ageSunset)}. نِصْفُ قُطْرِهِ الظَّاهِرِيِّ ${nz(ev.SD)} دَقِيقَةٍ قَوْسِيَّةٍ. سُمْكُ الهِلَالِ ${nz(ev.W*60)} ثَانِيَةٍ قَوْسِيَّةٍ. الِاسْتِطَالَةُ ${dgV(ev.arcl)}. قَوْسُ الرُّؤْيَةِ ${dgV(ev.arcvT)}. فَرْقُ السَّمْتِ ${dgV(Math.abs(ev.daz))}. `;
    c+=`نَتِيجَةُ المِعْيَارَيْنِ: مِعْيَارُ يَالُوبَ، القِيمَةُ ${Math.round(ev.q*1000)/1000}، المَنْطِقَةُ ${yz[0]}، وَدَلَالَتُهَا: ${V_YZ[yz[0]]}. وَمِعْيَارُ عَوْدَةَ، القِيمَةُ ${nz(ev.V)}، المَنْطِقَةُ ${oz[0]}، وَدَلَالَتُهَا: ${ot}.`;}
+  if(LAST2){const e2=LAST2.ev;c+=` وَلَمْ يُرَ الهِلَالُ مَسَاءَ الِاسْتِطْلَاعِ الأَوَّلِ، فَبَيَانَاتُ مَسَاءِ اليَوْمِ التَّالِي، يَوْمِ ${V_WDAY[LAST2.wd]} ${LAST2.date}: غُرُوبُ الشَّمْسِ ${spT(LAST2.fmt(e2.sunset))}. مُكْثُ الهِلَالِ ${e2.lag==null||e2.lag<=0?'لَا مُكْثَ':cMin(e2.lag)}. عُمْرُ الهِلَالِ عِنْدَ الغُرُوبِ ${ageV(e2.ageSunset)}. الِاسْتِطَالَةُ ${dgV(e2.arcl)}. قَوْسُ الرُّؤْيَةِ ${dgV(e2.arcvT)}. يَالُوبُ: المَنْطِقَةُ ${LAST2.yz}. عَوْدَةُ: المَنْطِقَةُ ${LAST2.oz}. ${LAST2.ok?'وَيُسْتَهَلُّ الهِلَالُ فِيهِ':'وَلَا يُرَى الهِلَالُ فِيهِ أَيْضًا بِالمِعْيَارِ المُخْتَارِ'}.`;}
   out.push(c);}
  return out.map(s=>s.replace(/\s+/g,' ').trim()).filter(Boolean);}
 // ---- pronunciation helpers ----
@@ -849,8 +853,8 @@ function ctxNow(){autoTz();return {lat:+$('lat').value,lon:+$('lon').value,el:+$
 function parseHMS(s){const m=/^\s*(\d{1,2}):(\d{2})(?::(\d{2}(?:\.\d+)?))?\s*$/.exec(s||'');return m?(+m[1]*3600+ +m[2]*60+(+m[3]||0)):null;}
 const hmsTxt=sec=>{sec=Math.round(sec);return pad(Math.floor(sec/3600))+':'+pad(Math.floor(sec%3600/60))+':'+pad(sec%60);};
 // ----- shadow measuring -----
-let SHROWS=[];
-const SHCOLS=[['time','الوقت'],['sh','الساعة الشمسية'],['alt','الارتفاع h'],['az','سمت الشمس'],['zl','طُول الظل'],['sAz','سمت الظل'],['work','العمل على'],['delta','فرق السمتين'],['hyp','وتر المثلث (الظل)'],['base','القاعدة'],['leg','طُول الساق'],['dist','المسافة بين رأس الظل وجهة القبلة'],['stand','أين تقف']];
+let SHROWS=[];const ORD=['الأولى','الثانية','الثالثة','الرابعة','الخامسة','السادسة','السابعة','الثامنة','التاسعة','العاشرة','الحادية عشرة','الثانية عشرة'];
+const SHCOLS=[['time','الوقت'],['sh','الساعة الشمسية (بدايتها)'],['shEl','المنقضي منها (توقيت عادي)'],['shSol','الوقت الشمسي منذ الشروق'],['alt','الارتفاع h'],['az','سمت الشمس'],['zl','طُول الظل'],['sAz','سمت الظل'],['work','العمل على'],['delta','فرق السمتين'],['hyp','وتر المثلث (الظل)'],['base','القاعدة'],['leg','طُول الساق'],['dist','المسافة بين رأس الظل وجهة القبلة'],['stand','أين تقف']];
 function shadowMeasure(){const c=ctxNow(),cal=$('cal').value,g=i=>$(i).value,msg=$('shMsg');
  if(['sy','sm','sd'].some(i=>g(i)===''||!isFinite(+g(i)))){msg.textContent='أكمل التاريخ.';return;}
  const Y=+g('sy'),Mo=+g('sm'),D=+g('sd');if(Y<1||Y>3026){msg.textContent='السنة خارج المدى 1 – 3026.';return;}
@@ -865,8 +869,10 @@ function shadowMeasure(){const c=ctxNow(),cal=$('cal').value,g=i=>$(i).value,msg
   $('shHourT').innerHTML='<table><thead><tr><th>الساعات الشمسية</th><th style="text-align:left">الوقت المحلي</th></tr></thead><tbody>'+rows.map(r=>'<tr>'+r+'</tr>').join('')+'</tbody></table>';}else $('shHourT').innerHTML='';
  SHROWS=[];
  for(let i=0;i<n;i++){const s=f0+i*st*60,jd=jd0+s/86400,sk=skyAt('sun',jd,dt,c.lon),h=eqToHor(sk.H,sk.dec,c.lat),tri=shadowTriangle(h.alt,h.az,Q);
-  let shn='—';if(hourD!==null){const x=(jd-ev.rise)/hourD;if(x>=0&&x<12)shn=(Math.floor(x)+1)+' (+'+Math.round((x-Math.floor(x))*60)+' د)';}
-  const r={time:hmsTxt(s),sh:shn,alt:dms(h.alt,true,1),az:dms(h.az,false,1)};
+  let shn='—',shEl='—',shSol='—';if(hourD!==null){const x=(jd-ev.rise)/hourD;if(x>=0&&x<12){const i=Math.floor(x),st0=ev.rise+hourD*i,el=(jd-st0)*86400,sol=x*3600;
+   shn=ORD[i]+' — '+fmtT(st0,JDN,c.tz);shEl=Math.floor(el/60)+' د '+pad(Math.round(el%60))+' ث (من '+Math.floor(hourD*1440)+' د '+pad(Math.round((hourD*1440%1)*60))+' ث)';
+   shSol=pad(Math.floor(sol/3600))+':'+pad(Math.floor(sol%3600/60))+':'+pad(Math.floor(sol%60))+' (شمسي)';}}
+  const r={time:hmsTxt(s),sh:shn,shEl,shSol,alt:dms(h.alt,true,1),az:dms(h.az,false,1)};
   if(tri.night){const m=tri.msg;Object.assign(r,{zl:m,sAz:m,work:'—',delta:'—',hyp:'—',base:'—',leg:'—',dist:'—',stand:'—'});}
   else Object.assign(r,{zl:lenTxt(tri.Zl),sAz:dms(tri.As,false,1),work:tri.useQ?'سمت القبلة':'نظير القبلة',delta:dms(tri.delta,false,1),hyp:lenTxt(tri.Zl),base:lenTxt(tri.base),leg:lenTxt(tri.saq),dist:tri.dist,stand:tri.stand});
   SHROWS.push(r);}
@@ -876,7 +882,10 @@ $('shCalc').onclick=shadowMeasure;$('shFromSel').onclick=()=>{$('sy').value=$('y
 $('shCsv').onclick=()=>{if(!SHROWS.length){$('shMsg').textContent='قِس أولاً.';return;}saveCsv('falak-shadows.csv',SHCOLS,SHROWS);};
 // ----- conjunctions -----
 let CROWS=[];
-const CCOLS=[['n','#'],['conj','الاقتران (محلي)'],['month','الشهر المستطلع'],['eve','مساء الاستطلاع'],['sunset','غروب الشمس'],['moonset','غروب القمر'],['lag','مكث الهلال (د)'],['ageS','عمر الهلال عند الغروب'],['ageB','عمر الهلال عند أفضل وقت'],['arcl','الاستطالة ARCL'],['arcv','قوس الرؤية ARCV (مرصدي)'],['daz','فرق السمت DAZ'],['sd','نصف القطر SD (′)'],['w','سمك الهلال W (″)'],['q','يالوب q'],['yz','منطقة يالوب'],['v','عودة V'],['oz','منطقة عودة'],['res','النتيجة (المعيار المختار)'],['fatih','تاريخ الفاتح']];
+function evFields(ev,cand,c,crit){if(!ev.ok)return {okFlag:false,sunset:'—',moonset:'—',lag:'—',ageS:'—',ageB:'—',arcl:'—',arcv:'—',daz:'—',sd:'—',w:'—',q:'—',yz:'—',v:'—',oz:'—',res:'لا غروب'};
+ const yz=yallopZone(ev.q),oz=odehZone(ev.V,ev.arcl),ok=CRITS[crit].test(ev);
+ return {okFlag:ok,sunset:fmtT(ev.sunset,cand,c.tz),moonset:ev.moonset===null?'—':fmtT(ev.moonset,cand,c.tz),lag:ev.lag===null?'—':ev.lag.toFixed(1),ageS:fHrs(ev.ageSunset),ageB:fHrs(ev.age),arcl:dms(ev.arcl,false,1),arcv:dms(ev.arcvT,true,1),daz:dms(Math.abs(ev.daz),false,1),sd:ev.SD.toFixed(3),w:(ev.W*60).toFixed(2),q:ev.q.toFixed(4),yz:yz[0]+' — '+yz[1],v:ev.V.toFixed(3),oz:oz[0]+' — '+oz[1],res:ok?'يُستهَل (يُرى) مساء الاستطلاع':'لا يُرى مساء الاستطلاع'};}
+const CCOLS=[['n','#'],['conj','الاقتران (محلي)'],['month','الشهر المستطلع'],['eve','مساء الاستطلاع'],['sunset','غروب الشمس'],['moonset','غروب القمر'],['lag','مكث الهلال (د)'],['ageS','عمر الهلال عند الغروب'],['ageB','عمر الهلال عند أفضل وقت'],['arcl','الاستطالة ARCL'],['arcv','قوس الرؤية ARCV (مرصدي)'],['daz','فرق السمت DAZ'],['sd','نصف القطر SD (′)'],['w','سمك الهلال W (″)'],['q','يالوب q'],['yz','منطقة يالوب'],['v','عودة V'],['oz','منطقة عودة'],['res','النتيجة (المعيار المختار)'],['eve2','مساء اليوم التالي (إن لم يُرَ في الأول)'],['sunset2','غروب الشمس (اليوم التالي)'],['moonset2','غروب القمر (اليوم التالي)'],['lag2','المكث (د) اليوم التالي'],['ageS2','عمر الهلال عند الغروب (اليوم التالي)'],['arcl2','الاستطالة ARCL (اليوم التالي)'],['arcv2','قوس الرؤية ARCV (اليوم التالي)'],['q2','يالوب q (اليوم التالي)'],['yz2','منطقة يالوب (اليوم التالي)'],['v2','عودة V (اليوم التالي)'],['oz2','منطقة عودة (اليوم التالي)'],['res2','النتيجة (اليوم التالي)'],['fatih','تاريخ الفاتح']];
 function conjCalc(){const c=ctxNow(),cal=$('cal').value,crit=$('crit').value,g=i=>+$(i).value,msg=$('cMsg');
  if(['cy1','cm1','cd1','cy2','cm2','cd2'].some(i=>$(i).value===''||!isFinite(g(i)))){msg.textContent='أكمل تاريخَي البداية والنهاية.';return;}
  const a=Math.floor(calToJD(g('cy1'),g('cm1'),g('cd1'),cal)+0.5),b=Math.floor(calToJD(g('cy2'),g('cm2'),g('cd2'),cal)+0.5);
@@ -887,9 +896,10 @@ function conjCalc(){const c=ctxNow(),cal=$('cal').value,crit=$('crit').value,g=i
   const cw=WDAYS[weekday(dayC-0.5)],ecal=jdnToCal(cand,cal),ew=WDAYS[weekday(cand-0.5)];
   const r={n:++n,conj:cw+' '+fmtDT(cj,c.tz,cal),month:li.monthYear,eve:ew+' '+ecal.day+' / '+ecal.month+' / '+yStr(ecal.year)+(cand===dayC?' (يوم الاقتران)':' (اليوم التالي للاقتران)'),
    fatih:WDAYS[weekday(li.start-0.5)]+' '+fc.day+' / '+fc.month+' / '+yStr(fc.year)+' ← 1 '+li.monthName};
-  if(!ev.ok)Object.assign(r,{sunset:'—',moonset:'—',lag:'—',ageS:'—',ageB:'—',arcl:'—',arcv:'—',daz:'—',sd:'—',w:'—',q:'—',yz:'—',v:'—',oz:'—',res:'لا غروب'});
-  else{const yz=yallopZone(ev.q),oz=odehZone(ev.V,ev.arcl),ok=CRITS[crit].test(ev);
-   Object.assign(r,{sunset:fmtT(ev.sunset,cand,c.tz),moonset:ev.moonset===null?'—':fmtT(ev.moonset,cand,c.tz),lag:ev.lag===null?'—':ev.lag.toFixed(1),ageS:fHrs(ev.ageSunset),ageB:fHrs(ev.age),arcl:dms(ev.arcl,false,1),arcv:dms(ev.arcvT,true,1),daz:dms(Math.abs(ev.daz),false,1),sd:ev.SD.toFixed(3),w:(ev.W*60).toFixed(2),q:ev.q.toFixed(4),yz:yz[0]+' — '+yz[1],v:ev.V.toFixed(3),oz:oz[0]+' — '+oz[1],res:ok?'يُستهَل (يُرى) مساء الاستطلاع':'لا يُرى مساء الاستطلاع'});}
+  Object.assign(r,evFields(ev,cand,c,crit));
+  const n2=['eve2','sunset2','moonset2','lag2','ageS2','arcl2','arcv2','q2','yz2','v2','oz2','res2'];n2.forEach(k=>r[k]='—');
+  if(ev.ok&&!r.okFlag){const cand2=cand+1,ev2=eveningEval(cand2,c),e2=jdnToCal(cand2,cal),f2=evFields(ev2,cand2,c,crit);
+   r.eve2=WDAYS[weekday(cand2-0.5)]+' '+e2.day+' / '+e2.month+' / '+yStr(e2.year);['sunset','moonset','lag','ageS','arcl','arcv','q','yz','v','oz','res'].forEach(k=>r[k+'2']=f2[k]);}
   CROWS.push(r);}
  $('cTbl').innerHTML='<table><thead><tr>'+CCOLS.map(x=>'<th>'+x[1]+'</th>').join('')+'</tr></thead><tbody>'+CROWS.map(r=>'<tr>'+CCOLS.map(x=>'<td class="n" dir="rtl">'+r[x[0]]+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
  msg.textContent='وُجد '+CROWS.length+' اقتراناً في الفترة (المعيار المختار: '+$('crit').options[$('crit').selectedIndex].text+').';}
