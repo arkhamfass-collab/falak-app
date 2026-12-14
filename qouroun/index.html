@@ -125,15 +125,16 @@ input[readonly]{opacity:.75;cursor:default}
 <div id="tab-shadow" hidden><section class="card"><h2>قياس الظلال والقبلة في فترة من اليوم</h2>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px">
 <div><label>السنة</label><input id="sy" type="number"></div><div><label>الشهر</label><input id="sm" type="number" min="1" max="12"></div><div><label>اليوم</label><input id="sd" type="number" min="1" max="31"></div>
-<div><label>من الساعة</label><input id="sfrom" type="text" value="09:30:00" dir="ltr" placeholder="HH:MM:SS"></div><div><label>إلى الساعة</label><input id="sto" type="text" value="15:30:00" dir="ltr" placeholder="HH:MM:SS"></div><div><label>الخطوة (دقائق)</label><input id="sstep" type="number" value="15" min="0.1" step="any"></div></div>
-<div class="row"><button class="p" id="shCalc">📏 قِس الظلال</button><button id="shFromSel">التاريخ = التاريخ المحدد أعلاه</button><button id="shCsv">⬇ تنزيل CSV</button></div>
+<div style="grid-column:span 2"><label>نوع الساعات المُدخلة</label><select id="smode"><option value="solar">شمسية (ساعات منذ الشروق، من 0 إلى 12)</option><option value="local">محلية (التوقيت المدني)</option></select></div>
+<div><label id="slF">من الساعة الشمسية</label><input id="sfrom" type="text" value="03:00:00" dir="ltr" placeholder="HH:MM:SS"></div><div><label id="slT">إلى الساعة الشمسية</label><input id="sto" type="text" value="09:00:00" dir="ltr" placeholder="HH:MM:SS"></div><div><label id="slS">الخطوة (دقائق شمسية)</label><input id="sstep" type="number" value="15" min="0.1" step="any"></div></div>
+<div class="row"><button class="p" id="shCalc">📏 قِس الظلال</button><button id="shFromSel">التاريخ = التاريخ المحدد أعلاه</button><button class="p" id="shRead">🔊 اقرأ القياسات</button><button id="shStop">⏹ إيقاف</button><button id="shCsv">⬇ تنزيل CSV</button></div>
 <p class="note" id="shMsg" style="margin:6px 0"></p><div class="kv" id="shHour"></div><div class="tw" id="shHourT" style="margin-top:8px"></div><div class="tw" id="shTbl" style="margin-top:8px"></div>
-<p class="note" style="margin:6px 0 0">الشاخص 60 سم، والارتفاع هندسي (دون انكسار) كما في تطبيق الهادي. الساعة الشمسية = طُول النهار (من الشروق إلى الغروب) ÷ 12. في كل قياس: طُول الظل وسمته ومثلث الظل والقبلة (العمل على القبلة أو نظيرها، والفرق بين السمتين، والوتر والقاعدة والساق، وجهة القبلة من رأس الظل، وأين تقف).</p></section></div>
+<p class="note" style="margin:6px 0 0">الساعات الشمسية: اليوم من الشروق إلى الغروب مقسوم إلى 12 ساعة شمسية متساوية، وكل ساعة شمسية 60 دقيقة شمسية. إذا اخترتَ «شمسية» فالساعة 07:30:00 تعني بعد 7 ساعات و30 دقيقة شمسية من الشروق، فتُحوَّل إلى الوقت المحلي المقابل ثم يُحسب الظل عنده. الشاخص 60 سم، والارتفاع هندسي (دون انكسار) كما في تطبيق الهادي. الساعة الشمسية = طُول النهار (من الشروق إلى الغروب) ÷ 12. في كل قياس: طُول الظل وسمته ومثلث الظل والقبلة (العمل على القبلة أو نظيرها، والفرق بين السمتين، والوتر والقاعدة والساق، وجهة القبلة من رأس الظل، وأين تقف).</p></section></div>
 <div id="tab-conj" hidden><section class="card"><h2>تصفية الاقترانات وتحري الهلال في فترة</h2>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px">
 <div><label>من: السنة</label><input id="cy1" type="number"></div><div><label>الشهر</label><input id="cm1" type="number" min="1" max="12"></div><div><label>اليوم</label><input id="cd1" type="number" min="1" max="31"></div>
 <div><label>إلى: السنة</label><input id="cy2" type="number"></div><div><label>الشهر</label><input id="cm2" type="number" min="1" max="12"></div><div><label>اليوم</label><input id="cd2" type="number" min="1" max="31"></div></div>
-<div class="row"><button id="cYear">سنة</button><button id="cFromSel">البداية = التاريخ المحدد أعلاه</button><button class="p" id="cCalc">🌙 صفِّ الاقترانات</button><button id="cCsv">⬇ تنزيل CSV</button></div>
+<div class="row"><button id="cYear">سنة</button><button id="cFromSel">البداية = التاريخ المحدد أعلاه</button><button class="p" id="cCalc">🌙 صفِّ الاقترانات</button><button class="p" id="cRead">🔊 اقرأ الاقترانات</button><button id="cStop">⏹ إيقاف</button><button id="cCsv">⬇ تنزيل CSV</button></div>
 <p class="note" id="cMsg" style="margin:6px 0"></p><div class="tw" id="cTbl"></div>
 <p class="note" style="margin:6px 0 0">لكل اقتران يقع في الفترة (ومعه بيانات مساء اليوم التالي إذا لم يُرَ الهلال مساء الاستطلاع الأول): مساء الاستطلاع (أول مساء يلي الاقتران ويكون القمر فيه بعد الاقتران)، وبيانات التحري عند غروب الشمس وأفضل وقت للرؤية، والمعياران (يالوب وعودة)، و«الشهر المستطلع» (الشهر الهجري الذي يبدأ بهذا الاقتران)، و«الفاتح» (أول يوم في الشهر بحسب المعيار المختار في بطاقة التاريخ الهجري).</p></section></div>
 <section class="card"><h2>الدقة والمنهج</h2>
@@ -701,10 +702,10 @@ const V_QANG=['مِنَ الشَّمَالِ نَحْوَ الشَّرْقِ','�
 const V_SIDE={'شمالي':'الشَّمَالِ','جنوبي':'الجَنُوبِ','شرقي':'الشَّرْقِ','غربي':'الغَرْبِ'};
 const nz1=x=>String(Math.round(x*10)/10);
 function cnt(n,one,two,few,many){n=Math.round(n);if(n===0)return 'صِفْرُ '+few;if(n===1)return one;if(n===2)return two;if(n>=3&&n<=10)return n+' '+few;return n+' '+many;}
-const cMin=n=>cnt(n,'دَقِيقَةٌ وَاحِدَةٌ','دَقِيقَتَانِ','دَقَائِقَ','دَقِيقَةً');
-const cSec=n=>cnt(n,'ثَانِيَةٌ وَاحِدَةٌ','ثَانِيَتَانِ','ثَوَانٍ','ثَانِيَةً');
-const cHr=n=>cnt(n,'سَاعَةٌ وَاحِدَةٌ','سَاعَتَانِ','سَاعَاتٍ','سَاعَةً');
-const cDay=n=>cnt(n,'يَوْمٌ وَاحِدٌ','يَوْمَانِ','أَيَّامٍ','يَوْمًا');
+const cMin=n=>cnt(n,'دَقِيقَةٍ وَاحِدَةٍ','دَقِيقَتَيْنِ','دَقَائِقَ','دَقِيقَةً');
+const cSec=n=>cnt(n,'ثَانِيَةٍ وَاحِدَةٍ','ثَانِيَتَيْنِ','ثَوَانٍ','ثَانِيَةً');
+const cHr=n=>cnt(n,'سَاعَةٍ وَاحِدَةٍ','سَاعَتَيْنِ','سَاعَاتٍ','سَاعَةً');
+const cDay=n=>cnt(n,'يَوْمٍ وَاحِدٍ','يَوْمَيْنِ','أَيَّامٍ','يَوْمًا');
 function clk(h,m,s){const hp=h===0?'صِفْرٌ':h===1?'الوَاحِدَةُ':h===2?'الثَّانِيَةُ':String(h);const p=['السَّاعَةُ '+hp];p.push('وَ'+cMin(m));if(s)p.push('وَ'+cSec(s));return p.join(' ');}
 function spT(str){const m=/(\d+):(\d+):(\d+)/.exec(str||'');return m?clk(+m[1],+m[2],+m[3]):'غَيْرُ مُتَاحٍ';}
 function durV(a,b){if(a==null||b==null)return 'غَيْرُ مُتَاحَةٍ';let d=b-a;if(d<0)d+=1;const m=Math.round(d*1440),h=Math.floor(m/60),r=m%60;return [h?cHr(h):'',r?(h?'وَ':'')+cMin(r):''].join(' ').trim()||'صِفْرٌ';}
@@ -712,7 +713,7 @@ function ageV(h){const d=Math.floor(h/24),r=h-d*24;return (d?cDay(d)+' وَ':'')
 function phaseV(e){e=((e%360)+360)%360;return e<8||e>352?'المُحَاقُ':e<82?'هِلَالٌ مُتَزَايِدٌ':e<98?'تَرْبِيعٌ أَوَّلُ':e<172?'أَحْدَبُ مُتَزَايِدٌ':e<188?'بَدْرٌ':e<262?'أَحْدَبُ مُتَنَاقِصٌ':e<278?'تَرْبِيعٌ أَخِيرٌ':'هِلَالٌ مُتَنَاقِصٌ';}
 function lenV(cm){return Math.abs(cm)>=100?(cm/100).toFixed(2)+' مِتْرٍ':nz1(cm)+' سَنْتِيمِتْرٍ';}
 function dmsParts(v){const neg=v<0;v=Math.abs(v);let d=Math.floor(v),m=Math.floor((v-d)*60),s=Math.round(((v-d)*60-m)*60);if(s>=60){s-=60;m++;}if(m>=60){m-=60;d++;}return {neg,d,m,s};}
-const cDeg=n=>cnt(n,'دَرَجَةٌ وَاحِدَةٌ','دَرَجَتَانِ','دَرَجَاتٍ','دَرَجَةً');
+const cDeg=n=>cnt(n,'دَرَجَةٍ وَاحِدَةٍ','دَرَجَتَيْنِ','دَرَجَاتٍ','دَرَجَةً');
 function dmsV(v){const p=dmsParts(v);return (p.neg?'سَالِبٌ ':'')+cDeg(p.d)+' وَ'+cMin(p.m)+' وَ'+cSec(p.s);}
 function hmsV(deg){let h=(((deg%360)+360)%360)/15,H=Math.floor(h),m=Math.floor((h-H)*60),s=Math.round(((h-H)*60-m)*60);if(s>=60){s-=60;m++;}if(m>=60){m-=60;H++;}if(H>=24)H-=24;return cHr(H)+' وَ'+cMin(m)+' وَ'+cSec(s);}
 const dgV=dmsV;
@@ -855,30 +856,36 @@ const hmsTxt=sec=>{sec=Math.round(sec);return pad(Math.floor(sec/3600))+':'+pad(
 // ----- shadow measuring -----
 let SHROWS=[];const ORD=['الأولى','الثانية','الثالثة','الرابعة','الخامسة','السادسة','السابعة','الثامنة','التاسعة','العاشرة','الحادية عشرة','الثانية عشرة'];
 const SHCOLS=[['time','الوقت'],['sh','الساعة الشمسية (بدايتها)'],['shEl','المنقضي منها (توقيت عادي)'],['shSol','الوقت الشمسي منذ الشروق'],['alt','الارتفاع h'],['az','سمت الشمس'],['zl','طُول الظل'],['sAz','سمت الظل'],['work','العمل على'],['delta','فرق السمتين'],['hyp','وتر المثلث (الظل)'],['base','القاعدة'],['leg','طُول الساق'],['dist','المسافة بين رأس الظل وجهة القبلة'],['stand','أين تقف']];
-function shadowMeasure(){const c=ctxNow(),cal=$('cal').value,g=i=>$(i).value,msg=$('shMsg');
- if(['sy','sm','sd'].some(i=>g(i)===''||!isFinite(+g(i)))){msg.textContent='أكمل التاريخ.';return;}
- const Y=+g('sy'),Mo=+g('sm'),D=+g('sd');if(Y<1||Y>3026){msg.textContent='السنة خارج المدى 1 – 3026.';return;}
+function setShMode(){const s=$('smode').value==='solar';$('slF').textContent=s?'من الساعة الشمسية':'من الساعة المحلية';$('slT').textContent=s?'إلى الساعة الشمسية':'إلى الساعة المحلية';$('slS').textContent=s?'الخطوة (دقائق شمسية)':'الخطوة (دقائق)';}
+$('smode').onchange=()=>{setShMode();if($('smode').value==='solar'){$('sfrom').value='03:00:00';$('sto').value='09:00:00';}else{$('sfrom').value='09:30:00';$('sto').value='15:30:00';}};
+let SHRAW=null;
+function shadowMeasure(){const c=ctxNow(),cal=$('cal').value,g=i=>$(i).value,msg=$('shMsg'),solar=$('smode').value==='solar';
+ if(['sy','sm','sd'].some(i=>g(i)===''||!isFinite(+g(i)))){msg.textContent='أكمل التاريخ.';return false;}
+ const Y=+g('sy'),Mo=+g('sm'),D=+g('sd');if(Y<1||Y>3026){msg.textContent='السنة خارج المدى 1 – 3026.';return false;}
  const f0=parseHMS(g('sfrom')),t0=parseHMS(g('sto')),st=+g('sstep');
- if(f0===null||t0===null){msg.textContent='صيغة الوقت HH:MM:SS.';return;}if(!(st>0)){msg.textContent='الخطوة يجب أن تكون أكبر من صفر.';return;}if(t0<f0){msg.textContent='وقت النهاية قبل البداية.';return;}
- const n=Math.floor((t0-f0)/(st*60)+1e-9)+1;if(n>1500){msg.textContent='عدد القياسات ('+n+') كبير؛ زد الخطوة.';return;}
+ if(f0===null||t0===null){msg.textContent='صيغة الوقت HH:MM:SS.';return false;}if(!(st>0)){msg.textContent='الخطوة يجب أن تكون أكبر من صفر.';return false;}if(t0<f0){msg.textContent='وقت النهاية قبل البداية.';return false;}
+ const n=Math.floor((t0-f0)/(st*60)+1e-9)+1;if(n>1500){msg.textContent='عدد القياسات ('+n+') كبير؛ زد الخطوة.';return false;}
  const JDN=Math.floor(calToJD(Y,Mo,D,cal)+0.5),jd0=JDN-0.5-c.tz/24,dt=dtForJD(jd0+0.5),ev=dayEvents('sun',jd0,dt,c),Q=qiblaAz(c.lat,c.lon);
  let hourD=null;if(ev.rise!==null&&ev.set!==null){hourD=(ev.set-ev.rise)/12;}
+ if(solar&&hourD===null){msg.textContent='لا شروق أو غروب في هذا اليوم عند هذا الموقع، فلا ساعات شمسية؛ اختر «محلية».';return false;}
+ if(solar&&t0>12*3600+1e-6){msg.textContent='الساعة الشمسية لا تتجاوز 12:00:00.';return false;}
  const hm=x=>{const s=x*86400,m=Math.floor(s/60);return m+' دقيقة و '+(s-m*60).toFixed(1)+' ثانية';};
  kv($('shHour'),[['الشروق',fmtT(ev.rise,JDN,c.tz)],['الغروب',fmtT(ev.set,JDN,c.tz)],['طُول النهار',hourD===null?'—':hmsTxt((ev.set-ev.rise)*86400)],['الساعة الشمسية (طُول النهار ÷ 12)',hourD===null?'—':hm(hourD)+' ('+(hourD*24).toFixed(5)+' ساعة)'],['ظل الزوال',ev.transitAlt!==null&&ev.transitAlt<89.99?lenTxt(GNOMON/Math.tan(ev.transitAlt*D2R)):'—'],['سمت القبلة',dms(Q,false,2)]]);
  if(hourD!==null){const rows=[];for(let i=0;i<=12;i++)rows.push('<td class="n">'+(i===0?'بداية الأولى (الشروق)':i===12?'نهاية الثانية عشرة (الغروب)':'بداية الساعة '+(i+1))+'</td><td class="n">'+fmtT(ev.rise+hourD*i,JDN,c.tz)+'</td>');
   $('shHourT').innerHTML='<table><thead><tr><th>الساعات الشمسية</th><th style="text-align:left">الوقت المحلي</th></tr></thead><tbody>'+rows.map(r=>'<tr>'+r+'</tr>').join('')+'</tbody></table>';}else $('shHourT').innerHTML='';
- SHROWS=[];
- for(let i=0;i<n;i++){const s=f0+i*st*60,jd=jd0+s/86400,sk=skyAt('sun',jd,dt,c.lon),h=eqToHor(sk.H,sk.dec,c.lat),tri=shadowTriangle(h.alt,h.az,Q);
-  let shn='—',shEl='—',shSol='—';if(hourD!==null){const x=(jd-ev.rise)/hourD;if(x>=0&&x<12){const i=Math.floor(x),st0=ev.rise+hourD*i,el=(jd-st0)*86400,sol=x*3600;
+ SHROWS=[];const raw=[];
+ for(let i=0;i<n;i++){const xin=f0+i*st*60,s=solar?(ev.rise-jd0)*86400+xin/3600*hourD*86400:xin,jd=jd0+s/86400,sk=skyAt('sun',jd,dt,c.lon),h=eqToHor(sk.H,sk.dec,c.lat),tri=shadowTriangle(h.alt,h.az,Q);
+  let shn='—',shEl='—',shSol='—';if(hourD!==null){const x=(jd-ev.rise)/hourD;if(x>=0&&x<12){const i=Math.min(11,Math.floor(x+1e-7)),st0=ev.rise+hourD*i,el=(jd-st0)*86400,sol=Math.round(x*3600);
    shn=ORD[i]+' — '+fmtT(st0,JDN,c.tz);shEl=Math.floor(el/60)+' د '+pad(Math.round(el%60))+' ث (من '+Math.floor(hourD*1440)+' د '+pad(Math.round((hourD*1440%1)*60))+' ث)';
    shSol=pad(Math.floor(sol/3600))+':'+pad(Math.floor(sol%3600/60))+':'+pad(Math.floor(sol%60))+' (شمسي)';}}
   const r={time:hmsTxt(s),sh:shn,shEl,shSol,alt:dms(h.alt,true,1),az:dms(h.az,false,1)};
   if(tri.night){const m=tri.msg;Object.assign(r,{zl:m,sAz:m,work:'—',delta:'—',hyp:'—',base:'—',leg:'—',dist:'—',stand:'—'});}
   else Object.assign(r,{zl:lenTxt(tri.Zl),sAz:dms(tri.As,false,1),work:tri.useQ?'سمت القبلة':'نظير القبلة',delta:dms(tri.delta,false,1),hyp:lenTxt(tri.Zl),base:lenTxt(tri.base),leg:lenTxt(tri.saq),dist:tri.dist,stand:tri.stand});
-  SHROWS.push(r);}
+  SHROWS.push(r);raw.push({sLocal:s,xs:hourD===null?null:((jd-ev.rise)/hourD>=0&&(jd-ev.rise)/hourD<=12?(jd-ev.rise)/hourD:null),alt:h.alt,az:h.az,tri});}
+ SHRAW={raw,hourD,ev,JDN,c,cal,Y,Mo,D,Q,solar};
  $('shTbl').innerHTML='<table><thead><tr>'+SHCOLS.map(c=>'<th>'+c[1]+'</th>').join('')+'</tr></thead><tbody>'+SHROWS.map(r=>'<tr>'+SHCOLS.map(c=>'<td class="n" '+(c[0]==='dist'||c[0]==='stand'?'dir="rtl"':'')+'>'+r[c[0]]+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
- msg.textContent='تم أخذ '+n+' قياساً ('+fmtDT(jd0+f0/86400,c.tz,cal).slice(0,10)+')، من '+hmsTxt(f0)+' إلى '+hmsTxt(f0+(n-1)*st*60)+'.';}
-$('shCalc').onclick=shadowMeasure;$('shFromSel').onclick=()=>{$('sy').value=$('y').value;$('sm').value=$('mo').value;$('sd').value=$('d').value;};
+ msg.textContent='تم أخذ '+n+' قياساً بتاريخ '+fmtDT(jd0+0.5,c.tz,cal).slice(0,10)+'، من الساعة المحلية '+SHROWS[0].time+' إلى '+SHROWS[n-1].time+(solar?' (ما يقابل الساعات الشمسية '+hmsTxt(f0)+' إلى '+hmsTxt(f0+(n-1)*st*60)+').':'.');return true;}
+$('shCalc').onclick=shadowMeasure;setShMode();$('shFromSel').onclick=()=>{$('sy').value=$('y').value;$('sm').value=$('mo').value;$('sd').value=$('d').value;};
 $('shCsv').onclick=()=>{if(!SHROWS.length){$('shMsg').textContent='قِس أولاً.';return;}saveCsv('falak-shadows.csv',SHCOLS,SHROWS);};
 // ----- conjunctions -----
 let CROWS=[];
@@ -898,14 +905,45 @@ function conjCalc(){const c=ctxNow(),cal=$('cal').value,crit=$('crit').value,g=i
    fatih:WDAYS[weekday(li.start-0.5)]+' '+fc.day+' / '+fc.month+' / '+yStr(fc.year)+' ← 1 '+li.monthName};
   Object.assign(r,evFields(ev,cand,c,crit));
   const n2=['eve2','sunset2','moonset2','lag2','ageS2','arcl2','arcv2','q2','yz2','v2','oz2','res2'];n2.forEach(k=>r[k]='—');
-  if(ev.ok&&!r.okFlag){const cand2=cand+1,ev2=eveningEval(cand2,c),e2=jdnToCal(cand2,cal),f2=evFields(ev2,cand2,c,crit);
+  let ev2=null,cand2=cand+1;if(ev.ok&&!r.okFlag){ev2=eveningEval(cand2,c);const e2=jdnToCal(cand2,cal),f2=evFields(ev2,cand2,c,crit);
    r.eve2=WDAYS[weekday(cand2-0.5)]+' '+e2.day+' / '+e2.month+' / '+yStr(e2.year);['sunset','moonset','lag','ageS','arcl','arcv','q','yz','v','oz','res'].forEach(k=>r[k+'2']=f2[k]);}
+  r._={k,cj,dayC,cand,cand2,ev,ev2,li,okFirst:!!r.okFlag,cw:weekday(dayC-0.5),ew:weekday(cand-0.5),ecal,fc,start:li.start};
   CROWS.push(r);}
  $('cTbl').innerHTML='<table><thead><tr>'+CCOLS.map(x=>'<th>'+x[1]+'</th>').join('')+'</tr></thead><tbody>'+CROWS.map(r=>'<tr>'+CCOLS.map(x=>'<td class="n" dir="rtl">'+r[x[0]]+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
  msg.textContent='وُجد '+CROWS.length+' اقتراناً في الفترة (المعيار المختار: '+$('crit').options[$('crit').selectedIndex].text+').';}
 $('cCalc').onclick=conjCalc;$('cFromSel').onclick=()=>{$('cy1').value=$('y').value;$('cm1').value=$('mo').value;$('cd1').value=$('d').value;};
 $('cYear').onclick=()=>{const y=+$('cy1').value,m=+$('cm1').value,d=+$('cd1').value;if(!isFinite(y))return;const r=addMonths(y,m,d,12),j=Math.floor(calToJD(r[0],r[1],r[2],$('cal').value)+0.5)-1,cc=jdnToCal(j,$('cal').value);$('cy2').value=cc.year;$('cm2').value=cc.month;$('cd2').value=Math.floor(cc.day);};
 $('cCsv').onclick=()=>{if(!CROWS.length){$('cMsg').textContent='صفِّ الاقترانات أولاً.';return;}saveCsv('falak-conjunctions.csv',CCOLS,CROWS);};
+// ----- readers for shadow & conjunction tabs -----
+async function readSeq(items,msgEl,label){readAbort=false;for(let i=0;i<items.length&&!readAbort;i++){msgEl.textContent='يقرأ '+label+' '+(i+1)+' من '+items.length+'…';const ok=await speakLines(items[i]);if(!ok)break;}
+ msgEl.textContent=readAbort?'أُوقفت القراءة.':'انتهت القراءة.';}
+function stopAll(){readAbort=true;try{if(TTS)TTS.stop().catch(()=>{});}catch(er){}try{if('speechSynthesis' in window)speechSynthesis.cancel();}catch(er){}}
+function shadowSpeech(){const S=SHRAW;if(!S)return [];const c=S.c,ev=S.ev,out=[];
+ const hourTxt=S.hourD===null?'':'طُولُ النَّهَارِ '+durV(ev.rise,ev.set)+'، فَالسَّاعَةُ الشَّمْسِيَّةُ الوَاحِدَةُ '+(()=>{const s=S.hourD*86400,m=Math.floor(s/60);return cMin(m)+' وَ'+cSec(Math.round(s-m*60));})()+'. ';
+ out.push([`قِيَاسُ الظِّلَالِ وَالقِبْلَةِ لِيَوْمِ ${V_WDAY[weekday(S.JDN-0.5)]} ${S.D} / ${S.Mo} / ${S.Y}. شُرُوقُ الشَّمْسِ ${spT(fmtT(ev.rise,S.JDN,c.tz))}، وَغُرُوبُهَا ${spT(fmtT(ev.set,S.JDN,c.tz))}. ${hourTxt}سَمْتُ القِبْلَةِ ${dgV(S.Q)}.`]);
+ S.raw.forEach(r=>{const tri=r.tri;let s=`الوَقْتُ المَحَلِّيُّ: ${spT(hmsTxt(r.sLocal))}`+(r.xs!==null?`. الوَقْتُ الشَّمْسِيُّ مُنْذُ الشُّرُوقِ: ${spT(solTxt2(r.xs))}`:'')+`. ارْتِفَاعُ الشَّمْسِ ${dgV(r.alt)}، وَسَمْتُهَا ${dgV(r.az)}. `;
+  if(tri.night)s+=tri.msg==='الشمس لم تطلع بعد'?'الشَّمْسُ لَمْ تَطْلُعْ بَعْدُ.':'الشَّمْسُ غَرَبَتْ.';
+  else{s+=`طُولُ الظِّلِّ ${lenV(tri.Zl)}، وَسَمْتُ الظِّلِّ ${dgV(tri.As)}. `;
+   if(tri.exact)s+='الظِّلُّ عَلَى القِبْلَةِ تَمَامًا.';else s+=`مُثَلَّثُ الظِّلِّ وَالقِبْلَةِ: العَمَلُ عَلَى ${tri.useQ?'سَمْتِ القِبْلَةِ':'نَظِيرِ القِبْلَةِ'}، وَفَرْقُ السَّمْتَيْنِ ${dgV(tri.delta)}، وَطُولُ سَاقِ المُثَلَّثِ ${lenV(tri.saq)}، وَالمَسَافَةُ بَيْنَ رَأْسِ الظِّلِّ وَجِهَةِ القِبْلَةِ ${lenV(tri.saq)}، فَ${tri.useQ?'القِبْلَةُ':'نَظِيرُ القِبْلَةِ'} إِلَى جِهَةِ ${V_SIDE[tri.side]} مِنْ رَأْسِ الظِّلِّ. ${tri.useQ?'اجْعَلْ نُقْطَةَ القِبْلَةِ أَمَامَكَ وَالشَّاخِصَ بَيْنَكُمَا وَأَنْتَ مُتَّجِهٌ إِلَى القِبْلَةِ.':'اجْعَلِ الشَّاخِصَ أَمَامَكَ وَنُقْطَةَ نَظِيرِ القِبْلَةِ بَيْنَكُمَا وَأَنْتَ مُتَّجِهٌ إِلَى القِبْلَةِ.'}`;}
+  out.push([s]);});
+ return out;}
+function solTxt2(x){const s=Math.round(x*3600);return pad(Math.floor(s/3600))+':'+pad(Math.floor(s%3600/60))+':'+pad(s%60);}
+$('shRead').onclick=async()=>{if(!shadowMeasure())return;await readSeq(shadowSpeech(),$('shMsg'),'القياس');};
+$('shStop').onclick=()=>{stopAll();$('shMsg').textContent='أُوقفت القراءة.';};
+function eveSpeech(ev,cand,c,crit){const fm=j=>fmtT(j,cand,c.tz);
+ if(!ev.ok)return 'لَا غُرُوبَ لِلشَّمْسِ فِي ذَلِكَ اليَوْمِ عِنْدَ هَذَا المَوْضِعِ.';
+ const yz=yallopZone(ev.q),oz=odehZone(ev.V,ev.arcl),ot=ev.arcl<6.4?'دُونَ حَدِّ دَانْجُونَ فَلَا يُرَى':V_OZ[oz[0]],ok=CRITS[crit].test(ev);
+ return `غُرُوبُ الشَّمْسِ ${spT(fm(ev.sunset))}. غُرُوبُ القَمَرِ ${ev.moonset==null?'غَيْرُ مُتَاحٍ':spT(fm(ev.moonset))}. مُكْثُ الهِلَالِ: ${ev.lag==null||ev.lag<=0?'لَا مُكْثَ، إِذْ يَغِيبُ القَمَرُ قَبْلَ الشَّمْسِ أَوْ مَعَهَا':cMin(ev.lag)}. عُمْرُ الهِلَالِ عِنْدَ الغُرُوبِ ${ageV(ev.ageSunset)}. نِصْفُ قُطْرِهِ الظَّاهِرِيِّ ${nz(ev.SD)} دَقِيقَةٍ قَوْسِيَّةٍ. سُمْكُ الهِلَالِ ${nz(ev.W*60)} ثَانِيَةٍ قَوْسِيَّةٍ. الِاسْتِطَالَةُ ${dgV(ev.arcl)}. قَوْسُ الرُّؤْيَةِ ${dgV(ev.arcvT)}. فَرْقُ السَّمْتِ ${dgV(Math.abs(ev.daz))}. نَتِيجَةُ المِعْيَارَيْنِ: مِعْيَارُ يَالُوبَ، القِيمَةُ ${Math.round(ev.q*1000)/1000}، المَنْطِقَةُ ${yz[0]}، وَدَلَالَتُهَا: ${V_YZ[yz[0]]}. وَمِعْيَارُ عَوْدَةَ، القِيمَةُ ${nz(ev.V)}، المَنْطِقَةُ ${oz[0]}، وَدَلَالَتُهَا: ${ot}. النَّتِيجَةُ بِالمِعْيَارِ المُخْتَارِ: ${ok?'يُرَى الهِلَالُ':'لَا يُرَى الهِلَالُ'}.`;}
+function conjSpeech(){const out=[],c=ctxNow(),crit=$('crit').value,cal=$('cal').value;
+ CROWS.forEach(r=>{const d=r._,cjL=d.cj+c.tz/24,fr=(cjL+0.5)-Math.floor(cjL+0.5),sec=Math.round(fr*86400)%86400,hh=Math.floor(sec/3600),mm=Math.floor(sec%3600/60),ss=sec%60,dc=jdnToCal(Math.floor(cjL+0.5),cal);
+  const lines=[];
+  lines.push(`الِاقْتِرَانُ رَقْمُ ${r.n}: يَوْمُ ${V_WDAY[weekday(Math.floor(cjL+0.5)-0.5)]} ${dc.day} / ${dc.month} / ${yStr(dc.year)}، ${clk(hh,mm,ss)} بِالتَّوْقِيتِ المَحَلِّيِّ. الشَّهْرُ المُسْتَطْلَعُ: شَهْرُ ${V_MONTH[d.li.mi]} سَنَةَ ${d.li.yr>=1?d.li.yr:(1-d.li.yr)+' قَبْلَ الهِجْرَةِ'}. مَسَاءُ الِاسْتِطْلَاعِ: يَوْمُ ${V_WDAY[d.ew]} ${d.ecal.day} / ${d.ecal.month} / ${yStr(d.ecal.year)}. ${eveSpeech(d.ev,d.cand,c,crit)}`);
+  if(!d.okFirst&&d.ev2){const c2=jdnToCal(d.cand2,cal);lines.push(`وَبِمَا أَنَّ الهِلَالَ لَمْ يُرَ مَسَاءَ الِاسْتِطْلَاعِ الأَوَّلِ، فَبَيَانَاتُ مَسَاءِ اليَوْمِ التَّالِي، يَوْمِ ${V_WDAY[weekday(d.cand2-0.5)]} ${c2.day} / ${c2.month} / ${yStr(c2.year)}: ${eveSpeech(d.ev2,d.cand2,c,crit)}`);}
+  const f=d.fc;lines.push(`فَاتِحُ شَهْرِ ${V_MONTH[d.li.mi]}: يَوْمُ ${V_WDAY[weekday(d.start-0.5)]} ${f.day} / ${f.month} / ${yStr(f.year)}.`);
+  out.push(lines.map(x=>x.trim()));});
+ return out;}
+$('cRead').onclick=async()=>{conjCalc();if(!CROWS.length)return;await readSeq(conjSpeech(),$('cMsg'),'الاقتران');};
+$('cStop').onclick=()=>{stopAll();$('cMsg').textContent='أُوقفت القراءة.';};
 function initTabs(){const y=$('y').value,m=$('mo').value,d=$('d').value;['sy','sm','sd'].forEach((id,i)=>$(id).value=[y,m,d][i]);['cy1','cm1','cd1'].forEach((id,i)=>$(id).value=[y,m,d][i]);$('cYear').onclick();}
 
 (function init(){const o=getHome();detected=o;applyLoc(o);setMode('auto',true);firstNow=true;setNow();run();initRange();initTabs();detect();})();
