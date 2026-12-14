@@ -434,7 +434,7 @@ const KAABA={lat:21.4224667,lon:39.82615}; // 21°25.348′N 39°49.569′E (as 
 function qiblaAz(lat,lon){const p=lat*D2R,pk=KAABA.lat*D2R,dl=(KAABA.lon-lon)*D2R;return norm(Math.atan2(Math.sin(dl),Math.cos(p)*Math.tan(pk)-Math.sin(p)*Math.cos(dl))*R2D);}
 function quarterText(az){return az<90?'شرقية شمالية':az<180?'شرقية جنوبية':az<270?'غربية جنوبية':'غربية شمالية';}
 function quarterAngle(az){if(az<90)return {a:az,t:'من الشمال نحو الشرق'};if(az<180)return {a:180-az,t:'من الجنوب نحو الشرق'};if(az<270)return {a:az-180,t:'من الجنوب نحو الغرب'};return {a:360-az,t:'من الشمال نحو الغرب'};}
-function lenTxt(cm){return Math.abs(cm)>=100?(cm/100).toFixed(2)+' م':cm.toFixed(1)+' سم';}
+function lenTxt(cm){return Math.abs(cm)>=100?(cm/100).toFixed(4)+' م':cm.toFixed(2)+' سم';}
 const GNOMON=60;
 function shadowTriangle(alt,az,Q){
   if(alt<=0)return {night:true,msg:az<=180?'الشمس لم تطلع بعد':'الشمس غربت'};
@@ -723,7 +723,7 @@ function spT(str){const m=/(\d+):(\d+):(\d+)/.exec(str||'');return m?clk(+m[1],+
 function durV(a,b){if(a==null||b==null)return 'غَيْرُ مُتَاحَةٍ';let d=b-a;if(d<0)d+=1;const m=Math.round(d*1440),h=Math.floor(m/60),r=m%60;return [h?cHr(h):'',r?(h?'وَ':'')+cMin(r):''].join(' ').trim()||'صِفْرٌ';}
 function ageV(h){const d=Math.floor(h/24),r=h-d*24;return (d?cDay(d)+' وَ':'')+nz1(r)+' سَاعَةٍ';}
 function phaseV(e){e=((e%360)+360)%360;return e<8||e>352?'المُحَاقُ':e<82?'هِلَالٌ مُتَزَايِدٌ':e<98?'تَرْبِيعٌ أَوَّلُ':e<172?'أَحْدَبُ مُتَزَايِدٌ':e<188?'بَدْرٌ':e<262?'أَحْدَبُ مُتَنَاقِصٌ':e<278?'تَرْبِيعٌ أَخِيرٌ':'هِلَالٌ مُتَنَاقِصٌ';}
-function lenV(cm){return Math.abs(cm)>=100?(cm/100).toFixed(2)+' مِتْرٍ':nz1(cm)+' سَنْتِيمِتْرٍ';}
+function lenV(cm){return Math.abs(cm)>=100?(cm/100).toFixed(4)+' مِتْرٍ':cm.toFixed(2)+' سَنْتِيمِتْرٍ';}
 function dmsParts(v){const neg=v<0;v=Math.abs(v);let d=Math.floor(v),m=Math.floor((v-d)*60),s=Math.round(((v-d)*60-m)*60);if(s>=60){s-=60;m++;}if(m>=60){m-=60;d++;}return {neg,d,m,s};}
 const cDeg=n=>cnt(n,'دَرَجَةٍ وَاحِدَةٍ','دَرَجَتَيْنِ','دَرَجَاتٍ','دَرَجَةً');
 function dmsV(v){const p=dmsParts(v);return (p.neg?'سَالِبٌ ':'')+cDeg(p.d)+' وَ'+cMin(p.m)+' وَ'+cSec(p.s);}
