@@ -685,17 +685,21 @@ function durV(a,b){if(a==null||b==null)return 'غَيْرُ مُتَاحَةٍ';
 function ageV(h){const d=Math.floor(h/24),r=h-d*24;return (d?cDay(d)+' وَ':'')+nz1(r)+' سَاعَةٍ';}
 function phaseV(e){e=((e%360)+360)%360;return e<8||e>352?'المُحَاقُ':e<82?'هِلَالٌ مُتَزَايِدٌ':e<98?'تَرْبِيعٌ أَوَّلُ':e<172?'أَحْدَبُ مُتَزَايِدٌ':e<188?'بَدْرٌ':e<262?'أَحْدَبُ مُتَنَاقِصٌ':e<278?'تَرْبِيعٌ أَخِيرٌ':'هِلَالٌ مُتَنَاقِصٌ';}
 function lenV(cm){return Math.abs(cm)>=100?(cm/100).toFixed(2)+' مِتْرٍ':nz1(cm)+' سَنْتِيمِتْرٍ';}
-const dgV=v=>(v<0?'سَالِبٌ '+nz(-v):nz(v))+' دَرَجَةٍ';
+function dmsParts(v){const neg=v<0;v=Math.abs(v);let d=Math.floor(v),m=Math.floor((v-d)*60),s=Math.round(((v-d)*60-m)*60);if(s>=60){s-=60;m++;}if(m>=60){m-=60;d++;}return {neg,d,m,s};}
+const cDeg=n=>cnt(n,'دَرَجَةٌ وَاحِدَةٌ','دَرَجَتَانِ','دَرَجَاتٍ','دَرَجَةً');
+function dmsV(v){const p=dmsParts(v);return (p.neg?'سَالِبٌ ':'')+cDeg(p.d)+' وَ'+cMin(p.m)+' وَ'+cSec(p.s);}
+function hmsV(deg){let h=(((deg%360)+360)%360)/15,H=Math.floor(h),m=Math.floor((h-H)*60),s=Math.round(((h-H)*60-m)*60);if(s>=60){s-=60;m++;}if(m>=60){m-=60;H++;}if(H>=24)H-=24;return cHr(H)+' وَ'+cMin(m)+' وَ'+cSec(s);}
+const dgV=dmsV;
 function buildSpeech(mode){const L=LAST;if(!L)return [];const {inp,o,tri,Q}=L,S=o.bodies.sun,M=o.bodies.moon,aya=lahiriAya(o.T);
  const sg=b=>signOf(norm(b.ecl.lon-o.dpsi-aya)),ms=b=>mansionOf(b.eq.ra,o.T);
  const wd=V_WDAY[weekday(L.JDN-0.5)],out=[],tz=inp.tz;
  const nm=($('lname').value||'').replace(/[—–-]+/g,' ').trim();
- out.push(`${mode==='now'?'الوَقْتُ الآنَ':'الوَقْتُ المُحَدَّدُ'}: يَوْمُ ${wd}، ${clk(inp.hour,inp.minute,Math.floor(inp.second||0))}، بِالتَّوْقِيتِ المَحَلِّيِّ. المَوْقِعُ: ${nm||'غَيْرُ مُسَمًّى'}. خَطُّ العَرْضِ ${nz(Math.abs(inp.lat))} دَرَجَةٍ ${inp.lat>=0?'شَمَالًا':'جَنُوبًا'}، وَخَطُّ الطُّولِ ${nz(Math.abs(inp.lon))} دَرَجَةٍ ${inp.lon>=0?'شَرْقًا':'غَرْبًا'}، وَفَرْقُ التَّوْقِيتِ عَنْ غِرِينِتْشَ ${tz<0?'سَالِبٌ ':''}${nz1(Math.abs(tz))} سَاعَةٍ.`);
+ out.push(`${mode==='now'?'الوَقْتُ الآنَ':'الوَقْتُ المُحَدَّدُ'}: يَوْمُ ${wd}، ${clk(inp.hour,inp.minute,Math.floor(inp.second||0))}، بِالتَّوْقِيتِ المَحَلِّيِّ. المَوْقِعُ: ${nm||'غَيْرُ مُسَمًّى'}. خَطُّ العَرْضِ ${dmsV(Math.abs(inp.lat))} ${inp.lat>=0?'شَمَالًا':'جَنُوبًا'}، وَخَطُّ الطُّولِ ${dmsV(Math.abs(inp.lon))} ${inp.lon>=0?'شَرْقًا':'غَرْبًا'}، وَفَرْقُ التَّوْقِيتِ عَنْ غِرِينِتْشَ ${tz<0?'سَالِبٌ ':''}${nz1(Math.abs(tz))} سَاعَةٍ.`);
  const hy=L.hy,h2=L.hy2,hs=h=>`${h.day} مِنْ شَهْرِ ${V_MONTH[h.month]} سَنَةَ ${h.year>=1?h.year+' هِجْرِيَّةً':(1-h.year)+' قَبْلَ الهِجْرَةِ'}`;
  out.push(`بَيَانَاتُ يَوْمِ ${wd}. التَّارِيخُ الهِجْرِيُّ: ${hs(hy)}.${h2?' وَبَعْدَ غُرُوبِ الشَّمْسِ يَدْخُلُ '+hs(h2)+'.':''} التَّارِيخُ المِيلَادِيُّ: ${inp.day} / ${inp.month} / ${inp.year}. اليَوْمُ اليُولِيَانِيُّ ${o.jdUT.toFixed(5)}.`);
  out.push('أَوْقَاتُ الصَّلَاةِ. '+PRAYER_LABELS.map(([k])=>V_PRAY[k]+': '+(L.PR[k]==null?'غَيْرُ مُتَاحٍ':spT(L.fmt(L.PR[k])))).join('. ')+'.');
  const sS=sg(S),mS=ms(S),es=L.evSun,em=L.evMoon;
- out.push(`مَوْضِعُ الشَّمْسِ. الطُّولُ السَّمَاوِيُّ ${dgV(S.ecl.lon)}. بُرْجُ الشَّمْسِ النَّجْمِيُّ بِحَسَبِ لَاهِيرِي: ${dgV(sS.deg)} مِنْ بُرْجِ ${V_SIGN[sS.i]}. مَنْزِلَةُ الشَّمْسِ: ${V_MANS[mS.n-1]}. مَيْلُ الشَّمْسِ ${dgV(S.eq.dec)}. بُعْدُهَا عَنِ الأَرْضِ ${(S.ecl.distKm/1e6).toFixed(3)} مِلْيُونِ كِيلُومِتْرٍ. الِارْتِفَاعُ ${dgV(S.geoHor.alt)}. سَمْتُ الشَّمْسِ ${dgV(S.geoHor.az)}.`);
+ out.push(`مَوْضِعُ الشَّمْسِ. فَلَكُ البُرُوجِ: الطُّولُ السَّمَاوِيُّ ${dgV(S.ecl.lon)}، وَالعَرْضُ السَّمَاوِيُّ ${dgV(S.ecl.lat)}. الإِحْدَاثِيَّاتُ الِاسْتِوَائِيَّةُ: المَطْلَعُ المُسْتَقِيمُ ${hmsV(S.eq.ra)}، وَالزَّاوِيَةُ السَّاعِيَّةُ ${hmsV(S.eq.H)}، وَمَيْلُ الشَّمْسِ ${dgV(S.eq.dec)}. الإِحْدَاثِيَّاتُ الأُفُقِيَّةُ: الِارْتِفَاعُ ${dgV(S.geoHor.alt)}، وَسَمْتُ الشَّمْسِ ${dgV(S.geoHor.az)}. بُرْجُ الشَّمْسِ النَّجْمِيُّ بِحَسَبِ لَاهِيرِي: ${dgV(sS.deg)} مِنْ بُرْجِ ${V_SIGN[sS.i]}. مَنْزِلَةُ الشَّمْسِ: ${V_MANS[mS.n-1]}. بُعْدُهَا عَنِ الأَرْضِ ${(S.ecl.distKm/1e6).toFixed(3)} مِلْيُونِ كِيلُومِتْرٍ.`);
  let sh=`ظِلُّ الزَّوَالِ بِقَامَةِ سِتِّينَ سَنْتِيمِتْرًا: ${L.zlzV}. `;
  if(tri.night)sh+=`ظِلُّ الوَقْتِ: ${tri.msg==='الشمس لم تطلع بعد'?'الشَّمْسُ لَمْ تَطْلُعْ بَعْدُ':'الشَّمْسُ غَرَبَتْ'}. `;
  else{const side=V_SIDE[tri.side];
@@ -705,7 +709,7 @@ function buildSpeech(mode){const L=LAST;if(!L)return [];const {inp,o,tri,Q}=L,S=
  out.push(sh);
  out.push(`شُرُوقُ الشَّمْسِ ${spT(L.fmt(es.rise))}. زَوَالُ الشَّمْسِ ${spT(L.fmt(es.transit))}. غُرُوبُ الشَّمْسِ ${spT(L.fmt(es.set))}. مُدَّةُ النَّهَارِ ${durV(es.rise,es.set)}. مُدَّةُ اللَّيْلِ ${es.rise!=null&&es.set!=null?durV(es.set,es.rise):'غَيْرُ مُتَاحَةٍ'}.`);
  const sM=sg(M),mM=ms(M);
- out.push(`مَوْضِعُ القَمَرِ. الطُّولُ السَّمَاوِيُّ ${dgV(M.ecl.lon)}. بُرْجُ القَمَرِ النَّجْمِيُّ بِحَسَبِ لَاهِيرِي: ${dgV(sM.deg)} مِنْ بُرْجِ ${V_SIGN[sM.i]}. مَنْزِلَةُ القَمَرِ: ${V_MANS[mM.n-1]}. مَيْلُ القَمَرِ ${dgV(M.eq.dec)}. بُعْدُهُ عَنِ الأَرْضِ ${Math.round(M.ecl.distKm)} كِيلُومِتْرًا. الِارْتِفَاعُ ${dgV(M.topHor.alt)}. سَمْتُ القَمَرِ ${dgV(M.topHor.az)}. شُرُوقُ القَمَرِ ${spT(L.fmt(em.rise))}. زَوَالُ القَمَرِ ${spT(L.fmt(em.transit))}. غُرُوبُ القَمَرِ ${spT(L.fmt(em.set))}. الِاسْتِطَالَةُ ${dgV(o.elong)}. الطَّوْرُ: ${phaseV(o.elong)}. الجُزْءُ المُضِيءُ ${Math.round(o.illum*100)} بِالمِئَةِ. عُمْرُ القَمَرِ ${ageV(L.ageNow)}.`);
+ out.push(`مَوْضِعُ القَمَرِ. فَلَكُ البُرُوجِ: الطُّولُ السَّمَاوِيُّ ${dgV(M.ecl.lon)}، وَالعَرْضُ السَّمَاوِيُّ ${dgV(M.ecl.lat)}. الإِحْدَاثِيَّاتُ الِاسْتِوَائِيَّةُ: المَطْلَعُ المُسْتَقِيمُ ${hmsV(M.eq.ra)}، وَالزَّاوِيَةُ السَّاعِيَّةُ ${hmsV(M.eq.H)}، وَمَيْلُ القَمَرِ ${dgV(M.eq.dec)}. الإِحْدَاثِيَّاتُ الأُفُقِيَّةُ مِنْ سَطْحِ الأَرْضِ: الِارْتِفَاعُ ${dgV(M.topHor.alt)}، وَسَمْتُ القَمَرِ ${dgV(M.topHor.az)}. بُرْجُ القَمَرِ النَّجْمِيُّ بِحَسَبِ لَاهِيرِي: ${dgV(sM.deg)} مِنْ بُرْجِ ${V_SIGN[sM.i]}. مَنْزِلَةُ القَمَرِ: ${V_MANS[mM.n-1]}. بُعْدُهُ عَنِ الأَرْضِ ${Math.round(M.ecl.distKm)} كِيلُومِتْرًا. شُرُوقُ القَمَرِ ${spT(L.fmt(em.rise))}. زَوَالُ القَمَرِ ${spT(L.fmt(em.transit))}. غُرُوبُ القَمَرِ ${spT(L.fmt(em.set))}. الِاسْتِطَالَةُ ${dgV(o.elong)}. الطَّوْرُ: ${phaseV(o.elong)}. الجُزْءُ المُضِيءُ ${Math.round(o.illum*100)} بِالمِئَةِ. عُمْرُ القَمَرِ ${ageV(L.ageNow)}.`);
  const ev=L.evc,sgt=L.sight;
  if(ev){
   const rel=sgt.diff===0?'أَيْ مَسَاءُ اليَوْمِ':sgt.diff>0?'بَعْدَ '+cnt(sgt.diff,'يَوْمٍ وَاحِدٍ','يَوْمَيْنِ','أَيَّامٍ','يَوْمًا'):'قَبْلَ '+cnt(-sgt.diff,'يَوْمٍ وَاحِدٍ','يَوْمَيْنِ','أَيَّامٍ','يَوْمًا');
@@ -765,19 +769,20 @@ function rangeInfo(){const g=i=>+$(i).value,cal=$('cal').value,ids=['ry1','rm1',
  return {a,b,n:b-a+1,cal};}
 function dayRow(){const L=LAST,o=L.o,S=o.bodies.sun,M=o.bodies.moon,aya=lahiriAya(o.T);
  const sgS=signOf(norm(S.ecl.lon-o.dpsi-aya)),sgM=signOf(norm(M.ecl.lon-o.dpsi-aya)),mS=mansionOf(S.eq.ra,o.T),mM=mansionOf(M.eq.ra,o.T);
- const wd=DAYS[weekday(L.JDN-0.5)],inp=L.inp,T=k=>L.PR[k]==null?'—':L.fmt(L.PR[k]).replace(/ \(.*\)/,'');
- return {date:inp.year+'-'+pad(inp.month)+'-'+pad(inp.day),wd,hij:hijriStr(L.hy),third:T('third'),fajr:T('fajr'),isfar:T('isfar'),sunrise:T('sunrise'),nafila:T('nafila'),dhuhr:T('dhuhr'),asr:T('asr'),asr2:T('asr2'),maghrib:T('maghrib'),isha:T('isha'),
-  sunSign:sgS.name+' '+sgS.deg.toFixed(2)+'°',sunMans:MANSION_AR[mS.n-1],moonSign:sgM.name+' '+sgM.deg.toFixed(2)+'°',moonMans:MANSION_AR[mM.n-1],age:(L.ageNow/24).toFixed(2),elong:o.elong.toFixed(2),illum:(o.illum*100).toFixed(1),
-  jd:o.jdUT.toFixed(6),
-  sLon:S.ecl.lon.toFixed(6),sLat:S.ecl.lat.toFixed(6),sDist:S.ecl.dist.toFixed(7),sRa:S.eq.ra.toFixed(6),sDec:S.eq.dec.toFixed(6),sH:S.eq.H.toFixed(6),sAz:S.geoHor.az.toFixed(6),sAlt:S.geoHor.alt.toFixed(6),sAltR:S.topHor.altRef.toFixed(6),
-  sRise:L.fmt(L.evSun.rise).replace(/ \(.*\)/,''),sTr:L.fmt(L.evSun.transit).replace(/ \(.*\)/,''),sSet:L.fmt(L.evSun.set).replace(/ \(.*\)/,''),
-  mLon:M.ecl.lon.toFixed(6),mLat:M.ecl.lat.toFixed(6),mDist:M.ecl.distKm.toFixed(1),mRa:M.eq.ra.toFixed(6),mDec:M.eq.dec.toFixed(6),mH:M.eq.H.toFixed(6),mAz:M.geoHor.az.toFixed(6),mAlt:M.geoHor.alt.toFixed(6),
-  mPar:M.parallax.toFixed(4),mRaT:M.topEq.ra.toFixed(6),mDecT:M.topEq.dec.toFixed(6),mAzT:M.topHor.az.toFixed(6),mAltT:M.topHor.alt.toFixed(6),mAltR:M.topHor.altRef.toFixed(6),
-  mRise:L.fmt(L.evMoon.rise).replace(/ \(.*\)/,''),mTr:L.fmt(L.evMoon.transit).replace(/ \(.*\)/,''),mSet:L.fmt(L.evMoon.set).replace(/ \(.*\)/,''),
-  noonShadow:L.zlz+L.zdir,qibla:L.Q.toFixed(4)};}
-const RCOLS=[['date','التاريخ'],['wd','اليوم'],['hij','الهجري'],['third','الثلث الأخير'],['fajr','الفجر'],['isfar','الإسفار'],['sunrise','الشروق'],['nafila','النافلة'],['dhuhr','الظهر'],['asr','العصر'],['asr2','آخر العصر'],['maghrib','المغرب'],['isha','العشاء'],['sunSign','برج الشمس (لاهيري)'],['sunMans','منزلة الشمس'],['moonSign','برج القمر (لاهيري)'],['moonMans','منزلة القمر'],['age','عمر القمر (يوم)'],['elong','الاستطالة°'],['illum','المضيء %'],['jd','JD (UT)'],
-['sLon','الشمس: الطُول λ°'],['sLat','الشمس: العرض β°'],['sDist','الشمس: البعد AU'],['sRa','الشمس: α°'],['sDec','الشمس: δ°'],['sH','الشمس: الزاوية الساعية H°'],['sAz','الشمس: السمت°'],['sAlt','الشمس: الارتفاع h°'],['sAltR','الشمس: الارتفاع الظاهري°'],['sRise','شروق الشمس'],['sTr','زوال الشمس'],['sSet','غروب الشمس'],['noonShadow','ظل الزوال (60 سم)'],['qibla','سمت القبلة°'],
-['mLon','القمر: الطُول λ°'],['mLat','القمر: العرض β°'],['mDist','القمر: البعد كم'],['mRa','القمر: α°'],['mDec','القمر: δ°'],['mH','القمر: الزاوية الساعية H°'],['mAz','القمر: السمت (مركزي)°'],['mAlt','القمر: الارتفاع (مركزي)°'],['mPar','القمر: اختلاف المنظر π°'],['mRaT','القمر: α′ مرصدية°'],['mDecT','القمر: δ′ مرصدية°'],['mAzT','القمر: السمت′ (سطحي)°'],['mAltT','القمر: الارتفاع′ (سطحي)°'],['mAltR','القمر: الارتفاع الظاهري°'],['mRise','شروق القمر'],['mTr','زوال القمر'],['mSet','غروب القمر']];
+ const wd=DAYS[weekday(L.JDN-0.5)],inp=L.inp,T=k=>L.PR[k]==null?'—':L.fmt(L.PR[k]).replace(/ \(.*\)/,''),D=(v,sg)=>dms(v,!!sg,1),Hh=v=>hms(v,1);
+ const r={date:inp.year+'-'+pad(inp.month)+'-'+pad(inp.day),wd,hij:hijriStr(L.hy),jd:o.jdUT.toFixed(5),
+  sLon:D(S.ecl.lon),sLat:D(S.ecl.lat,1),sRA:Hh(S.eq.ra),sDec:D(S.eq.dec,1),sH:Hh(S.eq.H),sAz:D(S.geoHor.az),sAlt:D(S.geoHor.alt,1),sDist:(S.ecl.distKm/1e6).toFixed(3),
+  mLon:D(M.ecl.lon),mLat:D(M.ecl.lat,1),mRA:Hh(M.eq.ra),mDec:D(M.eq.dec,1),mH:Hh(M.eq.H),mAz:D(M.geoHor.az),mAlt:D(M.geoHor.alt,1),mAzT:D(M.topHor.az),mAltT:D(M.topHor.alt,1),mDist:Math.round(M.ecl.distKm),
+  third:T('third'),fajr:T('fajr'),isfar:T('isfar'),sunrise:T('sunrise'),nafila:T('nafila'),dhuhr:T('dhuhr'),asr:T('asr'),asr2:T('asr2'),maghrib:T('maghrib'),isha:T('isha'),
+  mrise:L.evMoon.rise==null?'—':L.fmt(L.evMoon.rise).replace(/ \(.*\)/,''),mtr:L.evMoon.transit==null?'—':L.fmt(L.evMoon.transit).replace(/ \(.*\)/,''),mset:L.evMoon.set==null?'—':L.fmt(L.evMoon.set).replace(/ \(.*\)/,''),
+  sunSign:sgS.name+' '+dms(sgS.deg,false,1),sunMans:MANSION_AR[mS.n-1],moonSign:sgM.name+' '+dms(sgM.deg,false,1),moonMans:MANSION_AR[mM.n-1],age:(L.ageNow/24).toFixed(2),elong:dms(o.elong,false,1),illum:(o.illum*100).toFixed(1)};
+ return r;}
+const RCOLS=[['date','التاريخ الميلادي'],['wd','اليوم'],['hij','التاريخ الهجري'],['jd','اليوم اليولياني JD'],
+ ['sLon','☉ الطُول السماوي λ'],['sLat','☉ العرض β'],['sRA','☉ المطلع المستقيم α'],['sDec','☉ الميل δ'],['sH','☉ الزاوية الساعية H'],['sAz','☉ السمت'],['sAlt','☉ الارتفاع'],['sDist','☉ البعد (مليون كم)'],
+ ['mLon','☾ الطُول السماوي λ'],['mLat','☾ العرض β'],['mRA','☾ المطلع المستقيم α'],['mDec','☾ الميل δ'],['mH','☾ الزاوية الساعية H'],['mAz','☾ السمت (مركزي)'],['mAlt','☾ الارتفاع (مركزي)'],['mAzT','☾ السمت (مرصدي)'],['mAltT','☾ الارتفاع (مرصدي)'],['mDist','☾ البعد (كم)'],
+ ['third','الثلث الأخير'],['fajr','الفجر'],['isfar','الإسفار'],['sunrise','الشروق'],['nafila','حل النافلة'],['dhuhr','الظهر'],['asr','العصر'],['asr2','آخر العصر'],['maghrib','المغرب'],['isha','العشاء'],
+ ['mrise','شروق القمر'],['mtr','زوال القمر'],['mset','غروب القمر'],
+ ['sunSign','برج الشمس (لاهيري)'],['sunMans','منزلة الشمس'],['moonSign','برج القمر (لاهيري)'],['moonMans','منزلة القمر'],['age','عمر القمر (يوم)'],['elong','الاستطالة'],['illum','المضيء %']];
 function drawRange(){$('rTbl').innerHTML='<table><thead><tr>'+RCOLS.map(c=>'<th>'+c[1]+'</th>').join('')+'</tr></thead><tbody>'+RROWS.map((r,i)=>'<tr data-i="'+i+'" style="cursor:pointer">'+RCOLS.map(c=>'<td class="n">'+r[c[0]]+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
  $('rTbl').querySelectorAll('tr[data-i]').forEach(tr=>tr.onclick=()=>{const r=RROWS[+tr.dataset.i];setDayFields(r.jdn,r.cal);run();window.scrollTo({top:0,behavior:'smooth'});});}
 async function rangeCalc(){const R=rangeInfo();if(R.err){$('rMsg').textContent=R.err;return;}
