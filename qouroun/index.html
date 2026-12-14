@@ -98,14 +98,24 @@ input[readonly]{opacity:.75;cursor:default}
 <div class="row" style="margin-top:0"><button class="p" id="readNow">🔊 القراءة الآن</button><button id="stopRead">⏹ إيقاف</button><label class="ck" style="margin:0 6px;font-size:.9rem;color:var(--ink)"><input type="checkbox" id="autoRead"> القارئ الآلي: كل نصف ساعة عند الدقيقة 0 والدقيقة 30</label></div>
 <p class="note" id="readMsg" style="margin:8px 0 0"></p>
 <p class="note" style="margin:4px 0 0">«القراءة الآن» تقرأ اللحظة التي حدّدتَها في حقول التاريخ والوقت إن عدّلتَها يدوياً، وإلا فتقرأ لحظتك الحالية في موقعك. والقارئ الآلي يعمل ما دامت الصفحة أو التطبيق مفتوحاً (يلزم ضغط الخيار مرة ليسمح المتصفح بالصوت).</p></section>
+<section class="card"><h2>حساب فترة وقراءتها يوماً بيوم</h2>
+<div class="grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px">
+<div><label>من: السنة</label><input id="ry1" type="number"></div><div><label>الشهر</label><input id="rm1" type="number" min="1" max="12"></div><div><label>اليوم</label><input id="rd1" type="number" min="1" max="31"></div>
+<div><label>إلى: السنة</label><input id="ry2" type="number"></div><div><label>الشهر</label><input id="rm2" type="number" min="1" max="12"></div><div><label>اليوم</label><input id="rd2" type="number" min="1" max="31"></div></div>
+<div class="row"><button id="rWeek">أسبوع</button><button id="rMonth">شهر</button><button id="r3Month">3 أشهر</button><button id="rYear">سنة</button><button id="rFromSel">البداية = التاريخ المحدد أعلاه</button></div>
+<div class="row"><button class="p" id="rCalc">📅 احسب الفترة</button><button class="p" id="rRead">🔊 اقرأ الفترة يوماً بيوم</button><button id="rStop">⏹ إيقاف</button><button id="rCsv">⬇ تنزيل CSV</button></div>
+<p class="note" id="rMsg" style="margin:6px 0"></p><div class="tw" id="rTbl"></div>
+<p class="note" style="margin:6px 0 0">يُحسب كل يوم في الفترة عند الساعة المحدّدة في حقول الوقت أعلاه (للأوقات اليومية كالشروق والصلوات لا يؤثر الوقت). القراءة تبدأ باليوم الأول ثم تنتقل إلى اليوم التالي حتى تضغط «إيقاف» أو تنتهي الفترة (حدّها الأقصى 732 يوماً). انقر أي صف في الجدول لعرض تفاصيل ذلك اليوم.</p></section>
+<details class="card"><summary style="cursor:pointer;font-weight:600">قاموس النطق (لتصحيح كلمات يخطئ الصوت في نطقها)</summary>
+<p class="note" style="margin:8px 0">اكتب في كل سطر: <b>الكلمة كما تُقرأ الآن=الكتابة البديلة</b> مثل <span dir="ltr">حِلِّ=حِلِّ</span>، وجرّب كتابات مختلفة (بتغيير الحركات أو الحروف) حتى يُنطق الصوت الكلمة كما تريد. يُحفظ في هذا المتصفح، ويُطبَّق على كل قراءة.</p>
+<textarea id="pron" rows="4" style="width:100%;direction:rtl" placeholder="كلمة=بديل"></textarea></details>
 <section class="card"><h2>الزمن واليوم اليولياني</h2><div class="kv" id="timeKV"></div></section>
 <section class="card"><h2>التاريخ الهجري (بحسب رؤية الهلال في موقعك)</h2>
 <div class="grid" style="margin-bottom:10px"><div style="grid-column:span 3"><label>معيار بدء الشهر الهجري</label><select id="crit"><option value="odehA">عودة: المنطقة A (V ≥ 5.65): الرؤية بالعين المجردة</option><option value="odehAB">عودة: المنطقتان A وB (V ≥ 2.0): عين مجردة أو منظار</option><option value="yallopB">يالوب: المنطقتان A وB (q > ‎-0.014): عين مجردة</option><option value="yallopC">يالوب: حتى المنطقة C (q > ‎-0.160): مع المنظار</option></select></div></div>
 <div class="kv" id="hijriKV"></div><p class="note" id="hijriNote" style="margin:8px 0 0"></p></section>
-<section class="card"><h2>الشروق والزوال والغروب (بالتوقيت المحلي)</h2><div class="tw" id="evT"></div></section>
 <section class="card"><h2>أوقات الصلاة (بالتوقيت المحلي)</h2><div class="kv" id="prayKV"></div><p class="note" id="prayNote" style="margin:8px 0 0"></p></section>
-<section class="card"><h2>الظل والقبلة (قامة الشاخص 60 سم)</h2><div class="kv" id="shadowKV"></div><p class="note" id="shadowNote" style="margin:8px 0 0"></p></section>
 <section class="card"><h2 class="sunh">☉ الشمس</h2><div class="tw" id="sunT"></div></section>
+<section class="card"><h2>الظل والقبلة (قامة الشاخص 60 سم)</h2><div class="kv" id="shadowKV"></div><p class="note" id="shadowNote" style="margin:8px 0 0"></p></section>
 <section class="card"><h2 class="moonh">☾ القمر</h2><div class="tw" id="moonT"></div><div class="kv" id="moonKV" style="margin-top:10px"></div></section>
 <section class="card"><h2 id="crescTitle">الهلال ومعايير الرؤية</h2><div class="kv" id="crescKV"></div><p class="note" id="crescMsg" style="margin:8px 0 0"></p></section>
 <section class="card"><h2>الدقة والمنهج</h2>
@@ -526,6 +536,7 @@ function tbl(el,rows){el.innerHTML='<table><thead><tr><th>الجملة</th><th>�
 function zmRows(b,o){const aya=lahiriAya(o.T),sid=norm(b.ecl.lon-o.dpsi-aya),sg=signOf(sid),tg=signOf(b.ecl.lon),mn=mansionOf(b.eq.ra,o.T);
  return [['البرج والمنزلة'],['البرج (نجمي — لاهيري)',`<span dir="rtl">${sg.name}</span>`,''],['درجة البرج (نجمية، من 0° إلى 30°)',f(sg.deg),dms(sg.deg,false)],['الطُول النجمي (لاهيري)',f(sid),dms(sid,false)],['اياناماسا لاهيري',f(aya,5),dms(aya,false)],
  ['البرج المداري (للمقارنة)',`<span dir="rtl">${tg.name}</span>`,dms(tg.deg,false)],['المنزلة (من نجوم المنازل)',String(mn.n),`<span dir="rtl">${mn.ar}</span> (${mn.lat})`]];}
+let EVROWS={sun:[],moon:[]};
 function bodyRows(b,isSun,o){
  const e=b.ecl,q=b.eq,g=b.geoHor,t=b.topHor,te=b.topEq;
  const r=[['فلك البروج (ظاهري، الاعتدال الحقيقي)'],
@@ -546,6 +557,7 @@ function bodyRows(b,isSun,o){
  ['الارتفاع h′ (هندسي)',f(t.alt),dms(t.alt)],
  ['الارتفاع الظاهري (مع الانكسار)',f(t.altRef),dms(t.altRef)]);}
  else{r.push(['الأفقية (مع الانكسار الجوي)'],['الارتفاع الظاهري',f(t.altRef),dms(t.altRef)],['الانكسار',f(t.ref,4),dms(t.ref,false)]);}
+  r.push(...(isSun?EVROWS.sun:EVROWS.moon));
  return r;}
 function autoTz(){const z=$('zone').value.trim();
  if($('tzAuto').checked&&validZone(z)){const v=x=>+$(x).value;
@@ -562,9 +574,11 @@ const fHrs=x=>x.toFixed(2)+' ساعة ('+Math.floor(x/24)+' يوم و '+(x%24).t
 function hijriStr(h){const y=h.year>=1?h.year+' هـ':(1-h.year)+' ق.هـ';return h.day+' '+h.monthName+' '+y;}
 function extras(inp,o){
  const c={lat:inp.lat,lon:inp.lon,el:inp.elev,tz:inp.tz},JDN=Math.floor(calToJD(inp.year,inp.month,inp.day,inp.cal)+0.5),jd0=JDN-0.5-c.tz/24,dt=dtForJD(jd0+0.5);
- // rise/transit/set
- const rows=['sun','moon'].map(w=>{const e=dayEvents(w,jd0,dt,c);return `<tr><td class="${w==='sun'?'sunh':'moonh'}">${w==='sun'?'☉ الشمس':'☾ القمر'}</td><td class="n">${fmtT(e.rise,JDN,c.tz)}</td><td class="n">${fmtT(e.transit,JDN,c.tz)}${e.transitAlt!==null?' · h='+e.transitAlt.toFixed(1)+'°':''}</td><td class="n">${fmtT(e.set,JDN,c.tz)}</td><td class="n">${e.rise!==null&&e.set!==null?(()=>{let d=e.set-e.rise;if(d<0)d+=1;const m=Math.round(d*1440);return Math.floor(m/60)+'س '+pad(m%60)+'د';})():'—'}</td></tr>`;});
- $('evT').innerHTML='<table><thead><tr><th></th><th style="text-align:left">الشروق</th><th style="text-align:left">الزوال (الاستواء)</th><th style="text-align:left">الغروب</th><th style="text-align:left">المدة فوق الأفق</th></tr></thead><tbody>'+rows.join('')+'</tbody></table><p class="note" style="margin:6px 0 0">«—» يعني أن الحدث لا يقع في هذا اليوم المدني (يحدث ذلك للقمر نحو مرة كل شهر، أو في العروض القطبية).</p>';
+ // rise/transit/set -> rows inside the Sun/Moon tables
+ const evSun=dayEvents('sun',jd0,dt,c),evMoon=dayEvents('moon',jd0,dt,c);
+ const durS=e=>e.rise!==null&&e.set!==null?(()=>{let d=e.set-e.rise;if(d<0)d+=1;const m=Math.round(d*1440);return Math.floor(m/60)+'س '+pad(m%60)+'د';})():'—';
+ const evRows=(e,n)=>[['الشروق والزوال والغروب (بالتوقيت المحلي)'],['شروق '+n,fmtT(e.rise,JDN,c.tz),''],['زوال '+n+' (الاستواء)',fmtT(e.transit,JDN,c.tz),e.transitAlt!==null?'h = '+e.transitAlt.toFixed(1)+'°':''],['غروب '+n,fmtT(e.set,JDN,c.tz),''],['المدة فوق الأفق',durS(e),'«—» لا يقع الحدث في هذا اليوم المدني']];
+ EVROWS={sun:evRows(evSun,'الشمس'),moon:evRows(evMoon,'القمر')};
  // crescent
  const ev=eveningEval(JDN,c),crit=$('crit').value;
  const sight=nearestSighting(JDN,c),evc=eveningEval(sight,c),sdiff=sight-JDN,sc0=jdnToCal(sight,inp.cal),sdate=sc0.day+' / '+sc0.month+' / '+yStr(sc0.year),swd=weekday(sight-0.5);
@@ -585,7 +599,6 @@ function extras(inp,o){
  }
  // shadow & qibla
  const sunB=o.bodies.sun,Q=qiblaAz(inp.lat,inp.lon),qa=quarterAngle(Q),nad=norm(Q+180),altS=sunB.geoHor.alt,azS=sunB.geoHor.az;
- const evSun=dayEvents('sun',jd0,dt,c),evMoon=dayEvents('moon',jd0,dt,c);
  let zlz='—',zdir='';if(evSun.transitAlt!==null){const ta=evSun.transitAlt;if(ta>89.99){zlz='≈ 0 (الشمس في السمت)';}else{zlz=lenTxt(GNOMON/Math.tan(ta*D2R));const sd=skyAt('sun',evSun.transit,dt,c.lon);zdir=sd.dec<inp.lat?' نحو الشمال':' نحو الجنوب';}}
  const PR=prayerTimes(jd0,dt,c,evSun);
  kv($('prayKV'),PRAYER_LABELS.map(([k,n])=>[n,PR[k]===null||PR[k]===undefined?'—':fmtT(PR[k],JDN,c.tz)]));
@@ -601,7 +614,6 @@ function extras(inp,o){
  $('shadowNote').textContent='الظل يُحسب من الارتفاع الهندسي للشمس (دون انكسار). الساق = البُعد العمودي بين رأس الظل وخط القبلة، والقاعدة = مسقط الظل على ذلك الخط. إحداثيات الكعبة: 21°25.348′ ش، 39°49.569′ ق.';
  // moon age now
  const ageNow=(o.jdUT-conjSolve(o.jdUT-o.elong/12.19,o.dt))*24;
- const mkv=$('moonKV');mkv.insertAdjacentHTML('beforeend',`<div><b>عمر القمر الآن</b><span>${fHrs(ageNow)}</span></div>`);
  const zlzV=evSun.transitAlt===null?'غَيْرُ مُتَاحٍ':evSun.transitAlt>89.99?'يَكَادُ يَنْعَدِمُ، فَالشَّمْسُ فِي السَّمْتِ':lenV(GNOMON/Math.tan(evSun.transitAlt*D2R))+' إِلَى جِهَةِ '+(zdir.includes('الشمال')?'الشَّمَالِ':'الجَنُوبِ');
  LAST={evc,sight:{diff:sdiff,wd:swd,dateStr:sdate,fmt:sightFmt},zlzV,PR,inp,o,c,JDN,tri,Q,qa,zlz,zdir,evSun,evMoon,ageNow,fmt:(j)=>fmtT(j,JDN,c.tz)};
  // hijri
@@ -631,10 +643,10 @@ function run(){
   ['التوقيت العالمي UT',`${ut.year}-${pad(ut.month)}-${pad(Math.floor(ut.day))} ${pad(uh)}:${pad(um)}:${pad(Math.floor(us))}`],
   ['اليوم بالأسبوع (محلي)',DAYS[wd]],['ΔT = TT − UT',o.dt.toFixed(1)+' s'],['T (قرون يوليانية من J2000)',o.T.toFixed(9)],
   ['الميل الحقيقي ε',dms(o.eps,false,3)],['النتوء Δψ / Δε',(o.dpsi*3600).toFixed(2)+'″ / '+(o.deps*3600).toFixed(2)+'″'],['الزمن النجمي الظاهري (غرينتش)',hms(o.gast,3)],['الزمن النجمي المحلي',hms(o.lst,3)]]);
+ EVROWS={sun:[],moon:[]};try{extras(inp,o);}catch(e){console.error(e);$('hijriKV').textContent='تعذّر حساب الإضافات: '+e.message;}
  tbl($('sunT'),bodyRows(o.bodies.sun,true,o));
  tbl($('moonT'),bodyRows(o.bodies.moon,false,o));
- try{extras(inp,o);}catch(e){console.error(e);$('hijriKV').textContent='تعذّر حساب الإضافات: '+e.message;}
- kv($('moonKV'),[['الاستطالة (القمر − الشمس)',f(o.elong,3)],['الجزء المضيء',(o.illum*100).toFixed(1)+'%'],['الطور',o.elong<180?'متزايد (هلال/تربيع أول/أحدب)':'متناقص']]);
+ kv($('moonKV'),[['الاستطالة (القمر − الشمس)',f(o.elong,3)],['الجزء المضيء',(o.illum*100).toFixed(1)+'%'],['الطور',o.elong<180?'متزايد (هلال/تربيع أول/أحدب)':'متناقص']].concat(LAST&&LAST.ageNow!==undefined?[['عمر القمر الآن',fHrs(LAST.ageNow)]]:[]));
 }
 let firstNow=false;
 let manualTime=false;
@@ -673,12 +685,12 @@ function durV(a,b){if(a==null||b==null)return 'غَيْرُ مُتَاحَةٍ';
 function ageV(h){const d=Math.floor(h/24),r=h-d*24;return (d?cDay(d)+' وَ':'')+nz1(r)+' سَاعَةٍ';}
 function phaseV(e){e=((e%360)+360)%360;return e<8||e>352?'المُحَاقُ':e<82?'هِلَالٌ مُتَزَايِدٌ':e<98?'تَرْبِيعٌ أَوَّلُ':e<172?'أَحْدَبُ مُتَزَايِدٌ':e<188?'بَدْرٌ':e<262?'أَحْدَبُ مُتَنَاقِصٌ':e<278?'تَرْبِيعٌ أَخِيرٌ':'هِلَالٌ مُتَنَاقِصٌ';}
 function lenV(cm){return Math.abs(cm)>=100?(cm/100).toFixed(2)+' مِتْرٍ':nz1(cm)+' سَنْتِيمِتْرٍ';}
-const dgV=v=>nz(v)+' دَرَجَةٍ';
+const dgV=v=>(v<0?'سَالِبٌ '+nz(-v):nz(v))+' دَرَجَةٍ';
 function buildSpeech(mode){const L=LAST;if(!L)return [];const {inp,o,tri,Q}=L,S=o.bodies.sun,M=o.bodies.moon,aya=lahiriAya(o.T);
  const sg=b=>signOf(norm(b.ecl.lon-o.dpsi-aya)),ms=b=>mansionOf(b.eq.ra,o.T);
  const wd=V_WDAY[weekday(L.JDN-0.5)],out=[],tz=inp.tz;
  const nm=($('lname').value||'').replace(/[—–-]+/g,' ').trim();
- out.push(`${mode==='now'?'الوَقْتُ الآنَ':'الوَقْتُ المُحَدَّدُ'}: يَوْمُ ${wd}، ${clk(inp.hour,inp.minute,Math.floor(inp.second||0))}، بِالتَّوْقِيتِ المَحَلِّيِّ. المَوْقِعُ: ${nm||'غَيْرُ مُسَمًّى'}. خَطُّ العَرْضِ ${nz(inp.lat)}، وَخَطُّ الطُّولِ ${nz(inp.lon)}، وَفَرْقُ التَّوْقِيتِ ${nz1(tz)} سَاعَةٍ.`);
+ out.push(`${mode==='now'?'الوَقْتُ الآنَ':'الوَقْتُ المُحَدَّدُ'}: يَوْمُ ${wd}، ${clk(inp.hour,inp.minute,Math.floor(inp.second||0))}، بِالتَّوْقِيتِ المَحَلِّيِّ. المَوْقِعُ: ${nm||'غَيْرُ مُسَمًّى'}. خَطُّ العَرْضِ ${nz(Math.abs(inp.lat))} دَرَجَةٍ ${inp.lat>=0?'شَمَالًا':'جَنُوبًا'}، وَخَطُّ الطُّولِ ${nz(Math.abs(inp.lon))} دَرَجَةٍ ${inp.lon>=0?'شَرْقًا':'غَرْبًا'}، وَفَرْقُ التَّوْقِيتِ عَنْ غِرِينِتْشَ ${tz<0?'سَالِبٌ ':''}${nz1(Math.abs(tz))} سَاعَةٍ.`);
  const hy=L.hy,h2=L.hy2,hs=h=>`${h.day} مِنْ شَهْرِ ${V_MONTH[h.month]} سَنَةَ ${h.year>=1?h.year+' هِجْرِيَّةً':(1-h.year)+' قَبْلَ الهِجْرَةِ'}`;
  out.push(`بَيَانَاتُ يَوْمِ ${wd}. التَّارِيخُ الهِجْرِيُّ: ${hs(hy)}.${h2?' وَبَعْدَ غُرُوبِ الشَّمْسِ يَدْخُلُ '+hs(h2)+'.':''} التَّارِيخُ المِيلَادِيُّ: ${inp.day} / ${inp.month} / ${inp.year}. اليَوْمُ اليُولِيَانِيُّ ${o.jdUT.toFixed(5)}.`);
  out.push('أَوْقَاتُ الصَّلَاةِ. '+PRAYER_LABELS.map(([k])=>V_PRAY[k]+': '+(L.PR[k]==null?'غَيْرُ مُتَاحٍ':spT(L.fmt(L.PR[k])))).join('. ')+'.');
@@ -704,29 +716,79 @@ function buildSpeech(mode){const L=LAST;if(!L)return [];const {inp,o,tri,Q}=L,S=
    c+=`نَتِيجَةُ المِعْيَارَيْنِ: مِعْيَارُ يَالُوبَ، القِيمَةُ ${Math.round(ev.q*1000)/1000}، المَنْطِقَةُ ${yz[0]}، وَدَلَالَتُهَا: ${V_YZ[yz[0]]}. وَمِعْيَارُ عَوْدَةَ، القِيمَةُ ${nz(ev.V)}، المَنْطِقَةُ ${oz[0]}، وَدَلَالَتُهَا: ${ot}.`;}
   out.push(c);}
  return out.map(s=>s.replace(/\s+/g,' ').trim()).filter(Boolean);}
+// ---- pronunciation helpers ----
+function normMarks(s){return s.replace(/([ً-ِْ])ّ/g,'ّ$1');} // الشدّة قبل الحركة
+function pronRules(){let txt='';try{txt=$('pron').value;}catch(e){}return txt.split('\n').map(l=>l.split('=')).filter(x=>x.length>=2&&x[0].trim()).map(x=>[normMarks(x[0].trim()),normMarks(x.slice(1).join('=').trim())]);}
+function finalizeLines(lines){const R=pronRules();return lines.map(l=>{l=normMarks(l);R.forEach(([a,b])=>{l=l.split(a).join(b);});return normMarks(l);});}
+try{const sv=localStorage.getItem('astro-pron');if(sv)$('pron').value=sv;}catch(e){}
+$('pron').addEventListener('input',()=>{try{localStorage.setItem('astro-pron',$('pron').value);}catch(e){}});
+let readAbort=false;
+// returns true when finished normally, false when stopped / failed
 async function speakLines(lines){
- if(TTS){try{await TTS.speak(lines.map(t=>({text:t.slice(0,1800),language:'ar'})));rm('انتهت القراءة.');}
-  catch(e){const c=e&&e.code;rm(c==='not_granted'?'الصوت مغلق لهذا التطبيق (يمكنك تفعيله من قائمة الأذونات).':c==='no_gesture'?'اضغط أي زر في الصفحة أولاً ليسمح المتصفح بالصوت.':c==='stopped'?'أُوقفت القراءة.':c==='rate_limited'?'تجاوزت حصة الصوت مؤقتاً؛ حاول لاحقاً.':'تعذّرت القراءة ('+(c||'؟')+').');}
-  return;}
- if('speechSynthesis' in window){try{speechSynthesis.cancel();const v=speechSynthesis.getVoices().find(x=>/^ar/i.test(x.lang));
-   lines.forEach((t,i)=>{const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';if(v)u.voice=v;if(i===lines.length-1)u.onend=()=>rm('انتهت القراءة.');speechSynthesis.speak(u);});
-   rm(v?'جارٍ القراءة…':'جارٍ القراءة… (لا يوجد صوت عربي مثبّت في جهازك، قد يكون النطق ضعيفاً).');}catch(e){rm('تعذّرت القراءة: '+e.message);}return;}
- rm('القراءة الصوتية غير متاحة في هذا المتصفح. النص ظاهر في الصفحة.');}
+ lines=finalizeLines(lines);
+ if(TTS){try{await TTS.speak(lines.map(t=>({text:t.slice(0,1800),language:'ar'})));if(!readAbort)rm('انتهت القراءة.');return !readAbort;}
+  catch(e){const c=e&&e.code;rm(c==='not_granted'?'الصوت مغلق لهذا التطبيق (يمكنك تفعيله من قائمة الأذونات).':c==='no_gesture'?'اضغط أي زر في الصفحة أولاً ليسمح المتصفح بالصوت.':c==='stopped'?'أُوقفت القراءة.':c==='rate_limited'?'تجاوزت حصة الصوت مؤقتاً؛ حاول لاحقاً.':'تعذّرت القراءة ('+(c||'؟')+').');return false;}}
+ if('speechSynthesis' in window){
+  return await new Promise(res=>{try{speechSynthesis.cancel();const v=speechSynthesis.getVoices().find(x=>/^ar/i.test(x.lang));
+   lines.forEach((t,i)=>{const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';if(v)u.voice=v;const last=i===lines.length-1;u.onend=()=>{if(last){if(!readAbort)rm('انتهت القراءة.');res(!readAbort);}};u.onerror=()=>{res(false);};speechSynthesis.speak(u);});
+   rm(v?'جارٍ القراءة…':'جارٍ القراءة… (لا يوجد صوت عربي مثبّت في جهازك، قد يكون النطق ضعيفاً).');}catch(er){rm('تعذّرت القراءة: '+er.message);res(false);}});}
+ rm('القراءة الصوتية غير متاحة في هذا المتصفح. النص ظاهر في الصفحة.');return false;}
 const TIME_IDS=['y','mo','d','h','mi','s','cal','tz','zone'];
 function snapTime(){const o={};TIME_IDS.forEach(i=>{const e=$(i);if(e)o[i]=e.value;});o.tzAuto=$('tzAuto').checked;return o;}
 function restoreTime(o){TIME_IDS.forEach(i=>{const e=$(i);if(e&&o[i]!==undefined)e.value=o[i];});$('tzAuto').checked=o.tzAuto;}
 async function readNow(){
- if(!manualTime)setNow();
+ readAbort=false;if(!manualTime)setNow();
  run();if($('err').textContent){rm($('err').textContent);return;}
  const mode=manualTime?'sel':'now';rm(mode==='sel'?'جارٍ قراءة اللحظة المحددة…':'جارٍ القراءة…');await speakLines(buildSpeech(mode));}
 async function readAuto(){
- const keep=manualTime,snap=keep?snapTime():null;
+ readAbort=false; const keep=manualTime,snap=keep?snapTime():null;
  setNow();run();if($('err').textContent){if(snap){restoreTime(snap);manualTime=true;run();}rm($('err').textContent);return;}
  const lines=buildSpeech('now');
  if(snap){restoreTime(snap);manualTime=true;run();}
  rm('جارٍ القراءة الآلية…');await speakLines(lines);}
 $('readNow').onclick=readNow;
-$('stopRead').onclick=()=>{try{if(TTS)TTS.stop().catch(()=>{});}catch(e){}try{if('speechSynthesis' in window)speechSynthesis.cancel();}catch(e){}rm('أُوقفت القراءة.');};
+// ----- range -----
+const RMAX=732;let RROWS=[];
+function setDayFields(JDN,cal){const c=jdnToCal(JDN,cal);$('y').value=c.year;$('mo').value=c.month;$('d').value=Math.floor(c.day);manualTime=true;}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function addMonths(y,m,d,n){let mm=m-1+n,yy=y+Math.floor(mm/12);mm=((mm%12)+12)%12;const dim=new Date(Date.UTC(2001,mm+1,0)).getUTCDate();return [yy,mm+1,Math.min(d,[31,(yy%4===0&&(yy%100!==0||yy%400===0))?29:28,31,30,31,30,31,31,30,31,30,31][mm])];}
+function setEnd(n,unit){const y=+$('ry1').value,m=+$('rm1').value,d=+$('rd1').value;let r;if(unit==='d'){const j=Math.floor(calToJD(y,m,d,$('cal').value)+0.5)+n-1,c=jdnToCal(j,$('cal').value);r=[c.year,c.month,Math.floor(c.day)];}else{r=addMonths(y,m,d,n);const j=Math.floor(calToJD(r[0],r[1],r[2],$('cal').value)+0.5)-1,c=jdnToCal(j,$('cal').value);r=[c.year,c.month,Math.floor(c.day)];}
+ $('ry2').value=r[0];$('rm2').value=r[1];$('rd2').value=r[2];}
+function initRange(){$('ry1').value=$('y').value;$('rm1').value=$('mo').value;$('rd1').value=$('d').value;setEnd(2,'m');}
+$('rWeek').onclick=()=>setEnd(7,'d');$('rMonth').onclick=()=>setEnd(1,'m');$('r3Month').onclick=()=>setEnd(3,'m');$('rYear').onclick=()=>setEnd(12,'m');
+$('rFromSel').onclick=()=>{$('ry1').value=$('y').value;$('rm1').value=$('mo').value;$('rd1').value=$('d').value;};
+function rangeInfo(){const g=i=>+$(i).value,cal=$('cal').value,ids=['ry1','rm1','rd1','ry2','rm2','rd2'];
+ if(ids.some(i=>$(i).value===''||!isFinite(g(i))))return {err:'أكمل تاريخَي البداية والنهاية.'};
+ const a=Math.floor(calToJD(g('ry1'),g('rm1'),g('rd1'),cal)+0.5),b=Math.floor(calToJD(g('ry2'),g('rm2'),g('rd2'),cal)+0.5);
+ if(b<a)return {err:'تاريخ النهاية قبل تاريخ البداية.'};if(b-a+1>RMAX)return {err:'الفترة أطول من '+RMAX+' يوماً.'};
+ if(g('ry1')<1||g('ry2')>3026)return {err:'الفترة خارج المدى 1 – 3026.'};
+ return {a,b,n:b-a+1,cal};}
+function dayRow(){const L=LAST,o=L.o,S=o.bodies.sun,M=o.bodies.moon,aya=lahiriAya(o.T);
+ const sgS=signOf(norm(S.ecl.lon-o.dpsi-aya)),sgM=signOf(norm(M.ecl.lon-o.dpsi-aya)),mS=mansionOf(S.eq.ra,o.T),mM=mansionOf(M.eq.ra,o.T);
+ const wd=DAYS[weekday(L.JDN-0.5)],inp=L.inp,T=k=>L.PR[k]==null?'—':L.fmt(L.PR[k]).replace(/ \(.*\)/,'');
+ return {date:inp.year+'-'+pad(inp.month)+'-'+pad(inp.day),wd,hij:hijriStr(L.hy),third:T('third'),fajr:T('fajr'),isfar:T('isfar'),sunrise:T('sunrise'),nafila:T('nafila'),dhuhr:T('dhuhr'),asr:T('asr'),asr2:T('asr2'),maghrib:T('maghrib'),isha:T('isha'),
+  sunSign:sgS.name+' '+sgS.deg.toFixed(2)+'°',sunMans:MANSION_AR[mS.n-1],moonSign:sgM.name+' '+sgM.deg.toFixed(2)+'°',moonMans:MANSION_AR[mM.n-1],age:(L.ageNow/24).toFixed(2),elong:o.elong.toFixed(2),illum:(o.illum*100).toFixed(1)};}
+const RCOLS=[['date','التاريخ'],['wd','اليوم'],['hij','الهجري'],['third','الثلث الأخير'],['fajr','الفجر'],['isfar','الإسفار'],['sunrise','الشروق'],['nafila','النافلة'],['dhuhr','الظهر'],['asr','العصر'],['asr2','آخر العصر'],['maghrib','المغرب'],['isha','العشاء'],['sunSign','برج الشمس (لاهيري)'],['sunMans','منزلة الشمس'],['moonSign','برج القمر (لاهيري)'],['moonMans','منزلة القمر'],['age','عمر القمر (يوم)'],['elong','الاستطالة°'],['illum','المضيء %']];
+function drawRange(){$('rTbl').innerHTML='<table><thead><tr>'+RCOLS.map(c=>'<th>'+c[1]+'</th>').join('')+'</tr></thead><tbody>'+RROWS.map((r,i)=>'<tr data-i="'+i+'" style="cursor:pointer">'+RCOLS.map(c=>'<td class="n">'+r[c[0]]+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+ $('rTbl').querySelectorAll('tr[data-i]').forEach(tr=>tr.onclick=()=>{const r=RROWS[+tr.dataset.i];setDayFields(r.jdn,r.cal);run();window.scrollTo({top:0,behavior:'smooth'});});}
+async function rangeCalc(){const R=rangeInfo();if(R.err){$('rMsg').textContent=R.err;return;}
+ readAbort=false;const snap=snapTime(),keep=manualTime;RROWS=[];
+ for(let j=R.a;j<=R.b;j++){if(readAbort){break;}setDayFields(j,R.cal);run();if($('err').textContent)break;if(!LAST)break;const r=dayRow();r.jdn=j;r.cal=R.cal;RROWS.push(r);
+  if((j-R.a)%6===0){$('rMsg').textContent='يُحسب اليوم '+(j-R.a+1)+' من '+R.n+'…';await sleep(0);}}
+ restoreTime(snap);manualTime=keep;run();drawRange();$('rMsg').textContent='تم حساب '+RROWS.length+' يوماً. انقر أي صف لعرض تفاصيله، أو نزّل الجدول.';}
+async function rangeRead(){const R=rangeInfo();if(R.err){$('rMsg').textContent=R.err;return;}
+ readAbort=false;const snap=snapTime(),keep=manualTime;
+ for(let j=R.a;j<=R.b&&!readAbort;j++){setDayFields(j,R.cal);run();if($('err').textContent){$('rMsg').textContent=$('err').textContent;break;}
+  $('rMsg').textContent='يقرأ اليوم '+(j-R.a+1)+' من '+R.n+' — '+$('y').value+'-'+pad(+$('mo').value)+'-'+pad(+$('d').value);
+  const ok=await speakLines(buildSpeech('sel'));if(!ok)break;}
+ if(!readAbort)$('rMsg').textContent='انتهت قراءة الفترة.';else $('rMsg').textContent='أُوقفت قراءة الفترة.';
+ // leave the display on the last read day (do not restore) so the user sees where reading stopped
+}
+function csvDownload(){if(!RROWS.length){$('rMsg').textContent='احسب الفترة أولاً.';return;}
+ const q=s=>'"'+String(s).replace(/"/g,'""')+'"',txt='\ufeff'+RCOLS.map(c=>q(c[1])).join(',')+'\n'+RROWS.map(r=>RCOLS.map(c=>q(r[c[0]])).join(',')).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv;charset=utf-8'}));a.download='falak-period.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);}
+$('rCalc').onclick=rangeCalc;$('rRead').onclick=rangeRead;$('rStop').onclick=()=>{$('stopRead').onclick();};$('rCsv').onclick=csvDownload;
+$('stopRead').onclick=()=>{readAbort=true;try{if(TTS)TTS.stop().catch(()=>{});}catch(e){}try{if('speechSynthesis' in window)speechSynthesis.cancel();}catch(e){}rm('أُوقفت القراءة.');};
 let lastSlot=-1;
 setInterval(()=>{if(!$('autoRead').checked)return;const off=(+$('tz').value||0)*3600000,n=new Date(Date.now()+off),mi=n.getUTCMinutes(),se=n.getUTCSeconds();
  const slot=Math.floor((Date.now()+off)/1800000);
@@ -735,7 +797,7 @@ setInterval(()=>{if(!$('autoRead').checked)return;const off=(+$('tz').value||0)*
 $('autoRead').onchange=()=>{if($('autoRead').checked){rm('القارئ الآلي مفعّل: ستبدأ القراءة عند الدقيقة 00 أو 30 من الساعة (بتوقيت موقعك).');lastSlot=Math.floor((Date.now()+(+$('tz').value||0)*3600000)/1800000);}else rm('أُوقف القارئ الآلي.');};
 $('crit').onchange=run;$('go').onclick=run;$('now').onclick=()=>{setNow();run();};['y','mo','d','h','mi','s','cal','tz'].forEach(i=>{const e=$(i);if(e)e.addEventListener('input',()=>{manualTime=true;});});
 document.querySelectorAll('input,select#cal').forEach(e=>e.addEventListener('keydown',ev=>{if(ev.key==='Enter')run();}));
-(function init(){const o=getHome();detected=o;applyLoc(o);setMode('auto',true);firstNow=true;setNow();run();detect();})();
+(function init(){const o=getHome();detected=o;applyLoc(o);setMode('auto',true);firstNow=true;setNow();run();initRange();detect();})();
 </script>
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": []}</script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
