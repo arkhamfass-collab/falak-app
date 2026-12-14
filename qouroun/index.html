@@ -40,10 +40,12 @@ button:hover{filter:brightness(.96)}
 .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
 .kv div{background:var(--inp);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
 .kv b{display:block;font-size:.76rem;color:var(--mut);font-weight:500}
+.kv span.rtlx{direction:rtl}
 .kv span{direction:ltr;unicode-bidi:isolate;display:inline-block;font-variant-numeric:tabular-nums;font-size:1.02rem}
 table{width:100%;border-collapse:collapse;font-size:.92rem}
 th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right}
 th{color:var(--mut);font-weight:500;font-size:.8rem}
+td.rtlx,td.n.rtlx{direction:rtl;text-align:right}
 td.n{direction:ltr;text-align:left;font-variant-numeric:tabular-nums;white-space:nowrap}
 .sunh{color:var(--sun)}.moonh{color:var(--moon)}
 .tw{overflow-x:auto}
@@ -555,6 +557,9 @@ function hms(deg,dp=2){let h=deg/15;let H=Math.floor(h),m=Math.floor((h-H)*60),s
  return pad(H)+'ʰ '+pad(m)+'ᵐ '+pad(ss.split('.')[0])+(dp?'.'+ss.split('.')[1]:'')+'ˢ';}
 const f=(v,n=6)=>v.toFixed(n)+'°';
 const DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+(function(){const AR=/[\u0600-\u06FF]/;let q=false;
+ function fix(){q=false;document.querySelectorAll('.kv span,td.n').forEach(e=>{if(e.dataset.bx===e.textContent)return;e.dataset.bx=e.textContent;e.classList.toggle('rtlx',AR.test(e.textContent));});}
+ new MutationObserver(()=>{if(!q){q=true;requestAnimationFrame(fix);}}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});})();
 function kv(el,items){el.innerHTML=items.map(([k,v])=>`<div><b>${k}</b><span>${v}</span></div>`).join('');}
 function tbl(el,rows){el.innerHTML='<table><thead><tr><th>الجملة</th><th>الإحداثي</th><th style="text-align:left">عشري</th><th style="text-align:left">درجات / ساعات</th></tr></thead><tbody>'+rows.map(r=>r.length===1?`<tr><td colspan="4" style="background:var(--inp);font-weight:600">${r[0]}</td></tr>`:`<tr><td></td><td>${r[0]}</td><td class="n">${r[1]}</td><td class="n">${r[2]}</td></tr>`).join('')+'</tbody></table>';}
 function zmRows(b,o){const aya=lahiriAya(o.T),sid=norm(b.ecl.lon-o.dpsi-aya),sg=signOf(sid),tg=signOf(b.ecl.lon),mn=mansionOf(b.eq.ra,o.T);
