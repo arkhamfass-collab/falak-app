@@ -100,9 +100,7 @@ input[readonly]{opacity:.75;cursor:default}
 <div class="row" style="margin-top:0"><button class="p" id="readNow">🔊 القراءة الآن</button><button id="stopRead">⏹ إيقاف</button><label class="ck" style="margin:0 6px;font-size:.9rem;color:var(--ink)"><input type="checkbox" id="autoRead"> القارئ الآلي: كل نصف ساعة عند الدقيقة 0 والدقيقة 30</label></div>
 <p class="note" id="readMsg" style="margin:8px 0 0"></p>
 <p class="note" style="margin:4px 0 0">«القراءة الآن» تقرأ اللحظة التي حدّدتَها في حقول التاريخ والوقت إن عدّلتَها يدوياً، وإلا فتقرأ لحظتك الحالية في موقعك. والقارئ الآلي يعمل ما دامت الصفحة أو التطبيق مفتوحاً (يلزم ضغط الخيار مرة ليسمح المتصفح بالصوت).</p></section>
-<details class="card"><summary style="cursor:pointer;font-weight:600">قاموس النطق (لتصحيح كلمات يخطئ الصوت في نطقها)</summary>
-<p class="note" style="margin:8px 0">اكتب في كل سطر: <b>الكلمة كما تُقرأ الآن=الكتابة البديلة</b> مثل <span dir="ltr">حِلِّ=حِلِّ</span>، وجرّب كتابات مختلفة (بتغيير الحركات أو الحروف) حتى يُنطق الصوت الكلمة كما تريد. يُحفظ في هذا المتصفح، ويُطبَّق على كل قراءة.</p>
-<textarea id="pron" rows="4" style="width:100%;direction:rtl" placeholder="كلمة=بديل"></textarea></details>
+<textarea id="pron" hidden></textarea>
 <div class="row" id="tabBar" style="margin:12px 0 0">
 <button class="p" data-tab="main">الحاسب</button><button data-tab="range">فترة يوماً بيوم</button><button data-tab="shadow">قياس الظلال</button><button data-tab="conj">الاقترانات والتحري</button><button data-tab="zod">دخول الشمس البروج</button></div>
 <div id="tab-main"><section class="card"><h2>الزمن واليوم اليولياني</h2><div class="kv" id="timeKV"></div></section>
