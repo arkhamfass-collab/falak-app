@@ -772,15 +772,15 @@ function dayRow(){const L=LAST,o=L.o,S=o.bodies.sun,M=o.bodies.moon,aya=lahiriAy
  const wd=DAYS[weekday(L.JDN-0.5)],inp=L.inp,T=k=>L.PR[k]==null?'—':L.fmt(L.PR[k]).replace(/ \(.*\)/,''),D=(v,sg)=>dms(v,!!sg,1),Hh=v=>hms(v,1);
  const r={date:inp.year+'-'+pad(inp.month)+'-'+pad(inp.day),wd,hij:hijriStr(L.hy),jd:o.jdUT.toFixed(5),
   sLon:D(S.ecl.lon),sLat:D(S.ecl.lat,1),sRA:Hh(S.eq.ra),sDec:D(S.eq.dec,1),sH:Hh(S.eq.H),sAz:D(S.geoHor.az),sAlt:D(S.geoHor.alt,1),sDist:(S.ecl.distKm/1e6).toFixed(3),
-  mLon:D(M.ecl.lon),mLat:D(M.ecl.lat,1),mRA:Hh(M.eq.ra),mDec:D(M.eq.dec,1),mH:Hh(M.eq.H),mAz:D(M.geoHor.az),mAlt:D(M.geoHor.alt,1),mAzT:D(M.topHor.az),mAltT:D(M.topHor.alt,1),mDist:Math.round(M.ecl.distKm),
+  mLon:D(M.ecl.lon),mLat:D(M.ecl.lat,1),mRA:Hh(M.eq.ra),mDec:D(M.eq.dec,1),mH:Hh(M.eq.H),mAz:D(M.geoHor.az),mAlt:D(M.geoHor.alt,1),mAzT:D(M.topHor.az),mAltT:D(M.topHor.alt,1),mDist:Math.round(M.ecl.distKm),sAltR:D(S.topHor.altRef,1),mPar:dms(M.parallax,false,2),mRaT:Hh(M.topEq.ra),mDecT:D(M.topEq.dec,1),mAltR:D(M.topHor.altRef,1),noonShadow:L.zlz+L.zdir,qibla:dms(L.Q,false,1),
   third:T('third'),fajr:T('fajr'),isfar:T('isfar'),sunrise:T('sunrise'),nafila:T('nafila'),dhuhr:T('dhuhr'),asr:T('asr'),asr2:T('asr2'),maghrib:T('maghrib'),isha:T('isha'),
   mrise:L.evMoon.rise==null?'—':L.fmt(L.evMoon.rise).replace(/ \(.*\)/,''),mtr:L.evMoon.transit==null?'—':L.fmt(L.evMoon.transit).replace(/ \(.*\)/,''),mset:L.evMoon.set==null?'—':L.fmt(L.evMoon.set).replace(/ \(.*\)/,''),
   sunSign:sgS.name+' '+dms(sgS.deg,false,1),sunMans:MANSION_AR[mS.n-1],moonSign:sgM.name+' '+dms(sgM.deg,false,1),moonMans:MANSION_AR[mM.n-1],age:(L.ageNow/24).toFixed(2),elong:dms(o.elong,false,1),illum:(o.illum*100).toFixed(1)};
  return r;}
 const RCOLS=[['date','التاريخ الميلادي'],['wd','اليوم'],['hij','التاريخ الهجري'],['jd','اليوم اليولياني JD'],
- ['sLon','☉ الطُول السماوي λ'],['sLat','☉ العرض β'],['sRA','☉ المطلع المستقيم α'],['sDec','☉ الميل δ'],['sH','☉ الزاوية الساعية H'],['sAz','☉ السمت'],['sAlt','☉ الارتفاع'],['sDist','☉ البعد (مليون كم)'],
- ['mLon','☾ الطُول السماوي λ'],['mLat','☾ العرض β'],['mRA','☾ المطلع المستقيم α'],['mDec','☾ الميل δ'],['mH','☾ الزاوية الساعية H'],['mAz','☾ السمت (مركزي)'],['mAlt','☾ الارتفاع (مركزي)'],['mAzT','☾ السمت (مرصدي)'],['mAltT','☾ الارتفاع (مرصدي)'],['mDist','☾ البعد (كم)'],
- ['third','الثلث الأخير'],['fajr','الفجر'],['isfar','الإسفار'],['sunrise','الشروق'],['nafila','حل النافلة'],['dhuhr','الظهر'],['asr','العصر'],['asr2','آخر العصر'],['maghrib','المغرب'],['isha','العشاء'],
+ ['sLon','☉ الطُول السماوي λ'],['sLat','☉ العرض β'],['sRA','☉ المطلع المستقيم α'],['sDec','☉ الميل δ'],['sH','☉ الزاوية الساعية H'],['sAz','☉ السمت'],['sAlt','☉ الارتفاع'],['sAltR','☉ الارتفاع الظاهري'],['sDist','☉ البعد (مليون كم)'],
+ ['mLon','☾ الطُول السماوي λ'],['mLat','☾ العرض β'],['mRA','☾ المطلع المستقيم α'],['mDec','☾ الميل δ'],['mH','☾ الزاوية الساعية H'],['mAz','☾ السمت (مركزي)'],['mAlt','☾ الارتفاع (مركزي)'],['mAzT','☾ السمت (مرصدي)'],['mAltT','☾ الارتفاع (مرصدي)'],['mAltR','☾ الارتفاع الظاهري'],['mPar','☾ اختلاف المنظر π'],['mRaT','☾ α′ (مرصدية)'],['mDecT','☾ δ′ (مرصدية)'],['mDist','☾ البعد (كم)'],
+ ['noonShadow','ظل الزوال (60 سم)'],['qibla','سمت القبلة'],['third','الثلث الأخير'],['fajr','الفجر'],['isfar','الإسفار'],['sunrise','الشروق'],['nafila','حل النافلة'],['dhuhr','الظهر'],['asr','العصر'],['asr2','آخر العصر'],['maghrib','المغرب'],['isha','العشاء'],
  ['mrise','شروق القمر'],['mtr','زوال القمر'],['mset','غروب القمر'],
  ['sunSign','برج الشمس (لاهيري)'],['sunMans','منزلة الشمس'],['moonSign','برج القمر (لاهيري)'],['moonMans','منزلة القمر'],['age','عمر القمر (يوم)'],['elong','الاستطالة'],['illum','المضيء %']];
 function drawRange(){$('rTbl').innerHTML='<table><thead><tr>'+RCOLS.map(c=>'<th>'+c[1]+'</th>').join('')+'</tr></thead><tbody>'+RROWS.map((r,i)=>'<tr data-i="'+i+'" style="cursor:pointer">'+RCOLS.map(c=>'<td class="n">'+r[c[0]]+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
