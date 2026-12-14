@@ -706,7 +706,7 @@ const cMin=n=>cnt(n,'دَقِيقَةٍ وَاحِدَةٍ','دَقِيقَتَ�
 const cSec=n=>cnt(n,'ثَانِيَةٍ وَاحِدَةٍ','ثَانِيَتَيْنِ','ثَوَانٍ','ثَانِيَةً');
 const cHr=n=>cnt(n,'سَاعَةٍ وَاحِدَةٍ','سَاعَتَيْنِ','سَاعَاتٍ','سَاعَةً');
 const cDay=n=>cnt(n,'يَوْمٍ وَاحِدٍ','يَوْمَيْنِ','أَيَّامٍ','يَوْمًا');
-function clk(h,m,s){const hp=h===0?'صِفْرٌ':h===1?'الوَاحِدَةُ':h===2?'الثَّانِيَةُ':String(h);const p=['السَّاعَةُ '+hp];p.push('وَ'+cMin(m));if(s)p.push('وَ'+cSec(s));return p.join(' ');}
+function clk(h,m,s){const p=['السَّاعَةُ '+String(h)];p.push('وَ'+cMin(m));if(s)p.push('وَ'+cSec(s));return p.join(' ');}
 function spT(str){const m=/(\d+):(\d+):(\d+)/.exec(str||'');return m?clk(+m[1],+m[2],+m[3]):'غَيْرُ مُتَاحٍ';}
 function durV(a,b){if(a==null||b==null)return 'غَيْرُ مُتَاحَةٍ';let d=b-a;if(d<0)d+=1;const m=Math.round(d*1440),h=Math.floor(m/60),r=m%60;return [h?cHr(h):'',r?(h?'وَ':'')+cMin(r):''].join(' ').trim()||'صِفْرٌ';}
 function ageV(h){const d=Math.floor(h/24),r=h-d*24;return (d?cDay(d)+' وَ':'')+nz1(r)+' سَاعَةٍ';}
@@ -721,7 +721,7 @@ function buildSpeech(mode){const L=LAST;if(!L)return [];const {inp,o,tri,Q}=L,S=
  const sg=b=>signOf(norm(b.ecl.lon-o.dpsi-aya)),ms=b=>mansionOf(b.eq.ra,o.T);
  const wd=V_WDAY[weekday(L.JDN-0.5)],out=[],tz=inp.tz;
  const nm=($('lname').value||'').replace(/[—–-]+/g,' ').trim();
- out.push(`${mode==='now'?'الوَقْتُ الآنَ':'الوَقْتُ المُحَدَّدُ'}: يَوْمُ ${wd}، ${clk(inp.hour,inp.minute,Math.floor(inp.second||0))}، بِالتَّوْقِيتِ المَحَلِّيِّ. المَوْقِعُ: ${nm||'غَيْرُ مُسَمًّى'}. خَطُّ العَرْضِ ${dmsV(Math.abs(inp.lat))} ${inp.lat>=0?'شَمَالًا':'جَنُوبًا'}، وَخَطُّ الطُّولِ ${dmsV(Math.abs(inp.lon))} ${inp.lon>=0?'شَرْقًا':'غَرْبًا'}، وَفَرْقُ التَّوْقِيتِ عَنْ غِرِينِتْشَ ${tz<0?'سَالِبٌ ':''}${nz1(Math.abs(tz))} سَاعَةٍ.`);
+ out.push(`${mode==='now'?'الوَقْتُ الآنَ':'الوَقْتُ المُحَدَّدُ'}: يَوْمُ ${wd}، ${clk(inp.hour,inp.minute,Math.floor(inp.second||0))}، بِالتَّوْقِيتِ المَحَلِّيِّ. المَوْقِعُ: ${nm||'غَيْرُ مُسَمًّى'}. خَطُّ العَرْضِ ${dmsV(Math.abs(inp.lat))} ${inp.lat>=0?'شَمَالًا':'جَنُوبًا'}، وَخَطُّ الطُّولِ ${dmsV(Math.abs(inp.lon))} ${inp.lon>=0?'شَرْقًا':'غَرْبًا'}، وَفَرْقُ التَّوْقِيتِ عَنْ غِرِينِتْشَ ${tz<0?'سَالِبٌ ':''}${Number.isInteger(Math.abs(tz))?cHr(Math.abs(tz)):nz1(Math.abs(tz))+' سَاعَةٍ'}.`);
  const hy=L.hy,h2=L.hy2,hs=h=>`${h.day} مِنْ شَهْرِ ${V_MONTH[h.month]} سَنَةَ ${h.year>=1?h.year+' هِجْرِيَّةً':(1-h.year)+' قَبْلَ الهِجْرَةِ'}`;
  out.push(`بَيَانَاتُ يَوْمِ ${wd}. التَّارِيخُ الهِجْرِيُّ: ${hs(hy)}.${h2?' وَبَعْدَ غُرُوبِ الشَّمْسِ يَدْخُلُ '+hs(h2)+'.':''} التَّارِيخُ المِيلَادِيُّ: ${inp.day} / ${inp.month} / ${inp.year}. اليَوْمُ اليُولِيَانِيُّ ${o.jdUT.toFixed(5)}.`);
  out.push('أَوْقَاتُ الصَّلَاةِ. '+PRAYER_LABELS.map(([k])=>V_PRAY[k]+': '+(L.PR[k]==null?'غَيْرُ مُتَاحٍ':spT(L.fmt(L.PR[k])))).join('. ')+'.');
@@ -750,9 +750,42 @@ function buildSpeech(mode){const L=LAST;if(!L)return [];const {inp,o,tri,Q}=L,S=
   out.push(c);}
  return out.map(s=>s.replace(/\s+/g,' ').trim()).filter(Boolean);}
 // ---- pronunciation helpers ----
+// ---- numbers to Arabic words (so that the voice never spells digits one by one) ----
+const U_M=['صِفْرٌ','وَاحِدٌ','اثْنَانِ','ثَلَاثَةٌ','أَرْبَعَةٌ','خَمْسَةٌ','سِتَّةٌ','سَبْعَةٌ','ثَمَانِيَةٌ','تِسْعَةٌ','عَشَرَةٌ','أَحَدَ عَشَرَ','اثْنَا عَشَرَ','ثَلَاثَةَ عَشَرَ','أَرْبَعَةَ عَشَرَ','خَمْسَةَ عَشَرَ','سِتَّةَ عَشَرَ','سَبْعَةَ عَشَرَ','ثَمَانِيَةَ عَشَرَ','تِسْعَةَ عَشَرَ'];
+const U_F=['صِفْرٌ','وَاحِدَةٌ','اثْنَتَانِ','ثَلَاثٌ','أَرْبَعٌ','خَمْسٌ','سِتٌّ','سَبْعٌ','ثَمَانٍ','تِسْعٌ','عَشْرٌ','إِحْدَى عَشْرَةَ','اثْنَتَا عَشْرَةَ','ثَلَاثَ عَشْرَةَ','أَرْبَعَ عَشْرَةَ','خَمْسَ عَشْرَةَ','سِتَّ عَشْرَةَ','سَبْعَ عَشْرَةَ','ثَمَانِيَ عَشْرَةَ','تِسْعَ عَشْرَةَ'];
+const N_TENS=['','','عِشْرُونَ','ثَلَاثُونَ','أَرْبَعُونَ','خَمْسُونَ','سِتُّونَ','سَبْعُونَ','ثَمَانُونَ','تِسْعُونَ'];
+const N_HUND=['','مِائَةٌ','مِائَتَانِ','ثَلَاثُمِائَةٍ','أَرْبَعُمِائَةٍ','خَمْسُمِائَةٍ','سِتُّمِائَةٍ','سَبْعُمِائَةٍ','ثَمَانُمِائَةٍ','تِسْعُمِائَةٍ'];
+function w999(n,f){const parts=[],h=Math.floor(n/100),r=n%100;if(h)parts.push(N_HUND[h]);
+ if(r){if(r<20)parts.push((f?U_F:U_M)[r]);else{const t=Math.floor(r/10),u=r%10;if(u)parts.push((u===1?(f?'إِحْدَى':'وَاحِدٌ'):(f?U_F:U_M)[u])+' وَ'+N_TENS[t]);else parts.push(N_TENS[t]);}}
+ return parts.join(' وَ');}
+function intWords(n,f){if(n===0)return 'صِفْرٌ';const out=[];
+ const mil=Math.floor(n/1e6),th=Math.floor((n%1e6)/1000),rest=n%1000;
+ if(mil)out.push(mil===1?'مِلْيُونٌ':mil===2?'مِلْيُونَانِ':mil<=10?U_M[mil]+' مَلَايِينَ':w999(mil,false)+' مِلْيُونًا');
+ if(th)out.push(th===1?'أَلْفٌ':th===2?'أَلْفَانِ':th<=10?U_M[th]+' آلَافٍ':w999(th,false)+' أَلْفًا');
+ if(rest)out.push(w999(rest,f));
+ return out.join(' وَ');}
+function numWords(str,f){const m=/^(\d+)(?:\.(\d+))?$/.exec(str);if(!m)return str;let s=intWords(parseInt(m[1],10),f);if(m[2])s+=' فَاصِلَةٌ '+m[2].split('').map(d=>U_M[+d]).join(' ');return s;}
+const HOUR_ORD=['الثَّانِيَةَ عَشْرَةَ بَعْدَ مُنْتَصَفِ اللَّيْلِ','الوَاحِدَةُ','الثَّانِيَةُ','الثَّالِثَةُ','الرَّابِعَةُ','الخَامِسَةُ','السَّادِسَةُ','السَّابِعَةُ','الثَّامِنَةُ','التَّاسِعَةُ','العَاشِرَةُ','الحَادِيَةَ عَشْرَةَ','الثَّانِيَةَ عَشْرَةَ','الثَّالِثَةَ عَشْرَةَ','الرَّابِعَةَ عَشْرَةَ','الخَامِسَةَ عَشْرَةَ','السَّادِسَةَ عَشْرَةَ','السَّابِعَةَ عَشْرَةَ','الثَّامِنَةَ عَشْرَةَ','التَّاسِعَةَ عَشْرَةَ','العِشْرُونَ','الحَادِيَةُ وَالعِشْرُونَ','الثَّانِيَةُ وَالعِشْرُونَ','الثَّالِثَةُ وَالعِشْرُونَ'];
+const C_M=['','','','ثَلَاثَةُ','أَرْبَعَةُ','خَمْسَةُ','سِتَّةُ','سَبْعَةُ','ثَمَانِيَةُ','تِسْعَةُ','عَشَرَةُ'],C_F=['','','','ثَلَاثُ','أَرْبَعُ','خَمْسُ','سِتُّ','سَبْعُ','ثَمَانِي','تِسْعُ','عَشْرُ'];
+const ZLET={A:'أَلِفٌ',B:'بَاءٌ',C:'جِيمٌ',D:'دَالٌ',E:'هَاءٌ',F:'فَاءٌ'};
+const MONTH_G=['يَنَايِرَ','فِبْرَايِرَ','مَارِسَ','أَبْرِيلَ','مَايُو','يُونْيُو','يُولْيُوزَ','غُشْتَ','شُتَنْبِرَ','أُكْتُوبَرَ','نُونَبِرَ','دُجَنْبِرَ'];
+const RE_YEAR=new RegExp('(سَنَةَ|'+MONTH_G.join('|')+')\\s*$');
+const RE_HOUR=new RegExp(normMarks('السَّاعَةُ')+'\\s*$'),RE_GEN=/(قَبْلَ|بَعْدَ)\s*$/;
+function numsToWords(s){
+ s=s.replace(/(\d+) \/ (\d+) \/ (\d+)/g,(m,d,mo,y)=>(+mo>=1&&+mo<=12)?`${d} ${MONTH_G[+mo-1]} ${y}`:m);
+ s=s.replace(/(المَنْطِقَةُ )([A-F])(?![A-Za-z])/g,(m,a,l)=>a+ZLET[l]);
+ return s.replace(/(-)?(\d+(?:\.\d+)?)/g,(m,neg,num,off)=>{
+  const before=s.slice(Math.max(0,off-14),off),after=s.slice(off+m.length).replace(/^\s+/,'');
+  let w;
+  if(!neg&&RE_HOUR.test(before)&&/^\d+$/.test(num)&&+num<=23)w=HOUR_ORD[+num];
+  else{const fem=/^(دَرَج|دَقِيق|دَقَائِق|ثَانِيَ|ثَوَانٍ|سَاعَ|سَاعَاتٍ)/.test(after);
+   if(/^\d+$/.test(num)&&+num>=3&&+num<=10&&/^[\u0621-\u064A]/.test(after)){w=(fem?C_F:C_M)[+num];if(RE_GEN.test(before))w=w.replace(/ُ$/,'ِ');}
+   else{w=numWords(num,fem);if(/^\d+$/.test(num)&&+num>=1000&&RE_YEAR.test(before))w=w.replace(/ٌ/g,'ٍ').replace(/ُونَ/g,'ِينَ').replace(/َانِ(?=\s|$)/g,'َيْنِ');}}
+  return (neg?'سَالِبٌ ':'')+w;});}
+
 function normMarks(s){return s.replace(/([ً-ِْ])ّ/g,'ّ$1');} // الشدّة قبل الحركة
 function pronRules(){let txt='';try{txt=$('pron').value;}catch(e){}return txt.split('\n').map(l=>l.split('=')).filter(x=>x.length>=2&&x[0].trim()).map(x=>[normMarks(x[0].trim()),normMarks(x.slice(1).join('=').trim())]);}
-function finalizeLines(lines){const R=pronRules();return lines.map(l=>{l=normMarks(l);R.forEach(([a,b])=>{l=l.split(a).join(b);});return normMarks(l);});}
+function finalizeLines(lines){const R=pronRules();return lines.map(l=>{l=numsToWords(normMarks(l));R.forEach(([a,b])=>{l=l.split(a).join(b);});return normMarks(l);});}
 try{const sv=localStorage.getItem('astro-pron');if(sv)$('pron').value=sv;}catch(e){}
 $('pron').addEventListener('input',()=>{try{localStorage.setItem('astro-pron',$('pron').value);}catch(e){}});
 let readAbort=false;
@@ -855,7 +888,7 @@ function parseHMS(s){const m=/^\s*(\d{1,2}):(\d{2})(?::(\d{2}(?:\.\d+)?))?\s*$/.
 const hmsTxt=sec=>{sec=Math.round(sec);return pad(Math.floor(sec/3600))+':'+pad(Math.floor(sec%3600/60))+':'+pad(sec%60);};
 // ----- shadow measuring -----
 let SHROWS=[];const ORD=['الأولى','الثانية','الثالثة','الرابعة','الخامسة','السادسة','السابعة','الثامنة','التاسعة','العاشرة','الحادية عشرة','الثانية عشرة'];
-const SHCOLS=[['time','الوقت'],['sh','الساعة الشمسية (بدايتها)'],['shEl','المنقضي منها (توقيت عادي)'],['shSol','الوقت الشمسي (الشروق 06:00، الغروب 18:00)'],['alt','الارتفاع h'],['az','سمت الشمس'],['zl','طُول الظل'],['sAz','سمت الظل'],['work','العمل على'],['delta','فرق السمتين'],['hyp','وتر المثلث (الظل)'],['base','القاعدة'],['leg','طُول الساق'],['dist','المسافة بين رأس الظل وجهة القبلة'],['stand','أين تقف']];
+const SHCOLS=[['shSol','الوقت الشمسي (الشروق 06:00، الغروب 18:00)'],['time','الوقت المحلي'],['alt','الارتفاع h'],['az','سمت الشمس'],['zl','طُول الظل'],['sAz','سمت الظل'],['work','العمل على'],['delta','فرق السمتين'],['hyp','وتر المثلث (الظل)'],['base','القاعدة'],['leg','طُول الساق'],['dist','المسافة بين رأس الظل وجهة القبلة'],['stand','أين تقف']];
 function setShMode(){const s=$('smode').value==='solar';$('slF').textContent=s?'من الساعة الشمسية (06:00–18:00)':'من الساعة المحلية';$('slT').textContent=s?'إلى الساعة الشمسية':'إلى الساعة المحلية';$('slS').textContent=s?'الخطوة (دقائق شمسية)':'الخطوة (دقائق)';}
 $('smode').onchange=()=>{setShMode();if($('smode').value==='solar'){$('sfrom').value='09:00:00';$('sto').value='15:00:00';}else{$('sfrom').value='09:30:00';$('sto').value='15:30:00';}};
 let SHRAW=null;
@@ -875,9 +908,9 @@ function shadowMeasure(){const c=ctxNow(),cal=$('cal').value,g=i=>$(i).value,msg
   $('shHourT').innerHTML='<table><thead><tr><th>الساعات الشمسية</th><th style="text-align:left">الوقت المحلي</th></tr></thead><tbody>'+rows.map(r=>'<tr>'+r+'</tr>').join('')+'</tbody></table>';}else $('shHourT').innerHTML='';
  SHROWS=[];const raw=[];
  for(let i=0;i<n;i++){const xin=f0+i*st*60,s=solar?(ev.rise-jd0)*86400+(xin/3600-6)*hourD*86400:xin,jd=jd0+s/86400,sk=skyAt('sun',jd,dt,c.lon),h=eqToHor(sk.H,sk.dec,c.lat),tri=shadowTriangle(h.alt,h.az,Q);
-  let shn='—',shEl='—',shSol='—';if(hourD!==null){const x=(jd-ev.rise)/hourD;if(x>=0&&x<12){const i=Math.min(11,Math.floor(x+1e-7)),st0=ev.rise+hourD*i,el=(jd-st0)*86400,sol=Math.round(x*3600)+21600;
+  let shn='—',shEl='—',shSol='—';if(hourD!==null){const x=(jd-ev.rise)/hourD;if(x>=-1e-7&&x<=12+1e-7){const i=Math.min(11,Math.floor(x+1e-7)),st0=ev.rise+hourD*i,el=(jd-st0)*86400,sol=Math.round(x*3600)+21600;
    shn=ORD[i]+' — '+fmtT(st0,JDN,c.tz);shEl=Math.floor(el/60)+' د '+pad(Math.round(el%60))+' ث (من '+Math.floor(hourD*1440)+' د '+pad(Math.round((hourD*1440%1)*60))+' ث)';
-   shSol=pad(Math.floor(sol/3600))+':'+pad(Math.floor(sol%3600/60))+':'+pad(Math.floor(sol%60))+' (شمسي)';}}
+   shSol=pad(Math.floor(sol/3600))+':'+pad(Math.floor(sol%3600/60))+':'+pad(Math.floor(sol%60));}}
   const r={time:hmsTxt(s),sh:shn,shEl,shSol,alt:dms(h.alt,true,1),az:dms(h.az,false,1)};
   if(tri.night){const m=tri.msg;Object.assign(r,{zl:m,sAz:m,work:'—',delta:'—',hyp:'—',base:'—',leg:'—',dist:'—',stand:'—'});}
   else Object.assign(r,{zl:lenTxt(tri.Zl),sAz:dms(tri.As,false,1),work:tri.useQ?'سمت القبلة':'نظير القبلة',delta:dms(tri.delta,false,1),hyp:lenTxt(tri.Zl),base:lenTxt(tri.base),leg:lenTxt(tri.saq),dist:tri.dist,stand:tri.stand});
@@ -921,7 +954,7 @@ function stopAll(){readAbort=true;try{if(TTS)TTS.stop().catch(()=>{});}catch(er)
 function shadowSpeech(){const S=SHRAW;if(!S)return [];const c=S.c,ev=S.ev,out=[];
  const hourTxt=S.hourD===null?'':'طُولُ النَّهَارِ '+durV(ev.rise,ev.set)+'، فَالسَّاعَةُ الشَّمْسِيَّةُ الوَاحِدَةُ '+(()=>{const s=S.hourD*86400,m=Math.floor(s/60);return cMin(m)+' وَ'+cSec(Math.round(s-m*60));})()+'. ';
  out.push([`قِيَاسُ الظِّلَالِ وَالقِبْلَةِ لِيَوْمِ ${V_WDAY[weekday(S.JDN-0.5)]} ${S.D} / ${S.Mo} / ${S.Y}. شُرُوقُ الشَّمْسِ ${spT(fmtT(ev.rise,S.JDN,c.tz))}، وَغُرُوبُهَا ${spT(fmtT(ev.set,S.JDN,c.tz))}. ${hourTxt}سَمْتُ القِبْلَةِ ${dgV(S.Q)}.`]);
- S.raw.forEach(r=>{const tri=r.tri;let s=`الوَقْتُ المَحَلِّيُّ: ${spT(hmsTxt(r.sLocal))}`+(r.xs!==null?`. الوَقْتُ الشَّمْسِيُّ الشُّرُوقُ 06:00 وَالغُرُوبُ 18:00: ${spT(solTxt2(r.xs+6))}`:'')+`. ارْتِفَاعُ الشَّمْسِ ${dgV(r.alt)}، وَسَمْتُهَا ${dgV(r.az)}. `;
+ S.raw.forEach(r=>{const tri=r.tri;let s=`الوَقْتُ المَحَلِّيُّ: ${spT(hmsTxt(r.sLocal))}`+(r.xs!==null?`. الوَقْتُ الشَّمْسِيُّ، بِاعْتِبَارِ الشُّرُوقِ عِنْدَ السَّاعَةِ السَّادِسَةِ وَالغُرُوبِ عِنْدَ السَّاعَةِ الثَّامِنَةَ عَشْرَةَ: ${spT(solTxt2(r.xs+6))}`:'')+`. ارْتِفَاعُ الشَّمْسِ ${dgV(r.alt)}، وَسَمْتُهَا ${dgV(r.az)}. `;
   if(tri.night)s+=tri.msg==='الشمس لم تطلع بعد'?'الشَّمْسُ لَمْ تَطْلُعْ بَعْدُ.':'الشَّمْسُ غَرَبَتْ.';
   else{s+=`طُولُ الظِّلِّ ${lenV(tri.Zl)}، وَسَمْتُ الظِّلِّ ${dgV(tri.As)}. `;
    if(tri.exact)s+='الظِّلُّ عَلَى القِبْلَةِ تَمَامًا.';else s+=`مُثَلَّثُ الظِّلِّ وَالقِبْلَةِ: العَمَلُ عَلَى ${tri.useQ?'سَمْتِ القِبْلَةِ':'نَظِيرِ القِبْلَةِ'}، وَفَرْقُ السَّمْتَيْنِ ${dgV(tri.delta)}، وَطُولُ سَاقِ المُثَلَّثِ ${lenV(tri.saq)}، وَالمَسَافَةُ بَيْنَ رَأْسِ الظِّلِّ وَجِهَةِ القِبْلَةِ ${lenV(tri.saq)}، فَ${tri.useQ?'القِبْلَةُ':'نَظِيرُ القِبْلَةِ'} إِلَى جِهَةِ ${V_SIDE[tri.side]} مِنْ رَأْسِ الظِّلِّ. ${tri.useQ?'اجْعَلْ نُقْطَةَ القِبْلَةِ أَمَامَكَ وَالشَّاخِصَ بَيْنَكُمَا وَأَنْتَ مُتَّجِهٌ إِلَى القِبْلَةِ.':'اجْعَلِ الشَّاخِصَ أَمَامَكَ وَنُقْطَةَ نَظِيرِ القِبْلَةِ بَيْنَكُمَا وَأَنْتَ مُتَّجِهٌ إِلَى القِبْلَةِ.'}`;}
