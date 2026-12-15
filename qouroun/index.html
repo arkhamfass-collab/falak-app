@@ -541,17 +541,19 @@ $('saveHome').onclick=()=>{const lat=+$('lat').value,lon=+$('lon').value;if($('l
  LS.set('astro-home',{lat,lon,el:+$('el').value||0,zone:$('tzAuto').checked?$('zone').value.trim():'',off:+$('tz').value||0,name:$('lname').value||nameFor(lat,lon)});
  $('homeMsg').textContent='تم الحفظ — سيُستخدم عند تعذّر GPS (محفوظ في هذا المتصفح).';detected=getHome();};
 $('resetHome').onclick=()=>{try{localStorage.removeItem('astro-home');}catch(e){}detected=getHome();$('homeMsg').textContent='عاد الموقع الافتراضي: Fass Toure، السنغال (UTC‑1).';if(mode==='auto'){applyLoc(detected);setNow();run();}};
+function nativePlug(n){try{const C=window.Capacitor;if(!C||!C.isNativePlatform||!C.isNativePlatform())return null;return (C.Plugins&&C.Plugins[n])||(C.registerPlugin?C.registerPlugin(n):null);}catch(e){return null;}}
 function detect(){
  $('detMsg').textContent='جارٍ تحديد موقعك…';
  const fin=(o,msg)=>{const zc=true;detected=o;if(mode==='auto'){applyLoc(o);if(zc)setNow();}$('detMsg').textContent=msg;if(mode==='auto')run();};
  const fallback=reason=>{const h=getHome();fin(h,`تعذّر GPS (${reason}) — استُخدم موقعك المحفوظ: ${h.name}.`);};
- if(!navigator.geolocation)return fallback('غير مدعوم');
- let done=false;const tm=setTimeout(()=>{if(!done){done=true;fallback('انتهت المهلة');}},9000);
- try{navigator.geolocation.getCurrentPosition(p=>{if(done)return;done=true;clearTimeout(tm);
+ const NG=nativePlug('Geolocation');if(!NG&&!navigator.geolocation)return fallback('غير مدعوم');
+ let done=false;const tm=setTimeout(()=>{if(!done){done=true;fallback('انتهت المهلة');}},NG?40000:9000);
+ const getPos=(ok,bad)=>{if(NG){NG.requestPermissions().then(()=>NG.getCurrentPosition({enableHighAccuracy:false,timeout:25000,maximumAge:600000})).then(ok).catch(()=>bad({code:1}));}else navigator.geolocation.getCurrentPosition(ok,bad,{enableHighAccuracy:false,timeout:8000,maximumAge:600000});};
+ try{getPos(p=>{if(done)return;done=true;clearTimeout(tm);
   const lat=p.coords.latitude,lon=p.coords.longitude,el=p.coords.altitude||0;
   const o={lat,lon,el:Math.max(0,el),zone:'',off:offFor(lat,lon),name:nameFor(lat,lon)};
   fin(o,'تم تحديد موقعك تلقائياً (GPS).');},
-  e=>{if(done)return;done=true;clearTimeout(tm);fallback(e&&e.code===1?'الإذن مرفوض أو محجوب':'غير متاح');},{enableHighAccuracy:false,timeout:8000,maximumAge:600000});}
+  e=>{if(done)return;done=true;clearTimeout(tm);fallback(e&&e.code===1?'الإذن مرفوض أو محجوب':'غير متاح');});}
  catch(e){if(!done){done=true;clearTimeout(tm);fallback('محجوب');}}}
 $('redetect').onclick=()=>{setNow();detect();};
 const pad=(x,n=2)=>String(x).padStart(n,'0');
@@ -803,6 +805,8 @@ let readAbort=false;
 // returns true when finished normally, false when stopped / failed
 async function speakLines(lines){
  lines=finalizeLines(lines);
+ const NT=nativePlug('TextToSpeech');
+ if(NT){rm('جارٍ القراءة…');try{for(const l of lines){if(readAbort)break;await NT.speak({text:l.slice(0,3500),lang:'ar-SA',rate:1.0,pitch:1.0,volume:1.0,category:'playback'});}if(!readAbort)rm('انتهت القراءة.');return !readAbort;}catch(e){rm(readAbort?'أُوقفت القراءة.':'تعذّرت القراءة الصوتية: '+((e&&e.message)||'تأكد من تثبيت صوت عربي في إعدادات الهاتف.'));return false;}}
  if(TTS){try{await TTS.speak(lines.map(t=>({text:t.slice(0,1800),language:'ar'})));if(!readAbort)rm('انتهت القراءة.');return !readAbort;}
   catch(e){const c=e&&e.code;rm(c==='not_granted'?'الصوت مغلق لهذا التطبيق (يمكنك تفعيله من قائمة الأذونات).':c==='no_gesture'?'اضغط أي زر في الصفحة أولاً ليسمح المتصفح بالصوت.':c==='stopped'?'أُوقفت القراءة.':c==='rate_limited'?'تجاوزت حصة الصوت مؤقتاً؛ حاول لاحقاً.':'تعذّرت القراءة ('+(c||'؟')+').');return false;}}
  if('speechSynthesis' in window){
@@ -875,7 +879,7 @@ function csvDownloadOld(){if(!RROWS.length){$('rMsg').textContent='احسب ال
  const q=s=>'"'+String(s).replace(/"/g,'""')+'"',txt='\ufeff'+RCOLS.map(c=>q(c[1])).join(',')+'\n'+RROWS.map(r=>RCOLS.map(c=>q(r[c[0]])).join(',')).join('\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv;charset=utf-8'}));a.download='falak-period.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);}
 $('rCalc').onclick=rangeCalc;$('rRead').onclick=rangeRead;$('rStop').onclick=()=>{$('stopRead').onclick();};$('rCsv').onclick=()=>{if(!RROWS.length){$('rMsg').textContent='احسب الفترة أولاً.';return;}saveCsv('falak-period.csv',RCOLS,RROWS);};
-$('stopRead').onclick=()=>{readAbort=true;try{if(TTS)TTS.stop().catch(()=>{});}catch(e){}try{if('speechSynthesis' in window)speechSynthesis.cancel();}catch(e){}rm('أُوقفت القراءة.');};
+$('stopRead').onclick=()=>{readAbort=true;try{if(TTS)TTS.stop().catch(()=>{});}catch(e){}try{const NT=nativePlug('TextToSpeech');if(NT)NT.stop();}catch(er){}try{if('speechSynthesis' in window)speechSynthesis.cancel();}catch(e){}rm('أُوقفت القراءة.');};
 let lastSlot=-1;
 setInterval(()=>{if(!$('autoRead').checked)return;const off=(+$('tz').value||0)*3600000,n=new Date(Date.now()+off),mi=n.getUTCMinutes(),se=n.getUTCSeconds();
  const slot=Math.floor((Date.now()+off)/1800000);
@@ -962,7 +966,7 @@ $('cCsv').onclick=()=>{if(!CROWS.length){$('cMsg').textContent='صفِّ الا�
 // ----- readers for shadow & conjunction tabs -----
 async function readSeq(items,msgEl,label){readAbort=false;for(let i=0;i<items.length&&!readAbort;i++){msgEl.textContent='يقرأ '+label+' '+(i+1)+' من '+items.length+'…';const ok=await speakLines(items[i]);if(!ok)break;}
  msgEl.textContent=readAbort?'أُوقفت القراءة.':'انتهت القراءة.';}
-function stopAll(){readAbort=true;try{if(TTS)TTS.stop().catch(()=>{});}catch(er){}try{if('speechSynthesis' in window)speechSynthesis.cancel();}catch(er){}}
+function stopAll(){readAbort=true;try{if(TTS)TTS.stop().catch(()=>{});}catch(er){}try{const NT=nativePlug('TextToSpeech');if(NT)NT.stop();}catch(er){}try{if('speechSynthesis' in window)speechSynthesis.cancel();}catch(er){}}
 function shadowSpeech(){const S=SHRAW;if(!S)return [];const c=S.c,ev=S.ev,out=[];
  const hourTxt=S.hourD===null?'':'طُولُ النَّهَارِ '+durV(ev.rise,ev.set)+'، وَالزَّوَالُ '+spT(fmtT(S.ev.transit!==null?S.ev.transit:(ev.rise+ev.set)/2,S.JDN,c.tz))+'، فَالسَّاعَةُ الشَّمْسِيَّةُ قَبْلَ الزَّوَالِ '+(()=>{const s=S.hAM*86400,m=Math.floor(s/60);return cMin(m)+' وَ'+cSec(Math.round(s-m*60));})()+'، وَبَعْدَ الزَّوَالِ '+(()=>{const s=S.hPM*86400,m=Math.floor(s/60);return cMin(m)+' وَ'+cSec(Math.round(s-m*60));})()+'. ';
  out.push([`قِيَاسُ الظِّلَالِ وَالقِبْلَةِ لِيَوْمِ ${V_WDAY[weekday(S.JDN-0.5)]} ${S.D} / ${S.Mo} / ${S.Y}. شُرُوقُ الشَّمْسِ ${spT(fmtT(ev.rise,S.JDN,c.tz))}، وَغُرُوبُهَا ${spT(fmtT(ev.set,S.JDN,c.tz))}. ${hourTxt}سَمْتُ القِبْلَةِ ${dgV(S.Q)}.`]);
