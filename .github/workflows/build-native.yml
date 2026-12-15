@@ -62,11 +62,11 @@ jobs:
           chmod +x gradlew
           if [ -n "$ANDROID_KEYSTORE_PATH" ]; then
             ./gradlew assembleRelease --no-daemon
-            cp app/build/outputs/apk/release/app-release.apk ../../falak-app.apk
+            cp app/build/outputs/apk/release/app-release.apk ../falak-app.apk
             echo "apk_kind=release" >> "$GITHUB_OUTPUT"
           else
             ./gradlew assembleDebug --no-daemon
-            cp app/build/outputs/apk/debug/app-debug.apk ../../falak-app.apk
+            cp app/build/outputs/apk/debug/app-debug.apk ../falak-app.apk
             echo "apk_kind=debug" >> "$GITHUB_OUTPUT"
           fi
 
