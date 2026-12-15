@@ -1,0 +1,19 @@
+{
+  "name": "qouroun-falak",
+  "productName": "الحاسب الفلكي للقرون",
+  "version": "1.0.0",
+  "description": "الحاسب الفلكي للقرون",
+  "author": "Fass Toure",
+  "main": "main.js",
+  "devDependencies": {
+    "electron": "^31.0.0",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.fass.qouroun",
+    "productName": "Qouroun-Falak",
+    "files": ["main.js", "index.html"],
+    "win": { "target": "portable", "icon": "build/icon.png" },
+    "portable": { "artifactName": "Qouroun-Falak-Windows.exe" }
+  }
+}
