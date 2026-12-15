@@ -1,0 +1,17 @@
+{
+  "name": "falak-app-android-shell",
+  "private": true,
+  "version": "1.0.0",
+  "description": "غلاف أندرويد (Capacitor) لتطبيق الحاسبة الفلكية الشرعية - يعمل بلا اتصال بالإنترنت كليا",
+  "scripts": {
+    "sync": "cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "7.6.11",
+    "@capacitor/core": "7.6.11"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "3.0.5",
+    "@capacitor/cli": "7.6.11"
+  }
+}

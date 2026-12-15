@@ -1,0 +1,11 @@
+{
+  "appId": "com.arkhamfass.falakapp",
+  "appName": "الحاسبة الفلكية الشرعية",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}

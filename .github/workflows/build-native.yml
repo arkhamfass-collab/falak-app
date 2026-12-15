@@ -1,0 +1,142 @@
+name: Build native apps (Android APK / Windows EXE)
+
+# يبني نسختي أندرويد وويندوز غير المتصلتين بالإنترنت من "الحاسبة الفلكية الشرعية" (طلب المستخدم
+# 2026-12-15 - راجع native/README.md) وينشرهما كأصول (assets) ضمن إصدار (Release) جديد في هذا
+# المستودع. تشغيل يدوي فقط (workflow_dispatch) حتى لا يُنشئ كل دفع (push) عادي إلى main إصدارا
+# جديدا؛ شغِّلوه من تبويب Actions، أو عبر: gh workflow run build-native.yml
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    outputs:
+      apk_kind: ${{ steps.build.outputs.apk_kind }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install npm deps (native/android)
+        working-directory: native/android
+        run: npm ci
+
+      - name: Sync Capacitor web assets into the native project
+        working-directory: native/android
+        run: npx cap sync android
+
+      # يُفكّ ترميز مفتاح التوقيع الدائم من أسرار المستودع إن وُجد (راجع native/README.md لخطوات
+      # إعداده) - فيُبنى عندها إصدار (release) موقَّع فعليا، يقبل التحديث فوق تثبيت سابق بلا إزالته.
+      # في غيابه (كحال أول تشغيل قبل إعداد السر) يُبنى إصدار تصحيح (debug) موقَّع بمفتاح Android
+      # القياسي المعروف - صالح للتثبيت والتجربة فورا، لكن بلا استمرارية توقيع بين بناء وآخر.
+      - name: Decode release keystore (if configured)
+        working-directory: native/android/android
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > release.keystore
+            echo "ANDROID_KEYSTORE_PATH=$(pwd)/release.keystore" >> "$GITHUB_ENV"
+          fi
+
+      - name: Build APK
+        id: build
+        working-directory: native/android/android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          if [ -n "$ANDROID_KEYSTORE_PATH" ]; then
+            ./gradlew assembleRelease --no-daemon
+            cp app/build/outputs/apk/release/app-release.apk ../../falak-app.apk
+            echo "apk_kind=release" >> "$GITHUB_OUTPUT"
+          else
+            ./gradlew assembleDebug --no-daemon
+            cp app/build/outputs/apk/debug/app-debug.apk ../../falak-app.apk
+            echo "apk_kind=debug" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: native/android/falak-app.apk
+
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install npm deps (native/windows)
+        working-directory: native/windows
+        run: npm ci
+
+      - name: Build Windows installer (NSIS)
+        working-directory: native/windows
+        run: npx electron-builder --win nsis
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-installer
+          path: native/windows/dist/*.exe
+
+  create-release:
+    needs: [build-android, build-windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: android-apk
+          path: artifacts
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-installer
+          path: artifacts
+
+      - name: Rename assets and create the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APK_KIND: ${{ needs.build-android.outputs.apk_kind }}
+        run: |
+          set -e
+          cd artifacts
+          mv falak-app.apk "falak-app-${APK_KIND}.apk"
+          exe_file=$(ls *.exe | head -1)
+          mv "$exe_file" "falak-app-Setup.exe"
+          cd ..
+
+          TAG="native-v${{ github.run_number }}"
+          sign_note="موقَّعة بمفتاح إصدار (release) دائم"
+          if [ "$APK_KIND" = "debug" ]; then
+            sign_note="موقَّعة بمفتاح تصحيح (debug) مؤقت - راجع native/README.md لإعداد مفتاح دائم"
+          fi
+
+          # يُكتب نص الإصدار إلى ملف منفصل (بدل تمريره مباشرة ضمن --notes) تفاديا لأي تعارض بين
+          # الأسطر المتعددة هنا وقواعد مسافات بادئة كتلة YAML في هذا الملف نفسه.
+          printf '%s\n' \
+            "نسختان مستقلتان كليا عن الإنترنت من تطبيق \"الحاسبة الفلكية الشرعية\":" \
+            "" \
+            "- **falak-app-${APK_KIND}.apk**: للتثبيت على أندرويد (فعِّلوا \"تثبيت من مصادر غير معروفة\" عند الحاجة) - ${sign_note}." \
+            "- **falak-app-Setup.exe**: مثبِّت ويندوز عادي (64-bit)." \
+            "" \
+            "كل الحسابات (مواقيت الصلاة، الشمس والقمر، القبلة، التقويم الهجري...) تعمل محليا بالكامل بلا أي اتصال. الاستثناء الوحيد: تسمية المكان تلقائيا من الموقع الجغرافي تحتاج إنترنت إن استُعملت، وتُتجاهل بصمت دونه." \
+            > notes.md
+
+          gh release create "$TAG" \
+            artifacts/falak-app-${APK_KIND}.apk \
+            artifacts/falak-app-Setup.exe \
+            --title "الحاسبة الفلكية الشرعية - نسخة غير متصلة (أندرويد وويندوز) - $TAG" \
+            --notes-file notes.md

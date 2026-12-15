@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b2033">
+<title>الحاسبة الفلكية الشرعية</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="public/icon-512.png" sizes="512x512" type="image/png">
+<link rel="icon" href="public/icon-192.png" sizes="192x192" type="image/png">
+<link rel="icon" href="public/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="public/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="src/ui/styles.css">
+</head>
+<body>
+
+<header class="app-header">
+  <div class="clock-block">
+    <div id="clockNow" class="clock-now">--:--:--</div>
+    <div id="weekdayNow" class="weekday-now">—</div>
+  </div>
+  <div class="dates-block">
+    <div id="hijriNow" class="date-line hijri">هجري: —</div>
+    <div id="gregorianNow" class="date-line gregorian">ميلادي: —</div>
+  </div>
+  <div class="header-actions">
+    <div id="locationSummary" class="location-summary" data-i18n-attr="title:header.locationTitle" title="الموقع الحالي">—</div>
+    <button id="btnSettings" class="icon-btn" data-i18n-attr="aria-label:header.settingsTitle,title:header.settingsTitle" aria-label="الإعدادات" title="الإعدادات">⚙</button>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button class="tab-btn" data-tab="tab-location" role="tab" aria-selected="false" data-i18n="tabs.location">الموقع</button>
+  <button class="tab-btn active" data-tab="tab-time" role="tab" aria-selected="true" data-i18n="tabs.time">الصلاة والوقت</button>
+  <button class="tab-btn" data-tab="tab-sun" role="tab" aria-selected="false" data-i18n="tabs.sun">الشمس</button>
+  <button class="tab-btn" data-tab="tab-moon" role="tab" aria-selected="false" data-i18n="tabs.moon">القمر</button>
+  <button class="tab-btn" data-tab="tab-sidereal" role="tab" aria-selected="false" data-i18n="tabs.sidereal">الوقت النجمي</button>
+  <button class="tab-btn" data-tab="tab-qibla" role="tab" aria-selected="false" data-i18n="tabs.qibla">القبلة</button>
+  <button class="tab-btn" data-tab="tab-crescent" role="tab" aria-selected="false" data-i18n="tabs.crescent">تحري الهلال</button>
+</nav>
+
+<main>
+
+  <section id="tab-location" class="tab-panel">
+    <h2 class="panel-title" data-i18n="location.panelTitle">الموقع الجغرافي</h2>
+    <div class="data-group">
+      <div class="kv"><span data-i18n="location.nameLabel">اسم الموقع</span><b data-f="location.name">—</b></div>
+      <div class="kv"><span data-i18n="location.latLabel">خط العرض</span><b data-f="location.lat">—</b></div>
+      <div class="kv"><span data-i18n="location.lonLabel">خط الطول</span><b data-f="location.lon">—</b></div>
+      <div class="kv"><span data-i18n="location.utcOffsetLabel">فرق التوقيت عن التوقيت العالمي</span><b data-f="location.utcOffset">—</b></div>
+    </div>
+    <p class="hint" data-i18n="location.hint">تُحدَّث هذه البيانات فورا عند تغيير طريقة تحديد الموقع من الإعدادات ⚙ (تحديد تلقائي، إدخال يدوي، أو اختيار مدينة)، وهي نفسها المستعملة في كل حسابات هذا التطبيق الأخرى.</p>
+  </section>
+
+  <section id="tab-time" class="tab-panel active">
+    <h2 class="panel-title" data-i18n="prayer.panelTitle">مواقيت الصلاة</h2>
+    <div id="prayerGrid" class="prayer-grid">
+      <div class="prayer-card" data-k="lastThird"><span class="pname" data-i18n="prayer.lastThirdLabel">بداية الثلث الأخير من الليل</span><span class="ptime">—</span></div>
+      <div class="prayer-card" data-k="fajr"><span class="pname" data-i18n="prayer.fajr">الفجر</span><span class="ptime">—</span></div>
+      <div class="prayer-card" data-k="isfarAla"><span class="pname" data-i18n="prayer.isfarAlaLabel">الإسفار الأعلى</span><span class="ptime">—</span></div>
+      <div class="prayer-card" data-k="sunrise"><span class="pname" data-i18n="prayer.sunrise">الشروق</span><span class="ptime">—</span></div>
+      <div class="prayer-card" data-k="nafl"><span class="pname" data-i18n="prayer.naflLabel">وقت حل النافلة</span><span class="ptime">—</span></div>
+      <div class="prayer-card" data-k="dhuhr"><span class="pname" data-i18n="prayer.dhuhr">الظهر</span><span class="ptime">—</span></div>
+      <div class="prayer-card" data-k="asr"><span class="pname" data-i18n="prayer.asr">العصر</span><span class="ptime">—</span></div>
+      <div class="prayer-card" data-k="asrMukhtarEnd"><span class="pname" data-i18n="prayer.asrMukhtarEndLabel">نهاية الوقت المختار للعصر</span><span class="ptime">—</span></div>
+      <div class="prayer-card" data-k="maghrib"><span class="pname" data-i18n="prayer.maghrib">المغرب</span><span class="ptime">—</span></div>
+      <div class="prayer-card" data-k="isha"><span class="pname" data-i18n="prayer.isha">العشاء</span><span class="ptime">—</span></div>
+    </div>
+    <p class="hint" id="prayerHintText">—</p>
+    <p class="hint" data-i18n="prayer.extraHint">الليلة الشرعية: من الغروب إلى طلوع الفجر. الإسفار الأعلى: ارتفاع الشمس ‑٦°. حل النافلة: ارتفاعها +٤° ("قيد رمح"). نهاية المختار للعصر: الظل = ظل الزوال + ضِعف طول العود. يمكن تعديل زاويتي الإسفار والنافلة من الإعدادات ⚙.</p>
+  </section>
+
+  <section id="tab-sun" class="tab-panel">
+    <h2 class="panel-title" data-i18n="sun.panelTitle">بيانات الشمس</h2>
+
+    <div class="data-group">
+      <h3 data-i18n="sun.eclGroupTitle">الإحداثيات البروجية (السماوية)</h3>
+      <div class="kv"><span data-i18n="common.eclLon">الطول البروجي</span><b data-f="sun.ecl.lon">—</b></div>
+      <div class="kv"><span data-i18n="common.distFromEarth">البعد عن الأرض</span><b data-f="sun.ecl.dist">—</b></div>
+    </div>
+
+    <div class="data-group">
+      <h3 data-i18n="common.zodiacGroupTitle">البرج والمنزلة</h3>
+      <div class="kv"><span data-i18n="common.degreeInSignLabel">الدرجة في البرج</span><b data-f="sun.zodiacDeg">—</b></div>
+      <div class="kv"><span data-i18n="common.zodiacSignLabel">البرج</span><b data-f="sun.zodiacSign">—</b></div>
+      <div class="kv"><span data-i18n="common.degreeInManzilLabel">الدرجة في المنزلة</span><b data-f="sun.manzilDeg">—</b></div>
+      <div class="kv"><span data-i18n="common.manzilLabel">المنزلة</span><b data-f="sun.manzil">—</b></div>
+    </div>
+
+    <div class="data-group">
+      <h3 data-i18n="common.eqGroupTitle">الإحداثيات الاستوائية</h3>
+      <div class="kv"><span data-i18n="common.ra">المطلع المستقيم</span><b data-f="sun.eq.ra">—</b></div>
+      <div class="kv"><span data-i18n="common.dec">الميل</span><b data-f="sun.eq.dec">—</b></div>
+    </div>
+
+    <div class="data-group">
+      <h3 data-i18n="common.hzGroupTitle">الإحداثيات الأفقية (الآن)</h3>
+      <div class="kv"><span data-i18n="common.altitude">الارتفاع</span><b data-f="sun.hz.alt">—</b></div>
+      <div class="kv"><span data-i18n="common.azimuth">السمت</span><b data-f="sun.hz.az">—</b></div>
+      <div class="kv"><span data-i18n="common.hourAngle">الزاوية الساعية</span><b data-f="sun.hz.ha">—</b></div>
+    </div>
+
+    <div class="data-group">
+      <h3 data-i18n="sun.rtsGroupTitle">الشروق والزوال والغروب</h3>
+      <div class="kv"><span data-i18n="common.rise">الشروق</span><b data-f="sun.rts.rise">—</b></div>
+      <div class="kv"><span data-i18n="common.transit">الزوال</span><b data-f="sun.rts.transit">—</b></div>
+      <div class="kv"><span data-i18n="common.set">الغروب</span><b data-f="sun.rts.set">—</b></div>
+    </div>
+
+    <div class="data-group">
+      <h3 id="sunShadowGroupTitle">—</h3>
+      <div class="kv"><span data-i18n="sun.shadowZawalLabel">ظل الزوال</span><b data-f="sun.shadowZawal">—</b></div>
+      <div class="kv"><span data-i18n="sun.shadowNowLabel">ظل الوقت الحالي</span><b data-f="sun.shadowNow">—</b></div>
+      <div class="kv"><span data-i18n="sun.shadowAzimuthNowLabel">سمت الظل الآن</span><b data-f="sun.shadowAzimuthNow">—</b></div>
+      <div class="kv"><span data-i18n="sun.shadowQiblaLegLabel">طول ساق مثلث الظل والقبلة</span><b data-f="sun.shadowQiblaLeg">—</b></div>
+      <div class="kv"><span data-i18n="sun.shadowQiblaDistanceLabel">المسافة بين رأس الظل وجهة القبلة</span><b data-f="sun.shadowQiblaDistance">—</b></div>
+      <div class="kv"><span data-i18n="sun.shadowQiblaStandLabel">أين تقف لتتجه إلى القبلة</span><b data-f="sun.shadowQiblaStand">—</b></div>
+    </div>
+
+    <div class="data-group">
+      <h3 data-i18n="sun.dayNightGroupTitle">طول النهار والليل</h3>
+      <div class="kv"><span data-i18n="sun.dayLenLabel">طول النهار</span><b data-f="sun.dayLen">—</b></div>
+      <div class="kv"><span data-i18n="sun.nightLenLabel">طول الليل</span><b data-f="sun.nightLen">—</b></div>
+    </div>
+  </section>
+
+  <section id="tab-moon" class="tab-panel">
+    <h2 class="panel-title" data-i18n="moon.panelTitle">بيانات القمر</h2>
+
+    <div class="data-group">
+      <h3 id="moonEclHeading" data-i18n="moon.eclGroupTitle">الإحداثيات البروجية</h3>
+      <div class="kv"><span data-i18n="common.eclLon">الطول البروجي</span><b data-f="moon.ecl.lon">—</b></div>
+      <div class="kv"><span data-i18n="moon.eclLatLabel">العرض البروجي</span><b data-f="moon.ecl.lat">—</b></div>
+    </div>
+
+    <div class="data-group">
+      <h3 id="moonZodiacHeading" data-i18n="common.zodiacGroupTitle">البرج والمنزلة</h3>
+      <div class="kv"><span data-i18n="common.degreeInSignLabel">الدرجة في البرج</span><b data-f="moon.zodiacDeg">—</b></div>
+      <div class="kv"><span data-i18n="common.zodiacSignLabel">البرج</span><b data-f="moon.zodiacSign">—</b></div>
+      <div class="kv"><span data-i18n="common.degreeInManzilLabel">الدرجة في المنزلة</span><b data-f="moon.manzilDeg">—</b></div>
+      <div class="kv"><span data-i18n="common.manzilLabel">المنزلة</span><b data-f="moon.manzil">—</b></div>
+    </div>
+
+    <div class="data-group">
+      <h3 id="moonEqHeading" data-i18n="common.eqGroupTitle">الإحداثيات الاستوائية</h3>
+      <div class="kv"><span data-i18n="common.ra">المطلع المستقيم</span><b data-f="moon.eq.ra">—</b></div>
+      <div class="kv"><span data-i18n="common.dec">الميل</span><b data-f="moon.eq.dec">—</b></div>
+    </div>
+
+    <div class="data-group">
+      <h3 data-i18n="common.hzGroupTitle">الإحداثيات الأفقية (الآن)</h3>
+      <div class="kv"><span data-i18n="common.altitude">الارتفاع</span><b data-f="moon.hz.alt">—</b></div>
+      <div class="kv"><span data-i18n="common.azimuth">السمت</span><b data-f="moon.hz.az">—</b></div>
+      <div class="kv"><span data-i18n="common.hourAngle">الزاوية الساعية</span><b data-f="moon.hz.ha">—</b></div>
+    </div>
+
+    <div class="data-group">
+      <h3 data-i18n="moon.rtsGroupTitle">الشروق والعبور والغروب</h3>
+      <div class="kv"><span data-i18n="common.rise">الشروق</span><b data-f="moon.rts.rise">—</b></div>
+      <div class="kv"><span data-i18n="moon.transit">العبور</span><b data-f="moon.rts.transit">—</b></div>
+      <div class="kv"><span data-i18n="common.set">الغروب</span><b data-f="moon.rts.set">—</b></div>
+    </div>
+
+    <div class="data-group">
+      <h3 data-i18n="moon.miscGroupTitle">المطال والعمر والبعد والطور</h3>
+      <div class="kv"><span data-i18n="moon.elongLabel">المطال (عن الشمس)</span><b data-f="moon.elong">—</b></div>
+      <div class="kv"><span data-i18n="moon.ageLabel">العمر</span><b data-f="moon.age">—</b></div>
+      <div class="kv"><span data-i18n="common.distFromEarth">البعد عن الأرض</span><b data-f="moon.dist">—</b></div>
+      <div class="kv"><span data-i18n="moon.parallaxLabel">اختلاف المنظر الأفقي</span><b data-f="moon.parallax">—</b></div>
+      <div class="kv"><span data-i18n="moon.semiDiameterLabel">نصف القطر الظاهري</span><b data-f="moon.semiDiameter">—</b></div>
+      <div class="kv"><span data-i18n="moon.phaseLabel">الطور الحالي</span><b data-f="moon.phase">—</b></div>
+      <div class="kv"><span data-i18n="moon.illumLabel">نسبة الإضاءة</span><b data-f="moon.illum">—</b></div>
+    </div>
+
+    <div class="data-group">
+      <h3 data-i18n="moon.nextNewGroupTitle">الاقتران القادم (المحاق)</h3>
+      <div class="kv"><span data-i18n="moon.nextNewUtcLabel">بالتوقيت العالمي UTC</span><b data-f="moon.nextNewUtc">—</b></div>
+      <div class="kv"><span data-i18n="moon.nextNewLocalLabel">بالتوقيت المحلي</span><b data-f="moon.nextNewLocal">—</b></div>
+    </div>
+  </section>
+
+  <section id="tab-sidereal" class="tab-panel">
+    <h2 class="panel-title" data-i18n="sidereal.panelTitle">الوقت النجمي</h2>
+    <div class="data-group">
+      <div class="kv"><span data-i18n="sidereal.gst0Label">GST0 — الوقت النجمي بغرينتش عند 0 سا عالمي</span><b data-f="sid.gst0">—</b></div>
+      <div class="kv"><span data-i18n="sidereal.gstLabel">GST — الوقت النجمي بغرينتش الآن</span><b data-f="sid.gst">—</b></div>
+      <div class="kv"><span data-i18n="sidereal.lstLabel">LST — الوقت النجمي المحلي</span><b data-f="sid.lst">—</b></div>
+    </div>
+    <p class="hint" data-i18n="sidereal.hint">GST0 يُحسب عند منتصف الليل بالتوقيت العالمي لليوم الحالي، وGST هو امتداده الدائر مع الزمن الآن بغرينتش، وLST هو GST مضافا إليه خط طول موقعكم شرقا (بالساعات).</p>
+  </section>
+
+  <section id="tab-qibla" class="tab-panel">
+    <h2 class="panel-title" data-i18n="qibla.panelTitle">اتجاه القبلة</h2>
+
+    <div class="data-group">
+      <h3 data-i18n="qibla.azimuthGroupTitle">سمت القبلة من موقعكم</h3>
+      <div class="kv"><span data-i18n="qibla.azimuthLabel">سمت القبلة</span><b data-f="qibla.azimuth">—</b></div>
+      <div class="kv"><span data-i18n="qibla.directionLabel">جهة القبلة</span><b data-f="qibla.direction">—</b></div>
+    </div>
+
+    <div class="data-group">
+      <h3 data-i18n="qibla.alignmentGroupTitle">محاذاة الشمس أو الظل للقبلة اليوم</h3>
+      <div class="kv"><span data-i18n="qibla.altitudeAtFacingLabel">ارتفاع الشمس عند الاستقبال</span><b data-f="qibla.altitudeAtFacing">—</b></div>
+      <div class="kv"><span data-i18n="qibla.sunTowardLabel">وقت اتجاه الشمس نحو القبلة</span><b data-f="qibla.sunToward">—</b></div>
+      <div class="kv"><span data-i18n="qibla.shadowTowardLabel">وقت اتجاه الظل نحو القبلة</span><b data-f="qibla.shadowToward">—</b></div>
+    </div>
+    <p class="hint" data-i18n="qibla.hint">سمت القبلة محسوب بالصيغة الكروية الدقيقة (دائرة عظمى)، لا بخط مستقيم على خريطة مسطَّحة. محاذاة الظل تعني أن ظل أي عمود عمودي يشير تماما نحو القبلة في تلك اللحظة؛ ومحاذاة الشمس تعني أنها هي نفسها في اتجاه القبلة تماما. قد لا تقع إحداهما أو كلتاهما في بعض الأيام بحسب خط العرض والفصل.</p>
+  </section>
+
+  <section id="tab-crescent" class="tab-panel">
+    <h2 class="panel-title" data-i18n="crescent.panelTitle">تحري الهلال (معيارا يالوب وعودة)</h2>
+
+    <button id="btnRefreshCrescent" class="action-btn" data-i18n="crescent.refreshBtn">🔭 تحري الهلال الآن</button>
+
+    <div class="data-group">
+      <h3 data-i18n="crescent.summaryGroupTitle">ملخص المسح</h3>
+      <div class="kv"><span data-i18n="crescent.conjunctionLabel">لحظة الاقتران (جيومركزي) بالتوقيت المحلي</span><b data-f="crescent.conjunctionLocal">—</b></div>
+      <div class="kv"><span data-i18n="crescent.surveyedHijriMonthLabel">الشهر الهجري المستطلع</span><b data-f="crescent.surveyedHijriMonth">—</b></div>
+      <div class="kv"><span data-i18n="crescent.fatihLabel">يوم الفاتح (غرة الشهر الجديد)</span><b data-f="crescent.fatih">—</b></div>
+    </div>
+
+    <p class="hint" id="crescentStatusHint">—</p>
+
+    <div id="crescentDaysContainer" class="crescent-days"></div>
+
+    <p class="hint" data-i18n="crescent.hint">يبدأ المسح مساء يوم الاقتران الفلكي (الجيومركزي)، ويستمر إلى ثلاثة أيام بعد "يوم الرؤية"...</p>
+  </section>
+
+</main>
+
+<footer class="app-footer">
+  <button id="btnSpeakNow" class="action-btn" data-i18n="footer.speakNow">🔊 قراءة الآن</button>
+  <label class="switch-label">
+    <input type="checkbox" id="chkAutoRead" checked>
+    <span data-i18n="footer.autoRead">القراءة الآلية عند الدقيقة ١٥ والدقيقة ٤٥ من كل ساعة</span>
+  </label>
+  <span id="readerStatus" class="reader-status"></span>
+</footer>
+
+<!-- نافذة الإعدادات -->
+<div id="settingsModal" class="modal-overlay hidden">
+  <div class="modal-box">
+    <h2 data-i18n="settings.title">الإعدادات</h2>
+
+    <h3 data-i18n="settings.languageHeading">اللغة</h3>
+    <div class="radio-row">
+      <label><input type="radio" name="uiLang" value="ar" checked> العربية</label>
+      <label><input type="radio" name="uiLang" value="fr"> Français</label>
+    </div>
+
+    <h3 data-i18n="settings.locationHeading">الموقع الجغرافي</h3>
+    <div class="radio-row">
+      <label><input type="radio" name="locMode" value="auto" checked> <span data-i18n="settings.locModeAuto">تحديد تلقائي</span></label>
+      <label><input type="radio" name="locMode" value="manual"> <span data-i18n="settings.locModeManual">إدخال يدوي</span></label>
+      <label><input type="radio" name="locMode" value="city"> <span data-i18n="settings.locModeCity">اختيار مدينة</span></label>
+    </div>
+
+    <div id="locAutoBlock">
+      <button id="btnDetectLocation" class="action-btn" data-i18n="settings.detectLocationBtn">📍 تحديد الموقع تلقائيا</button>
+      <p id="autoLocResult" class="hint"></p>
+    </div>
+
+    <div id="locManualBlock" class="hidden">
+      <div class="field-row">
+        <label data-i18n="settings.latLabel">خط العرض (شمالا +، جنوبا -)</label>
+        <div class="signed-input-row">
+          <button type="button" class="sign-toggle" data-for="inLat" aria-label="تبديل موجب/سالب">+</button>
+          <input type="text" inputmode="decimal" pattern="-?[0-9]*\.?[0-9]*" class="signed-decimal" id="inLat" value="21.3891">
+        </div>
+      </div>
+      <div class="field-row">
+        <label data-i18n="settings.lonLabel">خط الطول (شرقا +، غربا -)</label>
+        <div class="signed-input-row">
+          <button type="button" class="sign-toggle" data-for="inLon" aria-label="تبديل موجب/سالب">+</button>
+          <input type="text" inputmode="decimal" pattern="-?[0-9]*\.?[0-9]*" class="signed-decimal" id="inLon" value="39.8579">
+        </div>
+      </div>
+    </div>
+
+    <!-- اختيار مدينة من قاعدة بيانات مدن العالم (٢٠٦٨ مدينة) بالاسم أو بالرقم في الجدول - راجع
+         src/core/cityCatalog.js وsrc/data/worldCities.json، وselectCityFromCatalog في app.js
+         لتفاصيل ضبط المنطقة الزمنية تلقائيا من المدينة المختارة (خلافا لوضعي auto/manual أعلاه). -->
+    <div id="locCityBlock" class="hidden">
+      <p class="hint" data-i18n="settings.cityModeHint">اختاروا مدينة من قاعدة بيانات مدن العالم...</p>
+      <div class="field-row">
+        <label data-i18n="settings.citySearchLabel">ابحثوا بالاسم أو بالرقم في الجدول</label>
+        <input type="text" id="inCitySearch" autocomplete="off" data-i18n-attr="placeholder:settings.citySearchPlaceholder" placeholder="مثلا: Jakarta أو 502">
+      </div>
+      <div id="cityResultsList" class="city-results-list"></div>
+      <p id="citySelectedResult" class="hint"></p>
+    </div>
+
+    <!-- المنطقة الزمنية: قسم مستقل تماما عن قسم الموقع الجغرافي أعلاه (تلقائيا كان أو يدويا) -
+         تُضبط دائما يدويا هنا بصرف النظر عن نجاح أو فشل تحديد الموقع تلقائيا، بناء على طلب
+         صريح بفصل الاثنين؛ انظر التعليق في app.js عند applyDetectedPosition(). -->
+    <h3 data-i18n="settings.tzHeading">المنطقة الزمنية</h3>
+    <p class="hint" data-i18n="settings.tzIndependenceHint">تُضبط المنطقة الزمنية دائما يدويا هنا، بشكل مستقل تماما عن تحديد الموقع الجغرافي (تلقائيا كان أو يدويا) أعلاه.</p>
+    <div class="radio-row">
+      <label><input type="radio" name="tzMode" value="tz" checked> <span data-i18n="settings.tzModeTz">منطقة زمنية (تراعي التوقيت الصيفي تلقائيا)</span></label>
+      <label><input type="radio" name="tzMode" value="offset"> <span data-i18n="settings.tzModeOffset">إزاحة ثابتة عن UTC</span></label>
+    </div>
+    <div class="field-row" id="tzSelectRow">
+      <label data-i18n="settings.tzSelectLabel">المنطقة الزمنية</label>
+      <select id="inTz"></select>
+    </div>
+    <div class="field-row hidden" id="tzOffsetRow">
+      <label data-i18n="settings.tzOffsetLabel">الإزاحة عن UTC بالساعات</label>
+      <div class="signed-input-row">
+        <button type="button" class="sign-toggle" data-for="inTzOffset" aria-label="تبديل موجب/سالب">+</button>
+        <input type="text" inputmode="decimal" pattern="-?[0-9]*\.?[0-9]*" class="signed-decimal" id="inTzOffset" value="3">
+      </div>
+    </div>
+
+    <div class="field-row">
+      <label data-i18n="settings.gnomonLabel">طول عود الظل (سم)</label>
+      <input type="number" id="inGnomon" step="1" value="60">
+    </div>
+
+    <h3 data-i18n="settings.hijriHeading">التقويم الهجري</h3>
+    <div class="radio-row">
+      <label><input type="radio" name="hijriMethod" value="kuwaiti" checked> <span data-i18n="settings.hijriMethodKuwaiti">التقويم الكويتي (حسابي جدولي)</span></label>
+      <label><input type="radio" name="hijriMethod" value="ummalqura"> <span data-i18n="settings.hijriMethodUmmAlQura">تقويم أم القرى (الرسمي في السعودية)</span></label>
+      <label><input type="radio" name="hijriMethod" value="astronomical"> <span data-i18n="settings.hijriMethodAstronomical">تقويم فلكي محسوب (اقتران + غروب)</span></label>
+    </div>
+    <p class="hint" data-i18n="settings.hijriMethodHint">التقويم الكويتي حسابي جدولي تقليدي بالتناوب بين شهور 30 و29 يوما، ولا يعتمد على رصد فلكي فعلي. تقويم أم القرى هو التقويم الرسمي المعتمد في المملكة العربية السعودية (متوفر فقط بين عامي 1318 و1500هـ، وخارج هذا المدى يُستخدم التقويم الكويتي تلقائيا بدلا عنه). التقويم الفلكي المحسوب يحسب بداية كل شهر فعليا بناء على لحظة الاقتران الفلكي للقمر وغروب الشمس في موقعكم الجغرافي. اختلاف التاريخ يوما واحدا بين الطرق الثلاث أمر طبيعي ومتوقع وليس خطأ.</p>
+
+    <h3 data-i18n="settings.moonFrameHeading">مرجع إحداثيات القمر</h3>
+    <div class="radio-row">
+      <label><input type="radio" name="moonCoordFrame" value="geocentric" checked> <span data-i18n="settings.moonFrameGeocentric">جيومركزي (الافتراضي - مركز الأرض)</span></label>
+      <label><input type="radio" name="moonCoordFrame" value="topocentric"> <span data-i18n="settings.moonFrameTopocentric">طوبوغرافي (موقع الراصد - كبرنامج Sky Safari)</span></label>
+    </div>
+    <p class="hint" data-i18n="settings.moonFrameHint">الإحداثيات الجيومركزية (الافتراضية) تُحسب كما لو كان الراصد في مركز الأرض، وهي القيم التقليدية في الزيجات والتقاويم الفلكية. الإحداثيات الطوبوغرافية تُصحَّح بمنظر (parallax) القمر انطلاقا من موقعكم الفعلي على سطح الأرض، وهي ما تعرضه بعض برامج الفلك مثل Sky Safari، وقد يبلغ الفرق بينهما نحو درجة تقريبا. يطال هذا الخيار الطول والعرض البروجيين والمطلع المستقيم والميل والبرج/المنزلة للقمر فقط، ولا يغيّر شيئا في الارتفاع/السمت (محسوبان دوما من موقعكم أصلا) ولا في الشروق/العبور/الغروب ولا في طور القمر وعمره وإنارته.</p>
+
+    <h3 data-i18n="settings.prayerHeading">مواقيت الصلاة</h3>
+    <div class="field-row">
+      <label data-i18n="settings.fajrAngleLabel">زاوية الفجر (تحت الأفق)</label>
+      <div class="signed-input-row">
+        <button type="button" class="sign-toggle" data-for="inFajrAngle" aria-label="تبديل موجب/سالب">−</button>
+        <input type="text" inputmode="decimal" pattern="-?[0-9]*\.?[0-9]*" class="signed-decimal" id="inFajrAngle" value="-18">
+      </div>
+    </div>
+    <div class="field-row">
+      <label data-i18n="settings.asrMethodLabel">مذهب العصر</label>
+      <select id="inAsrFactor">
+        <option value="1" selected data-i18n="prayer.asrOptionJumhur">الجمهور (الشافعية/المالكية/الحنابلة)</option>
+        <option value="2" data-i18n="prayer.asrOptionHanafi">الحنفية</option>
+      </select>
+    </div>
+    <div class="radio-row">
+      <label><input type="radio" name="ishaMode" value="offsetAfterMaghrib" checked> <span data-i18n="settings.ishaModeOffset">العشاء بعد المغرب بعدد دقائق</span></label>
+      <label><input type="radio" name="ishaMode" value="angle"> <span data-i18n="settings.ishaModeAngle">العشاء بزاوية فلكية</span></label>
+    </div>
+    <div class="field-row" id="ishaOffsetRow">
+      <label data-i18n="settings.ishaOffsetLabel">عدد الدقائق بعد المغرب</label>
+      <input type="number" id="inIshaOffset" step="1" value="90">
+    </div>
+    <div class="field-row hidden" id="ishaAngleRow">
+      <label data-i18n="settings.ishaAngleLabel">زاوية العشاء (تحت الأفق)</label>
+      <div class="signed-input-row">
+        <button type="button" class="sign-toggle" data-for="inIshaAngle" aria-label="تبديل موجب/سالب">−</button>
+        <input type="text" inputmode="decimal" pattern="-?[0-9]*\.?[0-9]*" class="signed-decimal" id="inIshaAngle" value="-18">
+      </div>
+    </div>
+    <div class="field-row">
+      <label data-i18n="settings.isfarAngleLabel">زاوية الإسفار الأعلى (تحت الأفق)</label>
+      <div class="signed-input-row">
+        <button type="button" class="sign-toggle" data-for="inIsfarAngle" aria-label="تبديل موجب/سالب">−</button>
+        <input type="text" inputmode="decimal" pattern="-?[0-9]*\.?[0-9]*" class="signed-decimal" id="inIsfarAngle" value="-6">
+      </div>
+    </div>
+    <div class="field-row">
+      <label data-i18n="settings.naflAltitudeLabel">ارتفاع حل النافلة ("قيد رمح")</label>
+      <input type="number" id="inNaflAltitude" step="0.5" value="4">
+    </div>
+    <div class="field-row">
+      <label data-i18n="settings.maghribTamkinLabel">هامش تمكين الغروب (دقائق بعد الغروب الفلكي)</label>
+      <input type="number" id="inMaghribTamkin" step="1" min="0" value="2">
+    </div>
+    <p class="hint" data-i18n="settings.maghribTamkinHint">يؤخَّر إعلان دخول وقت المغرب بهذا القدر بعد الغروب الفلكي الخالص، احتياطا. يتأخر معه وقت العشاء بالتبعية (في وضع "مغرب+دقائق" أدناه)، لكن بداية الثلث الأخير من الليل تبقى محسوبة من الغروب الفلكي الخالص بلا هذا الهامش. اجعلوه صفرا لإلغائه (حساب فلكي خالص).</p>
+
+    <h3 data-i18n="settings.adhanHeading">الأذان</h3>
+    <label class="switch-label">
+      <input type="checkbox" id="inAdhanEnabled" checked>
+      <span data-i18n="settings.adhanEnabledLabel">تفعيل الأذان عند دخول وقت كل صلاة</span>
+    </label>
+    <div class="radio-row">
+      <label><input type="radio" name="adhanChoice" value="makkah" checked> <span data-i18n="settings.adhanChoiceMakkah">أذان الكعبة المشرفة (مكة)</span></label>
+      <label><input type="radio" name="adhanChoice" value="egypt"> <span data-i18n="settings.adhanChoiceEgypt">أذان جمهورية مصر (القاهرة - الشيخ محمد رفعت)</span></label>
+      <label><input type="radio" name="adhanChoice" value="quds"> <span data-i18n="settings.adhanChoiceQuds">أذان القدس (تسجيل من فلسطين)</span></label>
+    </div>
+    <button type="button" id="btnTestAdhan" class="action-btn" data-i18n="settings.testAdhanBtn">🔊 تجربة الأذان المختار</button>
+    <label class="switch-label">
+      <input type="checkbox" id="inTahajjudEnabled" checked>
+      <span data-i18n="settings.tahajjudEnabledLabel">تنبيه أذان سادس للتهجد قبل الفجر</span>
+    </label>
+    <div class="field-row">
+      <label data-i18n="settings.tahajjudOffsetLabel">عدد الدقائق قبل أذان الفجر</label>
+      <input type="number" id="inTahajjudOffset" step="1" min="1" value="60">
+    </div>
+    <p class="hint" data-i18n="settings.adhanHint">يرنّ الأذان المختار تلقائيا عند دخول كل وقت من الأوقات الخمسة (وتنبيه التهجد السادس إن فُعِّل)، بصرف النظر تماما عن نافذة القراءة الآلية أدناه (تلك خاصة بالنطق الآلي عند الدقيقة ١٥ والدقيقة ٤٥ من كل ساعة فقط، لا بالأذان). يعمل هذا ما دامت الصفحة مفتوحة فعليا على الجهاز - لا يرن والجهاز نائم أو الصفحة مغلقة. ملاحظة: أذان القدس هنا تسجيل عام من فلسطين، لا تسجيل مؤكد من المسجد الأقصى بعينه.</p>
+
+    <h3 data-i18n="settings.voiceHeading">القارئ الصوتي</h3>
+    <div class="field-row">
+      <label data-i18n="settings.voiceSelectLabel">صوت القراءة</label>
+      <select id="inVoice"></select>
+    </div>
+    <div class="field-row">
+      <label data-i18n="settings.rateLabel">سرعة النطق</label>
+      <input type="range" id="inRate" min="0.5" max="1.5" step="0.05" value="0.95">
+    </div>
+    <button type="button" id="btnTestVoice" class="action-btn" data-i18n="settings.testVoiceBtn">🔊 تجربة الصوت</button>
+    <p class="hint" data-i18n="settings.voiceHint">جودة النطق تعتمد على الصوت العربي المثبَّت على جهازكم لا على التطبيق نفسه - إن توفر أكثر من صوت عربي جرّبوها هنا واختاروا الأوضح. تقليل السرعة قد يحسّن وضوح بعض الأصوات.</p>
+
+    <div class="field-row">
+      <label data-i18n="settings.autoReadStartLabel">بداية نافذة القراءة التلقائية</label>
+      <input type="time" id="inAutoReadStart" value="06:00">
+    </div>
+    <div class="field-row">
+      <label data-i18n="settings.autoReadEndLabel">نهاية نافذة القراءة التلقائية</label>
+      <input type="time" id="inAutoReadEnd" value="00:00">
+    </div>
+    <p class="hint" data-i18n="settings.autoReadWindowHint">تسري على "القراءة الآلية عند الدقيقة ١٥ والدقيقة ٤٥ من كل ساعة" فقط (زر "قراءة الآن" يعمل دائما بصرف النظر عنها) - تبقى ساكتة خارج هذه النافذة الزمنية بدل القراءة طوال اليوم والليل، وتعاود القراءة تلقائيا عند دخول النافذة من جديد دون أي تدخل. اجعلا الوقتين متساويين لإلغاء القيد والقراءة طوال اليوم.</p>
+
+    <div class="modal-actions">
+      <button id="btnSaveSettings" class="action-btn primary" data-i18n="settings.save">حفظ</button>
+      <button id="btnCloseSettings" class="action-btn" data-i18n="settings.close">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="src/ui/app.js"></script>
+</body>
+</html>

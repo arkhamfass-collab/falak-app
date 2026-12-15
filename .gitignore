@@ -1,0 +1,16 @@
+# غلافا أندرويد/ويندوز (native/) - أُنشئا بطلب المستخدم 2026-12-15 لإصدار APK/EXE غير متصلين
+# بالإنترنت، يُبنيان فعليا عبر .github/workflows/build-native.yml (سير عمل GitHub Actions) لا هنا؛
+# حِزم npm والمخرجات المبنية أدناه كبيرة الحجم ومولَّدة بالكامل، فلا داعي البتة لتتبعها في Git.
+native/*/node_modules/
+native/android/android/build/
+native/android/android/app/build/
+native/android/android/.gradle/
+native/android/android/local.properties
+native/android/android/capacitor-cordova-android-plugins/build/
+native/android/android/**/*.keystore
+native/android/android/**/*.jks
+native/windows/dist/
+
+# ملفات نظام شائعة
+.DS_Store
+Thumbs.db
