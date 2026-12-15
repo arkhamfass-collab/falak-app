@@ -114,7 +114,7 @@ input[readonly]{opacity:.75;cursor:default}
 <div><label>من: السنة</label><input id="ry1" type="number"></div><div><label>الشهر</label><input id="rm1" type="number" min="1" max="12"></div><div><label>اليوم</label><input id="rd1" type="number" min="1" max="31"></div>
 <div><label>إلى: السنة</label><input id="ry2" type="number"></div><div><label>الشهر</label><input id="rm2" type="number" min="1" max="12"></div><div><label>اليوم</label><input id="rd2" type="number" min="1" max="31"></div></div>
 <div class="row"><button id="rWeek">أسبوع</button><button id="rMonth">شهر</button><button id="r3Month">3 أشهر</button><button id="rYear">سنة</button><button id="rFromSel">البداية = التاريخ المحدد أعلاه</button></div>
-<div class="row"><button class="p" id="rCalc">📅 احسب الفترة</button><button class="p" id="rRead">🔊 اقرأ الفترة يوماً بيوم</button><button id="rStop">⏹ إيقاف</button><button id="rCsv">⬇ تنزيل CSV</button></div>
+<div class="row"><button class="p" id="rCalc">📅 احسب الفترة</button><button class="p" id="rRead">🔊 اقرأ الفترة يوماً بيوم</button><button id="rStop">⏹ إيقاف</button></div>
 <p class="note" id="rMsg" style="margin:6px 0"></p><div class="tw" id="rTbl"></div>
 <p class="note" style="margin:6px 0 0">يُحسب كل يوم في الفترة عند الساعة المحدّدة في حقول الوقت أعلاه (للأوقات اليومية كالشروق والصلوات لا يؤثر الوقت). القراءة تبدأ باليوم الأول ثم تنتقل إلى اليوم التالي حتى تضغط «إيقاف» أو تنتهي الفترة (حدّها الأقصى 732 يوماً). انقر أي صف في الجدول لعرض تفاصيل ذلك اليوم.</p></section>
 </div>
@@ -123,21 +123,21 @@ input[readonly]{opacity:.75;cursor:default}
 <div><label>السنة</label><input id="sy" type="number"></div><div><label>الشهر</label><input id="sm" type="number" min="1" max="12"></div><div><label>اليوم</label><input id="sd" type="number" min="1" max="31"></div>
 <div style="grid-column:span 2"><label>نوع الساعات المُدخلة</label><select id="smode"><option value="solar">شمسية (الشروق = 06:00:00 والغروب = 18:00:00)</option><option value="local">محلية (التوقيت المدني)</option></select></div>
 <div><label id="slF">من الساعة الشمسية</label><input id="sfrom" type="text" value="09:00:00" dir="ltr" placeholder="HH:MM:SS"></div><div><label id="slT">إلى الساعة الشمسية</label><input id="sto" type="text" value="15:00:00" dir="ltr" placeholder="HH:MM:SS"></div><div><label id="slS">الخطوة (دقائق شمسية)</label><input id="sstep" type="number" value="15" min="0.1" step="any"></div></div>
-<div class="row"><button class="p" id="shCalc">📏 قِس الظلال</button><button id="shFromSel">التاريخ = التاريخ المحدد أعلاه</button><button class="p" id="shRead">🔊 اقرأ القياسات</button><button id="shStop">⏹ إيقاف</button><button id="shCsv">⬇ تنزيل CSV</button></div>
+<div class="row"><button class="p" id="shCalc">📏 قِس الظلال</button><button id="shFromSel">التاريخ = التاريخ المحدد أعلاه</button><button class="p" id="shRead">🔊 اقرأ القياسات</button><button id="shStop">⏹ إيقاف</button></div>
 <p class="note" id="shMsg" style="margin:6px 0"></p><div class="kv" id="shHour"></div><div class="tw" id="shHourT" style="margin-top:8px"></div><div class="tw" id="shTbl" style="margin-top:8px"></div>
 <p class="note" style="margin:6px 0 0">الساعات الشمسية: اليوم من الشروق إلى الغروب مقسوم إلى 12 ساعة شمسية متساوية، وكل ساعة شمسية 60 دقيقة شمسية. إذا اخترتَ «شمسية» فالنهار مقسوم إلى 12 ساعة شمسية متفاوتة الطُول: الشروق = 06:00:00 والزوال ≈ 12:00:00 والغروب = 18:00:00؛ فالساعة 07:30:00 تعني بعد الشروق بساعة ونصف شمسية (ساعة شمسية و30 دقيقة شمسية)، وتُحوَّل إلى الوقت المحلي المقابل ثم يُحسب الظل عنده. الشاخص 60 سم، والارتفاع هندسي (دون انكسار) كما في تطبيق الهادي. الساعة الشمسية = طُول النهار (من الشروق إلى الغروب) ÷ 12. في كل قياس: طُول الظل وسمته ومثلث الظل والقبلة (العمل على القبلة أو نظيرها، والفرق بين السمتين، والوتر والقاعدة والساق، وجهة القبلة من رأس الظل، وأين تقف).</p></section></div>
 <div id="tab-zod" hidden><section class="card"><h2>دخول الشمس أوائل البروج</h2>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px">
 <div><label>من السنة</label><input id="zy1" type="number"></div><div><label>إلى السنة</label><input id="zy2" type="number"></div>
 <div><label>القيمة</label><select id="zmode"><option value="both">التقديري ولاهيري معاً</option><option value="trop">التقديري (البروج المتساوية 30°) فقط</option><option value="sid">لاهيري فقط</option></select></div></div>
-<div class="row"><button class="p" id="zCalc">🌞 احسب لحظات الدخول</button><button class="p" id="zRead">🔊 اقرأ</button><button id="zStop">⏹ إيقاف</button><button id="zCsv">⬇ تنزيل CSV</button></div>
+<div class="row"><button class="p" id="zCalc">🌞 احسب لحظات الدخول</button><button class="p" id="zRead">🔊 اقرأ</button><button id="zStop">⏹ إيقاف</button></div>
 <p class="note" id="zMsg" style="margin:6px 0"></p><div class="tw" id="zTbl"></div>
 <p class="note" style="margin:6px 0 0"><b>التقديري:</b> لحظة بلوغ الطول الظاهري للشمس مضاعفات 30° من نقطة الاعتدال الربيعي (الحمل 0°، الثور 30°…). <b>لاهيري:</b> لحظة بلوغ الطول النجمي (الطول الظاهري − قيمة لاهيري، وفق ما في هذا الحاسب) مضاعفات 30°. الوقت العالمي UT، والمحلي بحسب فرق التوقيت المحدد أعلاه، والتقويم المعتمد هو المحدد أعلاه (ميلادي/يولياني). <b>الدقة:</b> موضع الشمس هنا بخوارزمية ميوس المختصرة (نحو 0.01°)، فقد تختلف اللحظات عن الجداول الدقيقة بنحو 5–10 دقائق.</p></section></div>
 <div id="tab-conj" hidden><section class="card"><h2>تصفية الاقترانات وتحري الهلال في فترة</h2>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px">
 <div><label>من: السنة</label><input id="cy1" type="number"></div><div><label>الشهر</label><input id="cm1" type="number" min="1" max="12"></div><div><label>اليوم</label><input id="cd1" type="number" min="1" max="31"></div>
 <div><label>إلى: السنة</label><input id="cy2" type="number"></div><div><label>الشهر</label><input id="cm2" type="number" min="1" max="12"></div><div><label>اليوم</label><input id="cd2" type="number" min="1" max="31"></div></div>
-<div class="row"><button id="cYear">سنة</button><button id="cFromSel">البداية = التاريخ المحدد أعلاه</button><button class="p" id="cCalc">🌙 صفِّ الاقترانات</button><button class="p" id="cRead">🔊 اقرأ الاقترانات</button><button id="cStop">⏹ إيقاف</button><button id="cCsv">⬇ تنزيل CSV</button></div>
+<div class="row"><button id="cYear">سنة</button><button id="cFromSel">البداية = التاريخ المحدد أعلاه</button><button class="p" id="cCalc">🌙 صفِّ الاقترانات</button><button class="p" id="cRead">🔊 اقرأ الاقترانات</button><button id="cStop">⏹ إيقاف</button></div>
 <p class="note" id="cMsg" style="margin:6px 0"></p><div class="tw" id="cTbl"></div>
 <p class="note" style="margin:6px 0 0">لكل اقتران يقع في الفترة (ومعه بيانات مساء اليوم التالي إذا لم يُرَ الهلال مساء الاستطلاع الأول): مساء الاستطلاع (أول مساء يلي الاقتران ويكون القمر فيه بعد الاقتران)، وبيانات التحري عند غروب الشمس وأفضل وقت للرؤية، والمعياران (يالوب وعودة)، و«الشهر المستطلع» (الشهر الهجري الذي يبدأ بهذا الاقتران)، و«الفاتح» (أول يوم في الشهر بحسب المعيار المختار في بطاقة التاريخ الهجري).</p></section></div>
 <section class="card"><h2>الدقة والمنهج</h2>
@@ -874,7 +874,7 @@ async function rangeRead(){const R=rangeInfo();if(R.err){$('rMsg').textContent=R
 function csvDownloadOld(){if(!RROWS.length){$('rMsg').textContent='احسب الفترة أولاً.';return;}
  const q=s=>'"'+String(s).replace(/"/g,'""')+'"',txt='\ufeff'+RCOLS.map(c=>q(c[1])).join(',')+'\n'+RROWS.map(r=>RCOLS.map(c=>q(r[c[0]])).join(',')).join('\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv;charset=utf-8'}));a.download='falak-period.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);}
-$('rCalc').onclick=rangeCalc;$('rRead').onclick=rangeRead;$('rStop').onclick=()=>{$('stopRead').onclick();};$('rCsv').onclick=()=>{if(!RROWS.length){$('rMsg').textContent='احسب الفترة أولاً.';return;}saveCsv('falak-period.csv',RCOLS,RROWS);};
+$('rCalc').onclick=rangeCalc;$('rRead').onclick=rangeRead;$('rStop').onclick=()=>{$('stopRead').onclick();};const _unused_rCsv=()=>{if(!RROWS.length){$('rMsg').textContent='احسب الفترة أولاً.';return;}saveCsv('falak-period.csv',RCOLS,RROWS);};
 $('stopRead').onclick=()=>{readAbort=true;try{if(TTS)TTS.stop().catch(()=>{});}catch(e){}try{const NT=nativePlug('TextToSpeech');if(NT)NT.stop();}catch(er){}try{if('speechSynthesis' in window)speechSynthesis.cancel();}catch(e){}rm('أُوقفت القراءة.');};
 let lastSlot=-1;
 setInterval(()=>{if(!$('autoRead').checked)return;const off=(+$('tz').value||0)*3600000,n=new Date(Date.now()+off),mi=n.getUTCMinutes(),se=n.getUTCSeconds();
@@ -932,7 +932,7 @@ function shadowMeasure(){const c=ctxNow(),cal=$('cal').value,g=i=>$(i).value,msg
  $('shTbl').innerHTML='<table><thead><tr>'+SHCOLS.map(c=>'<th>'+c[1]+'</th>').join('')+'</tr></thead><tbody>'+SHROWS.map(r=>'<tr>'+SHCOLS.map(c=>'<td class="n" '+(c[0]==='dist'||c[0]==='stand'?'dir="rtl"':'')+'>'+r[c[0]]+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
  msg.textContent='تم أخذ '+n+' قياساً بتاريخ '+fmtDT(jd0+0.5,c.tz,cal).slice(0,10)+'، من الساعة المحلية '+SHROWS[0].time+' إلى '+SHROWS[n-1].time+(solar?' (ما يقابل الساعات الشمسية '+hmsTxt(f0)+' إلى '+hmsTxt(f0+(n-1)*st*60)+').':'.');return true;}
 $('shCalc').onclick=shadowMeasure;setShMode();$('shFromSel').onclick=()=>{$('sy').value=$('y').value;$('sm').value=$('mo').value;$('sd').value=$('d').value;};
-$('shCsv').onclick=()=>{if(!SHROWS.length){$('shMsg').textContent='قِس أولاً.';return;}saveCsv('falak-shadows.csv',SHCOLS,SHROWS);};
+const _unused_shCsv=()=>{if(!SHROWS.length){$('shMsg').textContent='قِس أولاً.';return;}saveCsv('falak-shadows.csv',SHCOLS,SHROWS);};
 // ----- conjunctions -----
 let CROWS=[];
 function evFields(ev,cand,c,crit){if(!ev.ok)return {okFlag:false,sunset:'—',moonset:'—',lag:'—',ageS:'—',ageB:'—',arcl:'—',arcv:'—',daz:'—',sd:'—',w:'—',q:'—',yz:'—',v:'—',oz:'—',res:'لا غروب'};
@@ -959,7 +959,7 @@ function conjCalc(){const c=ctxNow(),cal=$('cal').value,crit=$('crit').value,g=i
  msg.textContent='وُجد '+CROWS.length+' اقتراناً في الفترة (المعيار المختار: '+$('crit').options[$('crit').selectedIndex].text+').';}
 $('cCalc').onclick=conjCalc;$('cFromSel').onclick=()=>{$('cy1').value=$('y').value;$('cm1').value=$('mo').value;$('cd1').value=$('d').value;};
 $('cYear').onclick=()=>{const y=+$('cy1').value,m=+$('cm1').value,d=+$('cd1').value;if(!isFinite(y))return;const r=addMonths(y,m,d,12),j=Math.floor(calToJD(r[0],r[1],r[2],$('cal').value)+0.5)-1,cc=jdnToCal(j,$('cal').value);$('cy2').value=cc.year;$('cm2').value=cc.month;$('cd2').value=Math.floor(cc.day);};
-$('cCsv').onclick=()=>{if(!CROWS.length){$('cMsg').textContent='صفِّ الاقترانات أولاً.';return;}saveCsv('falak-conjunctions.csv',CCOLS,CROWS);};
+const _unused_cCsv=()=>{if(!CROWS.length){$('cMsg').textContent='صفِّ الاقترانات أولاً.';return;}saveCsv('falak-conjunctions.csv',CCOLS,CROWS);};
 // ----- readers for shadow & conjunction tabs -----
 async function readSeq(items,msgEl,label){readAbort=false;for(let i=0;i<items.length&&!readAbort;i++){msgEl.textContent='يقرأ '+label+' '+(i+1)+' من '+items.length+'…';const ok=await speakLines(items[i]);if(!ok)break;}
  msgEl.textContent=readAbort?'أُوقفت القراءة.':'انتهت القراءة.';}
@@ -1007,34 +1007,74 @@ function zodCalc(){const msg=$('zMsg'),cal=$('cal').value,c=ctxNow(),y1=+$('zy1'
  msg.textContent='تم حساب '+ZROWS.length+' لحظة دخول. الوقت المحلي بفرق التوقيت '+(c.tz>=0?'+':'')+c.tz+' ساعة.';return true;}
 function zodSpeech(){const c=ctxNow(),cal=$('cal').value;return ZROWS.map(r=>{const loc=fmtDT(r.j,c.tz,cal),d=/^(-?\d+)-(\d+)-(\d+) (\d+:\d+:\d+)/.exec(loc),ut=/(\d+:\d+:\d+)$/.exec(r.utc)[1];
  return [`دُخُولُ الشَّمْسِ فِي بُرْجِ ${V_SIGN[r.k]} ${r.sid?'بِحِسَابِ لَاهِيرِي':'بِالحِسَابِ التَّقْدِيرِيِّ'}: يَوْمُ ${V_WDAY[WDAYS.indexOf(r.wd)]} ${+d[3]} / ${+d[2]} / ${d[1]}، ${spT(d[4])} بِالتَّوْقِيتِ المَحَلِّيِّ، وَ${spT(ut)} بِالتَّوْقِيتِ العَالَمِيِّ.`];});}
-$('zCalc').onclick=zodCalc;$('zCsv').onclick=()=>{if(!ZROWS.length){$('zMsg').textContent='احسب أولاً.';return;}saveCsv('falak-zodiac-ingress.csv',ZCOLS,ZROWS);};
+$('zCalc').onclick=zodCalc;const _unused_zCsv=()=>{if(!ZROWS.length){$('zMsg').textContent='احسب أولاً.';return;}saveCsv('falak-zodiac-ingress.csv',ZCOLS,ZROWS);};
 $('zRead').onclick=async()=>{if(!zodCalc())return;await readSeq(zodSpeech().map(x=>x),$('zMsg'),'الدخول');};
 $('zStop').onclick=()=>{stopAll();$('zMsg').textContent='أُوقفت القراءة.';};
 $('zy1').value=$('zy2').value=new Date().getFullYear();
 
-// ----- download spoken text (TXT / Word) for every tab -----
-async function saveText(name,data){
- if(DL){try{await DL.save({filename:name,data});return;}catch(er){if(er&&(er.code==='declined'||er.code==='cancelled'))return;}}
- try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/plain;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);}catch(er){}}
-const escH=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-async function dlSpoken(title,base,getLines,msgEl,fmt){
- try{const raw=await getLines();if(!raw||!raw.length){msgEl.textContent='لا يوجد نص بعد — احسب أولاً.';return;}
-  const lines=finalizeLines(raw.map(x=>Array.isArray(x)?x.join(' '):x)).map(l=>l.replace(/ـ/g,''));
-  if(fmt==='txt'){await saveText(base+'.txt','﻿'+title+'\r\n\r\n'+lines.join('\r\n\r\n')+'\r\n');}
-  else{const h='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>'+escH(title)+'</title></head><body dir="rtl" style="font-family:Arial,Tahoma;font-size:16pt;text-align:right"><h2 style="text-align:center">'+escH(title)+'</h2>'+lines.map(l=>'<p dir="rtl" style="text-align:right">'+escH(l)+'</p>').join('')+'</body></html>';await saveText(base+'.doc',h);}
-  msgEl.textContent='تم تنزيل الملف ('+(fmt==='txt'?'نصي — Notepad':'Word')+').';}catch(er){msgEl.textContent='تعذّر التنزيل: '+er.message;}}
-function addDl(anchorId,title,base,getLines,msgId){
- const anchor=$(anchorId),row=anchor.parentElement,msg=$(msgId);
- [['txt','⬇ النص المقروء TXT'],['doc','⬇ النص المقروء Word']].forEach(([f,lab])=>{const b=document.createElement('button');b.textContent=lab;b.onclick=()=>dlSpoken(title,base,getLines,msg,f);row.appendChild(b);});}
-async function rangeLines(){const R=rangeInfo();if(R.err){$('rMsg').textContent=R.err;return null;}
- const snap=snapTime(),keep=manualTime,all=[];
- for(let j=R.a;j<=R.b;j++){setDayFields(j,R.cal);run();if($('err').textContent)break;all.push(...buildSpeech('sel'));}
- restoreTime(snap);manualTime=keep;run();return all;}
-addDl('readNow','الحاسب الفلكي للقرون — القراءة الحالية','falak-reading',async()=>{if(!LAST)run();return buildSpeech(manualTime?'sel':'now');},'detMsg');
-addDl('rCsv','الحاسب الفلكي للقرون — قراءة الفترة يوماً بيوم','falak-period-reading',rangeLines,'rMsg');
-addDl('shCsv','الحاسب الفلكي للقرون — قياس الظلال','falak-shadows-reading',async()=>{if(!SHRAW)shadowMeasure();return shadowSpeech();},'shMsg');
-addDl('cCsv','الحاسب الفلكي للقرون — الاقترانات والتحري','falak-conjunctions-reading',async()=>{if(!CROWS.length)conjCalc();return conjSpeech();},'cMsg');
-addDl('zCsv','الحاسب الفلكي للقرون — دخول الشمس البروج','falak-zodiac-reading',async()=>{if(!ZROWS.length)zodCalc();return zodSpeech();},'zMsg');
+// ----- export tab content as shown on screen: TXT / Word / Excel -----
+async function saveBin(name,data,mime){
+ const blob=data instanceof Blob?data:new Blob([data],{type:mime});
+ if(DL){try{await DL.save({filename:name,data:typeof data==='string'?data:blob});return;}catch(er){if(er&&(er.code==='declined'||er.code==='cancelled'))return;}}
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},800);}catch(er){}}
+const escH=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function tabBlocks(id){const root=$(id),out=[];
+ const skip=e=>e.hidden||/^(BUTTON|INPUT|SELECT|TEXTAREA|LABEL|SCRIPT|STYLE)$/.test(e.tagName)||e.classList.contains('row')||e.classList.contains('grid')||e.classList.contains('exportRow')||e.style.display==='none';
+ const tx=e=>e.textContent.replace(/\s+/g,' ').trim();
+ (function walk(el){for(const e of el.children){if(skip(e))continue;
+  if(/^H[1-4]$/.test(e.tagName)){if(tx(e))out.push({t:'h',s:tx(e)});}
+  else if(e.classList.contains('kv')){const rows=[...e.children].map(d=>{const b=d.querySelector('b'),s=d.querySelector('span');return [b?tx(b):'',s?tx(s):tx(d)];}).filter(r=>r[0]||r[1]);if(rows.length)out.push({t:'kv',rows});}
+  else if(e.tagName==='TABLE'){const rows=[...e.rows].map(r=>[...r.cells].map(tx));if(rows.length)out.push({t:'tb',rows});}
+  else if(e.tagName==='P'){if(tx(e))out.push({t:'p',s:tx(e)});}
+  else walk(e);}})(root);
+ return out;}
+function blocksTxt(title,bl){const L=[title,new Date().toLocaleString('en-GB'),''];
+ bl.forEach(b=>{if(b.t==='h'){L.push('','== '+b.s+' ==');}else if(b.t==='kv'){b.rows.forEach(r=>L.push(r[0]+': '+r[1]));}else if(b.t==='tb'){b.rows.forEach(r=>L.push(r.join(' | ')));}else L.push(b.s);});
+ return '﻿'+L.join('\r\n')+'\r\n';}
+function blocksDoc(title,bl){const bd='border:1px solid #888;padding:3px 6px;';let h='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>'+escH(title)+'</title></head><body dir="rtl" style="font-family:Arial,Tahoma;font-size:12pt;text-align:right"><h1 style="text-align:center">'+escH(title)+'</h1>';
+ bl.forEach(b=>{if(b.t==='h')h+='<h2>'+escH(b.s)+'</h2>';else if(b.t==='p')h+='<p>'+escH(b.s)+'</p>';
+  else if(b.t==='kv')h+='<table dir="rtl" style="border-collapse:collapse">'+b.rows.map(r=>'<tr><td style="'+bd+'font-weight:bold">'+escH(r[0])+'</td><td style="'+bd+'">'+escH(r[1])+'</td></tr>').join('')+'</table>';
+  else h+='<table dir="rtl" style="border-collapse:collapse;font-size:9pt">'+b.rows.map((r,i)=>'<tr>'+r.map(c=>'<'+(i?'td':'th')+' style="'+bd+'">'+escH(c)+'</'+(i?'td':'th')+'>').join('')+'</tr>').join('')+'</table>';});
+ return h+'</body></html>';}
+// minimal XLSX (store-only zip)
+const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+const crc32=u=>{let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRCT[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;};
+function zipStore(files){const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+ const w16=(a,v)=>a.push(v&255,(v>>8)&255),w32=(a,v)=>a.push(v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255);
+ files.forEach(([n,s])=>{const nb=enc.encode(n),db=enc.encode(s),crc=crc32(db),h=[];
+  w32(h,0x04034b50);w16(h,20);w16(h,0x0800);w16(h,0);w16(h,0);w16(h,0x21);w32(h,crc);w32(h,db.length);w32(h,db.length);w16(h,nb.length);w16(h,0);
+  parts.push(Uint8Array.from(h),nb,db);
+  const c=[];w32(c,0x02014b50);w16(c,20);w16(c,20);w16(c,0x0800);w16(c,0);w16(c,0);w16(c,0x21);w32(c,crc);w32(c,db.length);w32(c,db.length);w16(c,nb.length);w16(c,0);w16(c,0);w16(c,0);w16(c,0);w32(c,0);w32(c,off);
+  cen.push(Uint8Array.from(c),nb);off+=h.length+nb.length+db.length;});
+ let cl=0;cen.forEach(x=>cl+=x.length);const e=[];w32(e,0x06054b50);w16(e,0);w16(e,0);w16(e,files.length);w16(e,files.length);w32(e,cl);w32(e,off);w16(e,0);
+ return new Blob([...parts,...cen,Uint8Array.from(e)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});}
+function colL(i){let s='';i++;while(i>0){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26);}return s;}
+function sheetXml(rows){const x=s=>String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+ return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView rightToLeft="1" workbookViewId="0"/></sheetViews><sheetData>'+rows.map((r,i)=>'<row r="'+(i+1)+'">'+r.map((v,j)=>{v=String(v);const ref=colL(j)+(i+1);return /^-?(0|[1-9]\d{0,14})(\.\d+)?$/.test(v)?'<c r="'+ref+'"><v>'+v+'</v></c>':'<c r="'+ref+'" t="inlineStr"><is><t xml:space="preserve">'+x(v)+'</t></is></c>';}).join('')+'</row>').join('')+'</sheetData></worksheet>';}
+function blocksXlsx(bl){const sheets=[],info=[['الحاسب الفلكي للقرون'],[new Date().toLocaleString('en-GB')],[]];let last='';
+ bl.forEach(b=>{if(b.t==='h'){last=b.s;info.push([],[b.s]);}else if(b.t==='kv')b.rows.forEach(r=>info.push(r));else if(b.t==='p')info.push([b.s]);else sheets.push({name:last||'جدول',rows:b.rows});});
+ const all=[{name:'البيانات',rows:info},...sheets],used=new Set();
+ all.forEach((s,i)=>{let n=s.name.replace(/[\\\/\?\*\[\]:]/g,' ').replace(/[☉☾]/g,'').trim().slice(0,28)||('ورقة'+(i+1));let u=n,k=2;while(used.has(u))u=n.slice(0,25)+' '+(k++);used.add(u);s.name=u;});
+ const files=[['[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'+all.map((s,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('')+'</Types>'],
+  ['_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+  ['xl/workbook.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'+all.map((s,i)=>'<sheet name="'+escH(s.name).replace(/"/g,'&quot;')+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join('')+'</sheets></workbook>'],
+  ['xl/_rels/workbook.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+all.map((s,i)=>'<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join('')+'</Relationships>'],
+  ...all.map((s,i)=>['xl/worksheets/sheet'+(i+1)+'.xml',sheetXml(s.rows)])];
+ return zipStore(files);}
+async function exportTab(tabId,title,base,fmt,msg,ready){
+ try{const bl=tabBlocks(tabId);if(!bl.some(b=>b.t==='tb'||b.t==='kv')||(ready&&!ready())){msg.textContent='لا توجد بيانات بعد — احسب أولاً.';return;}
+  if(fmt==='txt')await saveBin(base+'.txt',blocksTxt(title,bl),'text/plain;charset=utf-8');
+  else if(fmt==='doc')await saveBin(base+'.doc',blocksDoc(title,bl),'application/msword');
+  else await saveBin(base+'.xlsx',blocksXlsx(bl));
+  msg.textContent='تم تنزيل الملف ('+{txt:'TXT',doc:'Word',xlsx:'Excel'}[fmt]+').';}catch(er){msg.textContent='تعذّر التنزيل: '+er.message;}}
+function addExport(rowEl,tabId,title,base,msg,xlsx,ready){
+ [['txt','⬇ تنزيل TXT'],['doc','⬇ تنزيل Word']].concat(xlsx?[['xlsx','⬇ تنزيل Excel']]:[]).forEach(([f,lab])=>{const b=document.createElement('button');b.textContent=lab;b.onclick=()=>exportTab(tabId,title,base,f,msg,ready);rowEl.appendChild(b);});}
+(function(){const main=$('tab-main'),r=document.createElement('div');r.className='row exportRow';r.style.margin='0 0 10px';main.insertBefore(r,main.firstChild);
+ addExport(r,'tab-main','الحاسب الفلكي للقرون — بيانات اللحظة','falak-data',$('readMsg'),true);
+ addExport($('rStop').parentElement,'tab-range','الحاسب الفلكي للقرون — فترة يوماً بيوم','falak-period',$('rMsg'),true,()=>RROWS.length);
+ addExport($('shStop').parentElement,'tab-shadow','الحاسب الفلكي للقرون — قياس الظلال','falak-shadows',$('shMsg'),true,()=>SHROWS.length);
+ addExport($('cStop').parentElement,'tab-conj','الحاسب الفلكي للقرون — الاقترانات والتحري','falak-conjunctions',$('cMsg'),true,()=>CROWS.length);
+ addExport($('zStop').parentElement,'tab-zod','الحاسب الفلكي للقرون — دخول الشمس البروج','falak-zodiac',$('zMsg'),true,()=>ZROWS.length);})();
 $('cStop').onclick=()=>{stopAll();$('cMsg').textContent='أُوقفت القراءة.';};
 function initTabs(){const y=$('y').value,m=$('mo').value,d=$('d').value;['sy','sm','sd'].forEach((id,i)=>$(id).value=[y,m,d][i]);['cy1','cm1','cd1'].forEach((id,i)=>$(id).value=[y,m,d][i]);$('cYear').onclick();}
 
