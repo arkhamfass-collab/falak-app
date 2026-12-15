@@ -140,6 +140,7 @@ jobs:
             > notes.md
 
           gh release create "$TAG" \
+            --repo "${{ github.repository }}" \
             artifacts/falak-app-${APK_KIND}.apk \
             artifacts/falak-app-Setup.exe \
             --title "الحاسبة الفلكية الشرعية - نسخة غير متصلة (أندرويد وويندوز) - $TAG" \
