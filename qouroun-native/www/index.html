@@ -675,7 +675,7 @@ function run(){
  kv($('timeKV'),[['الموقع',($('lname').value||'—')],['اليوم اليولياني (JD) بالتوقيت العالمي',o.jdUT.toFixed(6)],['اليوم اليولياني الديناميكي JDE',o.jde.toFixed(6)],['اليوم اليولياني المعدّل MJD',(o.jdUT-2400000.5).toFixed(6)],
   ['التوقيت العالمي UT',`${ut.year}-${pad(ut.month)}-${pad(Math.floor(ut.day))} ${pad(uh)}:${pad(um)}:${pad(Math.floor(us))}`],
   ['اليوم بالأسبوع (محلي)',DAYS[wd]],['ΔT = TT − UT',o.dt.toFixed(1)+' s'],['T (قرون يوليانية من J2000)',o.T.toFixed(9)],
-  ['الميل الحقيقي ε',dms(o.eps,false,3)],['النتوء Δψ / Δε',(o.dpsi*3600).toFixed(2)+'″ / '+(o.deps*3600).toFixed(2)+'″'],['الزمن النجمي الظاهري (غرينتش)',hms(o.gast,3)],['الزمن النجمي المحلي',hms(o.lst,3)]]);
+  ['الميل الحقيقي ε',dms(o.eps,false,3)],['النتوء Δψ / Δε',(o.dpsi*3600).toFixed(2)+'″ / '+(o.deps*3600).toFixed(2)+'″'],['الزمن النجمي الظاهري (غرينتش)',hms(o.gast,3)],['الزمن النجمي المحلي',hms(o.lst,3)],['الزمن النجمي صفر θ₀ (المتوسط عند 00:00 UT)',hms(gmst(Math.floor(o.jdUT+0.5)-0.5),3)],['الزمن النجمي صفر الظاهري عند 00:00 UT',hms(norm(gmst(Math.floor(o.jdUT+0.5)-0.5)+o.dpsi*Math.cos(o.eps*D2R)),3)]]);
  EVROWS={sun:[],moon:[]};try{extras(inp,o);}catch(e){console.error(e);$('hijriKV').textContent='تعذّر حساب الإضافات: '+e.message;}
  tbl($('sunT'),bodyRows(o.bodies.sun,true,o));
  tbl($('moonT'),bodyRows(o.bodies.moon,false,o));
