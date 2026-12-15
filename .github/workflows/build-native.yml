@@ -23,7 +23,11 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - uses: android-actions/setup-android@v3
+      # عدّاءات ubuntu-latest الرسمية تتضمَّن Android SDK مثبَّتا مسبقا (ANDROID_HOME) - لم تعد
+      # android-actions/setup-android@v3 تعمل هنا (تحاول تثبيت حزمة 'tools' القديمة التي أزالتها
+      # Google من مستودع الحزم نهائيا) فاستُبدلت بقبول تراخيص أي حزمة إضافية يحتاجها Gradle لاحقا.
+      - name: Accept Android SDK licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
 
       - name: Install npm deps (native/android)
         working-directory: native/android
