@@ -1015,6 +1015,30 @@ $('zCalc').onclick=zodCalc;$('zCsv').onclick=()=>{if(!ZROWS.length){$('zMsg').te
 $('zRead').onclick=async()=>{if(!zodCalc())return;await readSeq(zodSpeech().map(x=>x),$('zMsg'),'الدخول');};
 $('zStop').onclick=()=>{stopAll();$('zMsg').textContent='أُوقفت القراءة.';};
 $('zy1').value=$('zy2').value=new Date().getFullYear();
+
+// ----- download spoken text (TXT / Word) for every tab -----
+async function saveText(name,data){
+ if(DL){try{await DL.save({filename:name,data});return;}catch(er){if(er&&(er.code==='declined'||er.code==='cancelled'))return;}}
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/plain;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);}catch(er){}}
+const escH=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+async function dlSpoken(title,base,getLines,msgEl,fmt){
+ try{const raw=await getLines();if(!raw||!raw.length){msgEl.textContent='لا يوجد نص بعد — احسب أولاً.';return;}
+  const lines=finalizeLines(raw.map(x=>Array.isArray(x)?x.join(' '):x)).map(l=>l.replace(/ـ/g,''));
+  if(fmt==='txt'){await saveText(base+'.txt','﻿'+title+'\r\n\r\n'+lines.join('\r\n\r\n')+'\r\n');}
+  else{const h='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>'+escH(title)+'</title></head><body dir="rtl" style="font-family:Arial,Tahoma;font-size:16pt;text-align:right"><h2 style="text-align:center">'+escH(title)+'</h2>'+lines.map(l=>'<p dir="rtl" style="text-align:right">'+escH(l)+'</p>').join('')+'</body></html>';await saveText(base+'.doc',h);}
+  msgEl.textContent='تم تنزيل الملف ('+(fmt==='txt'?'نصي — Notepad':'Word')+').';}catch(er){msgEl.textContent='تعذّر التنزيل: '+er.message;}}
+function addDl(anchorId,title,base,getLines,msgId){
+ const anchor=$(anchorId),row=anchor.parentElement,msg=$(msgId);
+ [['txt','⬇ النص المقروء TXT'],['doc','⬇ النص المقروء Word']].forEach(([f,lab])=>{const b=document.createElement('button');b.textContent=lab;b.onclick=()=>dlSpoken(title,base,getLines,msg,f);row.appendChild(b);});}
+async function rangeLines(){const R=rangeInfo();if(R.err){$('rMsg').textContent=R.err;return null;}
+ const snap=snapTime(),keep=manualTime,all=[];
+ for(let j=R.a;j<=R.b;j++){setDayFields(j,R.cal);run();if($('err').textContent)break;all.push(...buildSpeech('sel'));}
+ restoreTime(snap);manualTime=keep;run();return all;}
+addDl('readNow','الحاسب الفلكي للقرون — القراءة الحالية','falak-reading',async()=>{if(!LAST)run();return buildSpeech(manualTime?'sel':'now');},'detMsg');
+addDl('rCsv','الحاسب الفلكي للقرون — قراءة الفترة يوماً بيوم','falak-period-reading',rangeLines,'rMsg');
+addDl('shCsv','الحاسب الفلكي للقرون — قياس الظلال','falak-shadows-reading',async()=>{if(!SHRAW)shadowMeasure();return shadowSpeech();},'shMsg');
+addDl('cCsv','الحاسب الفلكي للقرون — الاقترانات والتحري','falak-conjunctions-reading',async()=>{if(!CROWS.length)conjCalc();return conjSpeech();},'cMsg');
+addDl('zCsv','الحاسب الفلكي للقرون — دخول الشمس البروج','falak-zodiac-reading',async()=>{if(!ZROWS.length)zodCalc();return zodSpeech();},'zMsg');
 $('cStop').onclick=()=>{stopAll();$('cMsg').textContent='أُوقفت القراءة.';};
 function initTabs(){const y=$('y').value,m=$('mo').value,d=$('d').value;['sy','sm','sd'].forEach((id,i)=>$(id).value=[y,m,d][i]);['cy1','cm1','cd1'].forEach((id,i)=>$(id).value=[y,m,d][i]);$('cYear').onclick();}
 
