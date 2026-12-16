@@ -67,6 +67,16 @@ input[readonly]{opacity:.75;cursor:default}
 <div class="seg" id="seg"><button data-m="auto" class="on">تلقائي</button><button data-m="city">اختيار مدينة</button><button data-m="manual">إدخال يدوي</button></div>
 <div id="pAuto" class="row" style="margin:0 0 10px"><button id="redetect">إعادة تحديد موقعي</button><span class="note" id="detMsg"></span></div>
 <div id="pCity" hidden style="margin-bottom:10px"><label>قائمة مدن العالم (من تطبيق الحاسبة الفلكية) — ابحث بالاسم أو البلد أو الرقم <span class="note" id="cnt"></span></label><div class="grid" style="margin-bottom:6px"><select id="ccont"></select><input id="csearch" type="search" placeholder="اسم المدينة (لاتيني) أو البلد أو الرقم، مثل: Dakar أو SENEGAL أو 120" style="direction:ltr"></div><select id="city" size="6" style="width:100%"></select></div>
+<div id="pManual" hidden style="margin-bottom:10px">
+<label>الصق الإحداثيات (عرض، طول) مثل: 15.0667, -16.15</label>
+<div class="row" style="margin:4px 0 8px"><input id="mPaste" type="text" placeholder="15.0667, -16.15" style="flex:1;direction:ltr"><button id="mPasteBtn">استخرج</button></div>
+<label>خط العرض (درجة / دقيقة / ثانية)</label>
+<div class="grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:8px"><input id="mLatD" type="number" min="0" max="90" step="1" placeholder="°"><input id="mLatM" type="number" min="0" max="59" step="1" placeholder="′"><input id="mLatS" type="number" min="0" max="59.9999" step="any" placeholder="″"><select id="mLatH"><option value="N">شمالاً N</option><option value="S">جنوباً S</option></select></div>
+<label>خط الطول (درجة / دقيقة / ثانية)</label>
+<div class="grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:8px"><input id="mLonD" type="number" min="0" max="180" step="1" placeholder="°"><input id="mLonM" type="number" min="0" max="59" step="1" placeholder="′"><input id="mLonS" type="number" min="0" max="59.9999" step="any" placeholder="″"><select id="mLonH"><option value="E">شرقاً E</option><option value="W">غرباً W</option></select></div>
+<label>فرق التوقيت عن غرينتش (ساعات؛ شرقاً +، غرباً −؛ مثل 0 أو −1 أو 5.5 أو 5:45)</label>
+<div class="row" style="margin:4px 0 8px"><input id="mTz" type="text" inputmode="text" placeholder="-1" style="flex:1;direction:ltr"><button id="mApply" class="p">تطبيق الموقع</button></div>
+<p class="note" id="mMsg" style="margin:0"></p></div>
 <div class="grid">
 <div style="grid-column:span 2"><label>اسم المكان</label><input id="lname" type="text" style="direction:rtl" readonly></div>
 <div><label>خط العرض (° شمالاً +)</label><input id="lat" type="number" step="any" readonly></div>
@@ -519,11 +529,11 @@ function updSum(){const z=$('zone').value,n=$('lname').value||'موقع غير �
  if(validZone(z)&&$('tzAuto').checked){const w=stdOffset(z);off=` · ${z} (UTC${w>=0?'+':''}${w})`;}else{const w=+$('tz').value||0;off=` · UTC${w>=0?'+':''}${w}`;}
  $('locSum').innerHTML=`📍 <b>${n}</b> · ${(+$('lat').value).toFixed(4)}° ، ${(+$('lon').value).toFixed(4)}° · ${Math.round(+$('el').value||0)} م${off}`;}
 function setMode(m,noRun){mode=m;document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
- $('pAuto').hidden=m!=='auto';$('pCity').hidden=m!=='city';
+ $('pAuto').hidden=m!=='auto';$('pCity').hidden=m!=='city';$('pManual').hidden=m!=='manual';
  const ro=m!=='manual';['lname','lat','lon','el','zone'].forEach(i=>$(i).readOnly=ro);
  if(m==='auto'&&detected)applyLoc(detected);
  if(m==='city'){if(!cs.value&&cs.options.length)cs.value=cs.options[0].value;const c=GAZ[+cs.value||0];applyLoc({lat:c[1],lon:c[2],el:0,zone:'',off:c[5],name:c[0]});}
- if(m==='manual'){nameEdited=false;updSum();}
+ if(m==='manual'){nameEdited=false;updSum();manualFill();}
  if(!noRun)run();}
 document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
 cs.onchange=()=>setMode('city');
@@ -1012,9 +1022,37 @@ $('zRead').onclick=async()=>{if(!zodCalc())return;await readSeq(zodSpeech().map(
 $('zStop').onclick=()=>{stopAll();$('zMsg').textContent='أُوقفت القراءة.';};
 $('zy1').value=$('zy2').value=new Date().getFullYear();
 
+
+// ----- manual location panel -----
+function decToDms(x){const s=x<0?-1:1;x=Math.abs(x);let d=Math.floor(x+1e-9),m=Math.floor((x-d)*60+1e-9),sc=((x-d)*60-m)*60;sc=Math.round(sc*1e4)/1e4;if(sc>=60){sc=0;m++;}if(m>=60){m=0;d++;}return{s,d,m,sc};}
+function manualFill(){const la=+$('lat').value,lo=+$('lon').value;
+ if($('lat').value!==''&&isFinite(la)){const a=decToDms(la);$('mLatD').value=a.d;$('mLatM').value=a.m;$('mLatS').value=a.sc;$('mLatH').value=a.s<0?'S':'N';}
+ if($('lon').value!==''&&isFinite(lo)){const a=decToDms(lo);$('mLonD').value=a.d;$('mLonM').value=a.m;$('mLonS').value=a.sc;$('mLonH').value=a.s<0?'W':'E';}
+ const tz=+$('tz').value;if(isFinite(tz))$('mTz').value=String(tz);}
+function parseTzTxt(s){s=String(s||'').replace(/[−–—]/g,'-').replace(/[٠-٩]/g,c=>c.charCodeAt(0)-0x660).replace(/،/g,'.').trim();if(!s)return NaN;
+ const m=/^([+-]?)\s*(\d{1,2}):(\d{2})$/.exec(s);if(m)return (m[1]==='-'?-1:1)*(+m[2]+ +m[3]/60);s=s.replace(/^UTC|^GMT/i,'');return /^[+-]?\d+(\.\d+)?$/.test(s)?+s:NaN;}
+function manualApply(){const msg=$('mMsg'),g=i=>+($(i).value||0);
+ let la=(g('mLatD')+g('mLatM')/60+g('mLatS')/3600)*($('mLatH').value==='S'?-1:1),lo=(g('mLonD')+g('mLonM')/60+g('mLonS')/3600)*($('mLonH').value==='W'?-1:1);
+ const tz=parseTzTxt($('mTz').value);
+ if(!isFinite(la)||Math.abs(la)>90){msg.textContent='خط العرض يجب أن يكون بين 0 و90 درجة.';return;}
+ if(!isFinite(lo)||Math.abs(lo)>180){msg.textContent='خط الطول يجب أن يكون بين 0 و180 درجة.';return;}
+ if(!isFinite(tz)||tz<-14||tz>14){msg.textContent='فرق التوقيت يجب أن يكون بين −14 و+14 ساعة (مثل −1 أو 5.5 أو 5:45).';return;}
+ $('lat').value=+la.toFixed(8);$('lon').value=+lo.toFixed(8);$('tz').value=+tz.toFixed(4);$('tzAuto').checked=false;$('zone').value='';
+ ['lat','lon'].forEach(i=>$(i).dispatchEvent(new Event('input')));
+ msg.textContent='تم تطبيق الموقع: العرض '+la.toFixed(6)+'°، الطول '+lo.toFixed(6)+'°، فرق التوقيت '+(tz>=0?'+':'')+tz+' ساعة.';
+ run();}
+$('mApply').onclick=manualApply;
+['mLatD','mLatM','mLatS','mLonD','mLonM','mLonS','mTz'].forEach(i=>$(i).addEventListener('keydown',e=>{if(e.key==='Enter')manualApply();}));
+['mLatH','mLonH'].forEach(i=>$(i).onchange=manualApply);
+$('mPasteBtn').onclick=()=>{const s=$('mPaste').value.replace(/[٠-٩]/g,c=>c.charCodeAt(0)-0x660).replace(/[−–—]/g,'-').replace(/،/g,',');const n=s.match(/-?\d+(?:\.\d+)?/g);
+ if(!n||n.length<2){$('mMsg').textContent='اكتب رقمين: العرض ثم الطول.';return;}
+ $('lat').value=+n[0];$('lon').value=+n[1];['lat','lon'].forEach(i=>$(i).dispatchEvent(new Event('input')));manualFill();manualApply();};
+['lat','lon','tz'].forEach(i=>$(i).addEventListener('change',()=>{if(mode==='manual')manualFill();}));
 // ----- export tab content as shown on screen: TXT / Word / Excel -----
 async function saveBin(name,data,mime){
  const blob=data instanceof Blob?data:new Blob([data],{type:mime});
+ const FS=nativePlug('Filesystem'),SH=nativePlug('Share');
+ if(FS&&SH){try{const b64=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob);});const w=await FS.writeFile({path:name,data:b64,directory:'CACHE'});await SH.share({title:name,url:w.uri,dialogTitle:'احفظ الملف أو شاركه'});return;}catch(er){if(er&&/cancel/i.test(er.message||''))return;throw er;}}
  if(DL){try{await DL.save({filename:name,data:typeof data==='string'?data:blob});return;}catch(er){if(er&&(er.code==='declined'||er.code==='cancelled'))return;}}
  try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},800);}catch(er){}}
 const escH=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
