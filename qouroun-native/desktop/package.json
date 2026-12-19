@@ -12,8 +12,18 @@
   "build": {
     "appId": "com.fass.qouroun",
     "productName": "Qouroun-Falak",
-    "files": ["main.js", "index.html"],
-    "win": { "target": "portable", "icon": "build/icon.png" },
-    "portable": { "artifactName": "Qouroun-Falak-Windows.exe" }
+    "files": [
+      "main.js",
+      "preload.js",
+      "piper-run.js",
+      "index.html"
+    ],
+    "win": {
+      "target": "portable",
+      "icon": "build/icon.png"
+    },
+    "portable": {
+      "artifactName": "Qouroun-Falak-Windows.exe"
+    }
   }
 }

@@ -822,6 +822,7 @@ let readAbort=false;
 // returns true when finished normally, false when stopped / failed
 async function speakLines(lines){
  lines=finalizeLines(lines);
+ if(useP())return await piperLines(lines);
  const NT=nativePlug('TextToSpeech');
  if(NT){rm('جارٍ القراءة…');try{for(const l of lines){if(readAbort)break;await NT.speak({text:l.slice(0,3500),lang:'ar-SA',rate:curRate(),pitch:1.0,volume:1.0,category:'playback'});}if(!readAbort)rm('انتهت القراءة.');return !readAbort;}catch(e){rm(readAbort?'أُوقفت القراءة.':'تعذّرت القراءة الصوتية: '+((e&&e.message)||'تأكد من تثبيت صوت عربي في إعدادات الهاتف.'));return false;}}
  if(TTS){try{await TTS.speak(lines.map(t=>({text:t.slice(0,1800),language:'ar'})));if(!readAbort)rm('انتهت القراءة.');return !readAbort;}
@@ -984,7 +985,7 @@ const _unused_cCsv=()=>{if(!CROWS.length){$('cMsg').textContent='صفِّ الا
 // ----- readers for shadow & conjunction tabs -----
 async function readSeq(items,msgEl,label){readAbort=false;for(let i=0;i<items.length&&!readAbort;i++){msgEl.textContent='يقرأ '+label+' '+(i+1)+' من '+items.length+'…';const ok=await speakLines(items[i]);if(!ok)break;}
  msgEl.textContent=readAbort?'أُوقفت القراءة.':'انتهت القراءة.';}
-function stopAll(){readAbort=true;try{if(TTS)TTS.stop().catch(()=>{});}catch(er){}try{const NT=nativePlug('TextToSpeech');if(NT)NT.stop();}catch(er){}try{if('speechSynthesis' in window)speechSynthesis.cancel();}catch(er){}}
+function stopAll(){readAbort=true;try{const a=pAudio;pAudio=null;if(a){a.pause();a.onended&&a.onended();}}catch(er){}try{if(TTS)TTS.stop().catch(()=>{});}catch(er){}try{const NT=nativePlug('TextToSpeech');if(NT)NT.stop();}catch(er){}try{if('speechSynthesis' in window)speechSynthesis.cancel();}catch(er){}}
 function shadowSpeech(){const S=SHRAW;if(!S)return [];const c=S.c,ev=S.ev,out=[];
  const hourTxt=S.hourD===null?'':'طُولُ النَّهَارِ '+durV(ev.rise,ev.set)+'، وَالزَّوَالُ '+spT(fmtT(S.ev.transit!==null?S.ev.transit:(ev.rise+ev.set)/2,S.JDN,c.tz))+'، فَالسَّاعَةُ الشَّمْسِيَّةُ قَبْلَ الزَّوَالِ '+(()=>{const s=S.hAM*86400,m=Math.floor(s/60);return cMin(m)+' وَ'+cSec(Math.round(s-m*60));})()+'، وَبَعْدَ الزَّوَالِ '+(()=>{const s=S.hPM*86400,m=Math.floor(s/60);return cMin(m)+' وَ'+cSec(Math.round(s-m*60));})()+'. ';
  out.push([`قِيَاسُ الظِّلَالِ وَالقِبْلَةِ لِيَوْمِ ${V_WDAY[weekday(S.JDN-0.5)]} ${S.D} / ${S.Mo} / ${S.Y}. شُرُوقُ الشَّمْسِ ${spT(fmtT(ev.rise,S.JDN,c.tz))}، وَمَيْلُهَا عِنْدَهُ ${dgV(S.decR)}، وَغُرُوبُهَا ${spT(fmtT(ev.set,S.JDN,c.tz))}، وَمَيْلُهَا عِنْدَهُ ${dgV(S.decS)}. ${hourTxt}سَمْتُ القِبْلَةِ ${dgV(S.Q)}.`]);
@@ -1131,13 +1132,18 @@ function arVoices(){try{return speechSynthesis.getVoices().filter(x=>/^ar/i.test
 function vScore(v){return (/natural|online/i.test(v.name)?10:0)+(/hamed|zariyah|hoda|shakir|salma|maged|laila|naayf/i.test(v.name)?1:0);}
 function chosenVoice(){const all=arVoices();let n='';try{n=localStorage.getItem('astro-voice')||'';}catch(e){}
  return all.find(v=>v.name===n)||all.slice().sort((a,b)=>vScore(b)-vScore(a))[0]||null;}
+let PIPER=false,pAudio=null;
+function useP(){if(!PIPER)return false;let n='';try{n=localStorage.getItem('astro-voice')||'';}catch(e){}return n===''||n==='__piper__';}
+async function piperLines(lines){rm('جارٍ القراءة…');try{const get=i=>window.piperTTS.speak(lines[i].replace(/\u0640/g,''),curRate()).then(b=>URL.createObjectURL(new Blob([b],{type:'audio/wav'})));let nxt=get(0);for(let i=0;i<lines.length;i++){if(readAbort)break;const url=await nxt;if(i+1<lines.length&&!readAbort)nxt=get(i+1);await new Promise(res=>{const a=new Audio(url);pAudio=a;a.onended=()=>res();a.onerror=()=>res();a.play().catch(()=>res());});URL.revokeObjectURL(url);}pAudio=null;if(!readAbort)rm('انتهت القراءة.');return !readAbort;}catch(e){rm('تعذّر الصوت المحلي: '+((e&&e.message)||e));return false;}}
 function fillVoices(){const sel=$('voiceSel');if(!sel)return;const all=arVoices().sort((a,b)=>vScore(b)-vScore(a)),cur=chosenVoice();
- sel.innerHTML=all.length?all.map(v=>'<option value="'+escH(v.name)+'">'+escH(v.name)+(/natural|online/i.test(v.name)?' ★ طبيعي':'')+(v.localService?'':' (متصل بالإنترنت)')+'</option>').join(''):'<option value="">(الصوت الافتراضي للنظام)</option>';
- if(cur)sel.value=cur.name;
+ sel.innerHTML=(PIPER?'<option value="__piper__">Piper — صوت محلي بدون إنترنت (كريم) ★</option>':'')+(all.length?all.map(v=>'<option value="'+escH(v.name)+'">'+escH(v.name)+(/natural|online/i.test(v.name)?' ★ طبيعي':'')+(v.localService?'':' (متصل بالإنترنت)')+'</option>').join(''):'<option value="">(الصوت الافتراضي للنظام)</option>');
+ if(PIPER&&useP())sel.value='__piper__';else if(cur)sel.value=cur.name;
  const nat=all.some(v=>/natural|online/i.test(v.name));
+ if(PIPER){$('voiceNote').textContent='الصوت المحلي Piper يعمل بدون إنترنت. يمكنك تجربة أصوات النظام من القائمة للمقارنة.';return;}
  $('voiceNote').textContent=!all.length?'لا يُظهر هذا الجهاز أصواتاً عربية. ثبّت صوتاً عربياً من إعدادات النظام (اللغة والكلام).':(nat?'':'لا توجد أصوات «طبيعية». للحصول على صوت أجود في ويندوز: افتح نسخة المتصفح من التطبيق في Microsoft Edge (يوفّر أصواتاً مثل Hamed وZariyah الطبيعية عبر الإنترنت)، أو أضف أصواتاً عربية من إعدادات ويندوز › الوقت واللغة › الكلام.');}
 try{if('speechSynthesis' in window){speechSynthesis.addEventListener('voiceschanged',fillVoices);}}catch(e){}
 fillVoices();setTimeout(fillVoices,800);
+try{if(window.piperTTS&&window.piperTTS.available)window.piperTTS.available().then(a=>{PIPER=!!a;fillVoices();}).catch(()=>{});}catch(e){}
 try{const r=localStorage.getItem('astro-rate');if(r)$('rateSel').value=r;}catch(e){}
 $('voiceSel').onchange=()=>{try{localStorage.setItem('astro-voice',$('voiceSel').value);}catch(e){}};
 $('rateSel').onchange=()=>{try{localStorage.setItem('astro-rate',$('rateSel').value);}catch(e){}};
