@@ -1,0 +1,10 @@
+{
+  "appId": "com.fass.qouroun",
+  "productName": "Qouroun-Falak",
+  "directories": { "output": "dist-piper" },
+  "files": ["main.js", "preload.js", "piper-run.js", "index.html"],
+  "asarUnpack": ["**/node_modules/sherpa-onnx*/**"],
+  "extraResources": [{ "from": "piper", "to": "piper" }],
+  "win": { "target": "portable", "icon": "build/icon.png" },
+  "portable": { "artifactName": "Qouroun-Falak-Windows-Piper.exe" }
+}

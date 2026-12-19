@@ -1,37 +1,38 @@
-const { spawn } = require('child_process');
+// Offline Arabic TTS (Piper VITS model run through sherpa-onnx). Only present in the "Piper" build.
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
-function piperDir(base) { return path.join(base, 'piper'); }
-function modelPath(dir) {
-  const v = path.join(dir, 'voices');
-  if (!fs.existsSync(v)) return null;
-  const f = fs.readdirSync(v).find(x => x.endsWith('.onnx'));
-  return f ? path.join(v, f) : null;
-}
+let tts = null;
+const voiceDir = base => path.join(base, 'piper', 'voice');
 function available(base) {
-  const d = piperDir(base);
-  return fs.existsSync(path.join(d, 'piper.exe')) && !!modelPath(d);
+  try {
+    if (!fs.existsSync(path.join(voiceDir(base), 'tokens.txt'))) return false;
+    require.resolve('sherpa-onnx-node');
+    return true;
+  } catch (e) { return false; }
 }
-// Returns a Buffer holding a WAV file.
-function synth(base, text, rate) {
-  return new Promise((resolve, reject) => {
-    const d = piperDir(base), model = modelPath(d);
-    if (!model) return reject(new Error('Piper voice not found'));
-    const out = path.join(os.tmpdir(), 'qouroun-piper-' + process.pid + '-' + Date.now() + '-' + Math.random().toString(36).slice(2) + '.wav');
-    const ls = (rate && rate > 0) ? (1 / rate).toFixed(3) : '1.0';
-    const p = spawn(path.join(d, 'piper.exe'), ['--model', model, '--output_file', out, '--length_scale', ls], { cwd: d, windowsHide: true });
-    let err = '';
-    p.stderr.on('data', x => { err += x; });
-    p.on('error', reject);
-    p.on('close', code => {
-      try {
-        if (code !== 0 || !fs.existsSync(out)) return reject(new Error('piper exit ' + code + ' ' + err.slice(-300)));
-        const b = fs.readFileSync(out); fs.unlinkSync(out); resolve(b);
-      } catch (e) { reject(e); }
-    });
-    p.stdin.write(Buffer.from(String(text).replace(/[\r\n]+/g, ' ') + '\n', 'utf8'));
-    p.stdin.end();
+function init(base) {
+  if (tts) return tts;
+  const sherpa = require('sherpa-onnx-node');
+  const d = voiceDir(base);
+  const onnx = fs.readdirSync(d).find(f => f.endsWith('.onnx'));
+  tts = new sherpa.OfflineTts({
+    model: { vits: { model: path.join(d, onnx), tokens: path.join(d, 'tokens.txt'), dataDir: path.join(d, 'espeak-ng-data') }, numThreads: 2, provider: 'cpu', debug: false },
+    maxNumSentences: 1,
   });
+  return tts;
+}
+function wavBytes(samples, rate) {
+  const n = samples.length, buf = Buffer.alloc(44 + n * 2);
+  buf.write('RIFF', 0); buf.writeUInt32LE(36 + n * 2, 4); buf.write('WAVE', 8); buf.write('fmt ', 12);
+  buf.writeUInt32LE(16, 16); buf.writeUInt16LE(1, 20); buf.writeUInt16LE(1, 22); buf.writeUInt32LE(rate, 24);
+  buf.writeUInt32LE(rate * 2, 28); buf.writeUInt16LE(2, 32); buf.writeUInt16LE(16, 34); buf.write('data', 36); buf.writeUInt32LE(n * 2, 40);
+  for (let i = 0; i < n; i++) { const v = Math.max(-1, Math.min(1, samples[i])); buf.writeInt16LE(Math.round(v * 32767), 44 + i * 2); }
+  return buf;
+}
+async function synth(base, text, rate) {
+  const t = init(base);
+  const req = { text: String(text).replace(/[\r\n]+/g, ' '), sid: 0, speed: rate > 0 ? rate : 1 };
+  const a = t.generateAsync ? await t.generateAsync(req) : t.generate(req);
+  return wavBytes(a.samples, a.sampleRate);
 }
 module.exports = { available, synth };
