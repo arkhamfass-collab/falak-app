@@ -104,6 +104,8 @@ input[readonly]{opacity:.75;cursor:default}
 </section>
 <section class="card"><h2>القراءة الصوتية</h2>
 <div class="row" style="margin-top:0"><button class="p" id="readNow">🔊 القراءة الآن</button><button id="stopRead">⏹ إيقاف</button><label class="ck" style="margin:0 6px;font-size:.9rem;color:var(--ink)"><input type="checkbox" id="autoRead"> القارئ الآلي: كل نصف ساعة عند الدقيقة 0 والدقيقة 30</label></div>
+<div class="row" id="voiceRow" style="margin:8px 0 0;align-items:center"><label style="margin:0">الصوت</label><select id="voiceSel" style="flex:1;min-width:160px"></select><label style="margin:0">السرعة</label><input id="rateSel" type="range" min="0.6" max="1.4" step="0.05" value="1" style="width:110px"><button id="voiceTest">▶ تجربة الصوت</button></div>
+<p class="note" id="voiceNote" style="margin:4px 0 0"></p>
 <p class="note" id="readMsg" style="margin:8px 0 0"></p>
 <p class="note" style="margin:4px 0 0">«القراءة الآن» تقرأ اللحظة التي حدّدتَها في حقول التاريخ والوقت إن عدّلتَها يدوياً، وإلا فتقرأ لحظتك الحالية في موقعك. والقارئ الآلي يعمل ما دامت الصفحة أو التطبيق مفتوحاً (يلزم ضغط الخيار مرة ليسمح المتصفح بالصوت).</p></section>
 <textarea id="pron" hidden></textarea>
@@ -821,12 +823,12 @@ let readAbort=false;
 async function speakLines(lines){
  lines=finalizeLines(lines);
  const NT=nativePlug('TextToSpeech');
- if(NT){rm('جارٍ القراءة…');try{for(const l of lines){if(readAbort)break;await NT.speak({text:l.slice(0,3500),lang:'ar-SA',rate:1.0,pitch:1.0,volume:1.0,category:'playback'});}if(!readAbort)rm('انتهت القراءة.');return !readAbort;}catch(e){rm(readAbort?'أُوقفت القراءة.':'تعذّرت القراءة الصوتية: '+((e&&e.message)||'تأكد من تثبيت صوت عربي في إعدادات الهاتف.'));return false;}}
+ if(NT){rm('جارٍ القراءة…');try{for(const l of lines){if(readAbort)break;await NT.speak({text:l.slice(0,3500),lang:'ar-SA',rate:curRate(),pitch:1.0,volume:1.0,category:'playback'});}if(!readAbort)rm('انتهت القراءة.');return !readAbort;}catch(e){rm(readAbort?'أُوقفت القراءة.':'تعذّرت القراءة الصوتية: '+((e&&e.message)||'تأكد من تثبيت صوت عربي في إعدادات الهاتف.'));return false;}}
  if(TTS){try{await TTS.speak(lines.map(t=>({text:t.slice(0,1800),language:'ar'})));if(!readAbort)rm('انتهت القراءة.');return !readAbort;}
   catch(e){const c=e&&e.code;rm(c==='not_granted'?'الصوت مغلق لهذا التطبيق (يمكنك تفعيله من قائمة الأذونات).':c==='no_gesture'?'اضغط أي زر في الصفحة أولاً ليسمح المتصفح بالصوت.':c==='stopped'?'أُوقفت القراءة.':c==='rate_limited'?'تجاوزت حصة الصوت مؤقتاً؛ حاول لاحقاً.':'تعذّرت القراءة ('+(c||'؟')+').');return false;}}
  if('speechSynthesis' in window){
-  return await new Promise(res=>{try{speechSynthesis.cancel();const v=speechSynthesis.getVoices().find(x=>/^ar/i.test(x.lang));
-   lines.forEach((t,i)=>{const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';if(v)u.voice=v;const last=i===lines.length-1;u.onend=()=>{if(last){if(!readAbort)rm('انتهت القراءة.');res(!readAbort);}};u.onerror=()=>{res(false);};speechSynthesis.speak(u);});
+  return await new Promise(res=>{try{speechSynthesis.cancel();const v=chosenVoice();
+   lines.forEach((t,i)=>{const u=new SpeechSynthesisUtterance(t);u.lang=(v&&v.lang)||'ar-SA';u.rate=curRate();if(v)u.voice=v;const last=i===lines.length-1;u.onend=()=>{if(last){if(!readAbort)rm('انتهت القراءة.');res(!readAbort);}};u.onerror=()=>{res(false);};speechSynthesis.speak(u);});
    rm(v?'جارٍ القراءة…':'جارٍ القراءة… (لا يوجد صوت عربي مثبّت في جهازك، قد يكون النطق ضعيفاً).');}catch(er){rm('تعذّرت القراءة: '+er.message);res(false);}});}
  rm('القراءة الصوتية غير متاحة في هذا المتصفح. النص ظاهر في الصفحة.');return false;}
 const TIME_IDS=['y','mo','d','h','mi','s','cal','tz','zone'];
@@ -1122,6 +1124,24 @@ function addExport(rowEl,tabId,title,base,msg,xlsx,ready){
  addExport($('shStop').parentElement,'tab-shadow','الحاسب الفلكي للقرون — قياس الظلال','falak-shadows',$('shMsg'),true,()=>SHROWS.length);
  addExport($('cStop').parentElement,'tab-conj','الحاسب الفلكي للقرون — الاقترانات والتحري','falak-conjunctions',$('cMsg'),true,()=>CROWS.length);
  addExport($('zStop').parentElement,'tab-zod','الحاسب الفلكي للقرون — دخول الشمس البروج','falak-zodiac',$('zMsg'),true,()=>ZROWS.length);})();
+
+// ----- voice choice -----
+function curRate(){const r=+($('rateSel')&&$('rateSel').value);return r>=0.5&&r<=2?r:1;}
+function arVoices(){try{return speechSynthesis.getVoices().filter(x=>/^ar/i.test(x.lang));}catch(e){return [];}}
+function vScore(v){return (/natural|online/i.test(v.name)?10:0)+(/hamed|zariyah|hoda|shakir|salma|maged|laila|naayf/i.test(v.name)?1:0);}
+function chosenVoice(){const all=arVoices();let n='';try{n=localStorage.getItem('astro-voice')||'';}catch(e){}
+ return all.find(v=>v.name===n)||all.slice().sort((a,b)=>vScore(b)-vScore(a))[0]||null;}
+function fillVoices(){const sel=$('voiceSel');if(!sel)return;const all=arVoices().sort((a,b)=>vScore(b)-vScore(a)),cur=chosenVoice();
+ sel.innerHTML=all.length?all.map(v=>'<option value="'+escH(v.name)+'">'+escH(v.name)+(/natural|online/i.test(v.name)?' ★ طبيعي':'')+(v.localService?'':' (متصل بالإنترنت)')+'</option>').join(''):'<option value="">(الصوت الافتراضي للنظام)</option>';
+ if(cur)sel.value=cur.name;
+ const nat=all.some(v=>/natural|online/i.test(v.name));
+ $('voiceNote').textContent=!all.length?'لا يُظهر هذا الجهاز أصواتاً عربية. ثبّت صوتاً عربياً من إعدادات النظام (اللغة والكلام).':(nat?'':'لا توجد أصوات «طبيعية». للحصول على صوت أجود في ويندوز: افتح نسخة المتصفح من التطبيق في Microsoft Edge (يوفّر أصواتاً مثل Hamed وZariyah الطبيعية عبر الإنترنت)، أو أضف أصواتاً عربية من إعدادات ويندوز › الوقت واللغة › الكلام.');}
+try{if('speechSynthesis' in window){speechSynthesis.addEventListener('voiceschanged',fillVoices);}}catch(e){}
+fillVoices();setTimeout(fillVoices,800);
+try{const r=localStorage.getItem('astro-rate');if(r)$('rateSel').value=r;}catch(e){}
+$('voiceSel').onchange=()=>{try{localStorage.setItem('astro-voice',$('voiceSel').value);}catch(e){}};
+$('rateSel').onchange=()=>{try{localStorage.setItem('astro-rate',$('rateSel').value);}catch(e){}};
+$('voiceTest').onclick=async()=>{readAbort=false;await speakLines(['بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ. الوَقْتُ الآنَ السَّاعَةُ الثَّامِنَةُ وَثَلَاثُونَ دَقِيقَةً.']);};
 
 // ----- shadow length -> time -----
 let T2S=null;
