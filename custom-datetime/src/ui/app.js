@@ -295,6 +295,9 @@ function setLanguage (lang) {
   // يمر عليه عبر tick() أعلاه - إن كان قد حُسب من قبل فعلا، نُعيد رسمه فقط (بلا إعادة حساب) بنصوص
   // اللغة الجديدة.
   if (lastCrescentSurvey) render.renderCrescentSurvey(document, lastCrescentSurvey, localPartsFn, state.language)
+  // نظيرتها لتبويب "تحويل الظل" (انظر التعليق أعلى computeAndRenderShadowTime) - إعادة رسم فقط
+  // بلا إعادة حساب، فالمدخل (طول الظل المستهدف) لا علاقة له باللغة.
+  render.renderShadowTime(document, lastShadowTimeState, localPartsFn, state.language)
 }
 
 // ------------------------- التبويبات -------------------------
@@ -309,6 +312,7 @@ function wireTabs () {
       document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'))
       document.getElementById(btn.dataset.tab).classList.add('active')
       if (btn.dataset.tab === 'tab-crescent') computeAndRenderCrescent(false)
+      if (btn.dataset.tab === 'tab-shadowtime') prefillShadowTimeOnce()
     })
   })
 }
@@ -336,6 +340,46 @@ function computeAndRenderCrescent (force) {
   lastCrescentSurvey = engine.computeCrescentSurvey(currentLocation(), currentNowUtc())
   crescentComputedForKey = key
   render.renderCrescentSurvey(document, lastCrescentSurvey, localPartsFn, state.language)
+}
+
+// ------------------------- تحويل الظل إلى وقت (طلب المستخدم 2026-12-19) -------------------------
+// آلة حاسبة عند الطلب خالصة (لا تُحسب كل ثانية في tick() ولا عند تغيّر الموقع تلقائيا كتحري
+// الهلال أعلاه - طولها المستهدف مُدخَل من المستخدم، فلا معنى لإعادة حسابها إلا عند تغيّره هو
+// نفسه فعلا): تُحسب فقط عند الضغط على "احسب"، أو عند تغيّر قيمة الحقل (change - لا كل ضغطة
+// مفتاح)، أو تعبئة توضيحية تلقائية واحدة بظل اللحظة الحالية عند أول فتح للتبويب (prefillShadowTimeOnce).
+// خاص بهذه النسخة (custom-datetime): يُستعمل currentNowUtc() بدل new Date() مباشرة، حتى يصدُق
+// الحساب على اللحظة المُجمَّدة المختارة (وضع "تاريخ ووقت محدد") تماما كبقية حسابات هذه النسخة.
+let lastShadowTimeState = { kind: 'empty' }
+let shadowTimeAutoFilled = false
+
+function computeAndRenderShadowTime () {
+  const raw = document.getElementById('inShadowTarget').value.trim()
+  if (raw === '') {
+    lastShadowTimeState = { kind: 'empty' }
+  } else {
+    const v = Number(raw)
+    if (Number.isFinite(v) && v > 0) {
+      const result = engine.computeShadowTimeForLength(currentLocation(), currentNowUtc(), v)
+      lastShadowTimeState = { kind: 'result', result }
+    } else {
+      lastShadowTimeState = { kind: 'invalid' }
+    }
+  }
+  render.renderShadowTime(document, lastShadowTimeState, localPartsFn, state.language)
+}
+
+/** تعبئة الحقل مرة واحدة فقط (أول فتح للتبويب) بظل اللحظة الحالية (إن وُجد - أي والشمس فوق
+ * الأفق) كمثال حي يوضح الفكرة فورا، ثم حساب وعرض نتيجته مباشرة؛ لا تتكرر بعدها حتى لا تُطمَس
+ * قيمة يكتبها المستخدم بنفسه لاحقا بإعادة فتح التبويب. */
+function prefillShadowTimeOnce () {
+  if (shadowTimeAutoFilled) return
+  shadowTimeAutoFilled = true
+  const input = document.getElementById('inShadowTarget')
+  if (input.value.trim() !== '') return
+  const shadowNowCm = lastResult && lastResult.sun && lastResult.sun.shadowNowCm
+  if (shadowNowCm == null) return
+  input.value = Math.round(shadowNowCm * 10) / 10
+  computeAndRenderShadowTime()
 }
 
 // ------------------------- قائمة المناطق الزمنية -------------------------
@@ -1093,6 +1137,9 @@ function wireEvents () {
   document.getElementById('btnTestAdhan').addEventListener('click', testAdhanNow)
 
   document.getElementById('btnRefreshCrescent').addEventListener('click', () => computeAndRenderCrescent(true))
+
+  document.getElementById('btnCalcShadowTime').addEventListener('click', computeAndRenderShadowTime)
+  document.getElementById('inShadowTarget').addEventListener('change', computeAndRenderShadowTime)
 
   document.getElementById('btnSpeakNow').addEventListener('click', speakNow)
   document.getElementById('chkAutoRead').addEventListener('change', (e) => {

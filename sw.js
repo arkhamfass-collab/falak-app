@@ -258,7 +258,16 @@
 //        المرجعي التي أكّد المستخدم صحتها. الحساب العددي نفسه (legCm/directionSign/standingMode في
 //        qibla.js:shadowQiblaTriangle) كان صحيحا أصلا ولم يتغيّر هنا؛ التصحيح في التسمية/الصياغة
 //        فقط (render.js وreader.js وi18n.js).
-const CACHE_NAME = 'falak-app-shell-v37'
+//  (v38) تبويب جديد بطلب المستخدم (2026-12-19): "تحويل الظل" - يحسب اللحظتين (صباحا ومساء) اللتين
+//        يبلغ فيهما ظل عمودي طوله المضبوط في الإعدادات (افتراضيا ٦٠سم) طولا مستهدَفا يُدخله
+//        المستخدم (سم)، لليوم والموقع الحاليين. الزاوية المستهدَفة = atan(gnomonCm/target) (عكس
+//        shadowLengthCm)، ثم يُعاد استعمال sunAngleCrossing نفسها (المستعملة فعلا لحساب العصر عبر
+//        hAsrDeg في prayerTimes.js - الصيغة الرياضية مطابقة تماما) لإيجاد العبورين - فلا تكرير
+//        عددي جديد. الطول الأقصر من ظل الزوال (أقصر ظل في اليوم) أو المساوي له لا يتحقق إطلاقا
+//        فتُعرض رسالة بذلك بدل وقتين. حقل الإدخال يُعبَّأ تلقائيا بظل اللحظة الحالية كمثال عند أول
+//        فتح للتبويب. إضافة جديدة في sun.js (shadowLengthToTimes) وengine.js
+//        (computeShadowTimeForLength) وrender.js (renderShadowTime) وi18n.js وapp.js وindex.html.
+const CACHE_NAME = 'falak-app-shell-v38'
 
 const CORE_ASSETS = [
   './',

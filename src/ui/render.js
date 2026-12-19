@@ -399,6 +399,34 @@ export function renderQibla (root, r, localPartsFn, lang = 'ar') {
   setByDataF(root, 'qibla.shadowToward', fmtClockOrMsg(q.shadowTowardQiblaDate, localPartsFn, fallback), { rtl: !q.shadowTowardQiblaDate && isAr })
 }
 
+/**
+ * تبويب "تحويل الظل": يعرض لحظتي بلوغ طول ظل مستهدف (انظر engine.computeShadowTimeForLength).
+ * دالة عرض خالصة كبقية هذا الملف - لا تقرر هي صحة الإدخال، بل تأخذ شكلا واضحا مُجهَّزا سلفا
+ * من app.js عبر حقل kind: 'empty' (لم يُحسَب شيء بعد - حالة فتح التبويب الأولى)، 'invalid'
+ * (قيمة مُدخَلة غير صالحة - عدد غير موجب)، أو 'result' (نتيجة فعلية من المحرك، قد يكون
+ * status فيها 'ok' أو غير ذلك - الطول لا يتحقق اليوم إطلاقا).
+ * @param {{kind:'empty'|'invalid'|'result', result?:object}} shadowState
+ */
+export function renderShadowTime (root, shadowState, localPartsFn, lang = 'ar') {
+  let morningText = '—'
+  let eveningText = '—'
+  let hintMsg = ''
+  if (shadowState.kind === 'invalid') {
+    hintMsg = i18n.t('shadowTime.invalidInput', lang)
+  } else if (shadowState.kind === 'result') {
+    const res = shadowState.result
+    if (res.status === 'ok') {
+      morningText = fmtClockOrDash(res.riseDate, localPartsFn)
+      eveningText = fmtClockOrDash(res.setDate, localPartsFn)
+    } else {
+      hintMsg = i18n.t('shadowTime.notReachedToday', lang)
+    }
+  }
+  setByDataF(root, 'shadowTime.morning', morningText)
+  setByDataF(root, 'shadowTime.evening', eveningText)
+  setText(root, '#shadowTimeStatusHint', hintMsg)
+}
+
 export function renderPrayerHints (root, settings, lang = 'ar') {
   const asrMethodLabel = settings.asrFactor === 2 ? i18n.t('prayer.asrHanafiShort', lang) : i18n.t('prayer.asrJumhurShort', lang)
   const ishaInfo = settings.ishaMode === 'angle'
@@ -435,6 +463,7 @@ export default {
   renderSidereal,
   renderQibla,
   renderCrescentSurvey,
+  renderShadowTime,
   renderPrayerHints,
   applyStaticLanguage,
   renderAll

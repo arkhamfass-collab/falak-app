@@ -45,6 +45,7 @@
   <button class="tab-btn" data-tab="tab-sidereal" role="tab" aria-selected="false" data-i18n="tabs.sidereal">الوقت النجمي</button>
   <button class="tab-btn" data-tab="tab-qibla" role="tab" aria-selected="false" data-i18n="tabs.qibla">القبلة</button>
   <button class="tab-btn" data-tab="tab-crescent" role="tab" aria-selected="false" data-i18n="tabs.crescent">تحري الهلال</button>
+  <button class="tab-btn" data-tab="tab-shadowtime" role="tab" aria-selected="false" data-i18n="tabs.shadowTime">تحويل الظل</button>
 </nav>
 
 <main>
@@ -232,6 +233,24 @@
     <div id="crescentDaysContainer" class="crescent-days"></div>
 
     <p class="hint" data-i18n="crescent.hint">يبدأ المسح مساء يوم الاقتران الفلكي (الجيومركزي)، ويستمر إلى ثلاثة أيام بعد "يوم الرؤية"...</p>
+  </section>
+
+  <section id="tab-shadowtime" class="tab-panel">
+    <h2 class="panel-title" data-i18n="shadowTime.panelTitle">تحويل الظل إلى وقت</h2>
+
+    <div class="field-row">
+      <label data-i18n="shadowTime.inputLabel">طول الظل المطلوب (سم)</label>
+      <input type="number" id="inShadowTarget" step="0.1" min="0" inputmode="decimal">
+    </div>
+    <button id="btnCalcShadowTime" class="action-btn" data-i18n="shadowTime.calcBtn">⏱ احسب</button>
+
+    <div class="data-group">
+      <div class="kv"><span data-i18n="shadowTime.morningLabel">الوقت صباحا (قبل الزوال)</span><b data-f="shadowTime.morning">—</b></div>
+      <div class="kv"><span data-i18n="shadowTime.eveningLabel">الوقت مساء (بعد الزوال)</span><b data-f="shadowTime.evening">—</b></div>
+    </div>
+    <p class="hint" id="shadowTimeStatusHint"></p>
+
+    <p class="hint" data-i18n="shadowTime.hint">يُحسب طبقا لطول عود الظل المضبوط في الإعدادات ⚙ (الافتراضي ٦٠ سم) ولليوم والموقع الحاليين. أي طول أطول من ظل الزوال (أقصر ظل في اليوم) يتحقق مرتين: مرة والظل في تناقص قبل الزوال، ومرة وهو في تزايد بعده. الطول الأقصر من ظل الزوال أو المساوي له لا يتحقق إطلاقا ذلك اليوم.</p>
   </section>
 
 </main>

@@ -25,6 +25,7 @@ export const STRINGS = {
     'tabs.sidereal': 'الوقت النجمي',
     'tabs.qibla': 'القبلة',
     'tabs.crescent': 'تحري الهلال',
+    'tabs.shadowTime': 'تحويل الظل',
 
     'location.panelTitle': 'الموقع الجغرافي',
     'location.nameLabel': 'اسم الموقع',
@@ -179,6 +180,15 @@ export const STRINGS = {
     'crescent.noEveningWindowHint': 'يغرب القمر قبل غروب الشمس أو معه هذا المساء - لا نافذة رصد فيه، فلا تُحسب معايير الرؤية.',
     'crescent.hint': 'يبدأ المسح مساء يوم الاقتران الفلكي (الجيومركزي)، وينتهي عند "يوم الرؤية" (أول يوم يتفق فيه معيارا يالوب وعودة معا على إمكان الرؤية - الأشد احتياطا عند اختلافهما) بلا أي تمديد بعده. تُقيَّم نتيجتا المعيارين (المنطقة وq/V) عند "الوقت الأمثل" الذي عُيِّرا عليه تجريبيا (غروب الشمس + ٤/٩ من مدة بقاء القمر فوق الأفق بعده)، بينما العمر والمكث وارتفاع القمر والاستطالة ونسبة النور تُعرض عند الغروب نفسه، مع إعادة حساب ارتفاع القمر واستطالته فقط عند كون الشمس ٥° تحت الأفق (قرب بداية الشفق). هذه تقديرات نظرية محضة من حسابات فلكية، لا تُغني عن الرصد الفعلي المتأثر أيضا بعوامل جوية (صفاء الأفق، الغبار، الرطوبة) لا تدخل في هذين المعيارين.',
 
+    'shadowTime.panelTitle': 'تحويل الظل إلى وقت',
+    'shadowTime.inputLabel': 'طول الظل المطلوب (سم)',
+    'shadowTime.calcBtn': '⏱ احسب',
+    'shadowTime.morningLabel': 'الوقت صباحا (قبل الزوال)',
+    'shadowTime.eveningLabel': 'الوقت مساء (بعد الزوال)',
+    'shadowTime.invalidInput': 'أدخلوا رقما أكبر من صفر.',
+    'shadowTime.notReachedToday': 'لا يتحقق هذا الطول من الظل اليوم عند موقعكم (أقصر من ظل الزوال أو يساويه - وهو أقصر ظل ممكن في اليوم كله).',
+    'shadowTime.hint': 'يُحسب طبقا لطول عود الظل المضبوط في الإعدادات ⚙ (افتراضيا ٦٠ سم) ولليوم والموقع الحاليين. يطول الظل من الصفر عند الشروق إلى أقصر قيمة له عند الزوال (ظل الزوال) ثم يطول ثانية إلى الغروب - فأي طول أطول من ظل الزوال يتحقق مرتين: مرة والظل في تناقص قبل الزوال، ومرة وهو في تزايد بعده. الطول الأقصر من ظل الزوال أو المساوي له لا يتحقق إطلاقا ذلك اليوم.',
+
     'footer.speakNow': '🔊 قراءة الآن',
     'footer.autoRead': 'القراءة الآلية عند الدقيقة ١٥ والدقيقة ٤٥ من كل ساعة',
 
@@ -292,6 +302,7 @@ export const STRINGS = {
     'tabs.sidereal': 'Temps sidéral',
     'tabs.qibla': 'Qibla',
     'tabs.crescent': 'Observation du croissant',
+    'tabs.shadowTime': 'Ombre → heure',
 
     'location.panelTitle': 'Position géographique',
     'location.nameLabel': 'Nom du lieu',
@@ -433,6 +444,15 @@ export const STRINGS = {
     'crescent.visibleNo': 'non visible',
     'crescent.noEveningWindowHint': "La Lune se couche avant le coucher du soleil ou en même temps ce soir - aucune fenêtre d'observation, les critères de visibilité ne sont pas calculés.",
     'crescent.hint': "L'analyse commence le soir de la conjonction astronomique (géocentrique) et se termine au « jour de visibilité » (premier jour où les critères de Yallop et d'Odeh s'accordent tous deux sur la visibilité - l'option la plus prudente en cas de désaccord), sans aucune prolongation après lui. Les résultats des deux critères (zone et q/V) sont évalués au « moment optimal » sur lequel ils ont été calibrés empiriquement (coucher du soleil + 4/9 de la durée pendant laquelle la Lune reste au-dessus de l'horizon après lui), tandis que l'âge, le décalage, la hauteur de la Lune, l'élongation et le taux d'éclairement sont donnés au coucher du soleil lui-même, avec un nouveau calcul de la hauteur de la Lune et de son élongation uniquement lorsque le Soleil est à 5° sous l'horizon (proche du début du crépuscule). Ce ne sont que des estimations théoriques issues de calculs astronomiques ; elles ne remplacent pas l'observation réelle, qui dépend aussi de facteurs atmosphériques (clarté de l'horizon, poussière, humidité) non pris en compte par ces deux critères.",
+
+    'shadowTime.panelTitle': "Convertir une longueur d'ombre en heure",
+    'shadowTime.inputLabel': "Longueur d'ombre recherchée (cm)",
+    'shadowTime.calcBtn': '⏱ Calculer',
+    'shadowTime.morningLabel': 'Heure du matin (avant le zénith)',
+    'shadowTime.eveningLabel': "Heure de l'après-midi (après le zénith)",
+    'shadowTime.invalidInput': 'Entrez un nombre supérieur à zéro.',
+    'shadowTime.notReachedToday': "Cette longueur d'ombre ne se produit pas aujourd'hui à votre position (plus courte que l'ombre du zénith, ou égale à elle - la plus courte possible dans la journée).",
+    'shadowTime.hint': "Calculé selon la longueur du gnomon réglée dans les paramètres ⚙ (60 cm par défaut) et pour le jour et la position actuels. L'ombre s'allonge depuis zéro au lever du soleil jusqu'à sa valeur la plus courte au zénith (l'ombre du zénith), puis s'allonge de nouveau jusqu'au coucher - donc toute longueur supérieure à l'ombre du zénith se produit deux fois : une fois l'ombre en diminution avant le zénith, une fois en augmentation après lui. Une longueur plus courte que l'ombre du zénith, ou égale à elle, ne se produit pas du tout ce jour-là.",
 
     'footer.speakNow': '🔊 Lire maintenant',
     'footer.autoRead': 'Lecture automatique aux minutes 15 et 45 de chaque heure',

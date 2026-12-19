@@ -204,6 +204,31 @@ export function shadowAzimuthDeg (sunAzimuthDeg) {
   return normalizeDeg360(sunAzimuthDeg + 180)
 }
 
+/**
+ * عكس shadowLengthCm أعلاه: بدل "زاوية الارتفاع → طول الظل"، تُعطَى هنا طول ظل مستهدف
+ * targetShadowCm (بسنتيمتر عود طوله gnomonCm) فيُحسب في أي لحظتين (صباحا ومساء) يبلغهما الظل
+ * هذا الطول بالضبط في اليوم المحلي المُعطى - إذ يطول الظل من الصفر عند الشروق إلى أقصر قيمة له
+ * عند الزوال (ظل الزوال) ثم يطول ثانية حتى الغروب، فأي طول أطول من ظل الزوال (الحالة المعتادة)
+ * يتكرر مرتين في اليوم (طلب المستخدم 2026-12-19) - أما الأقصر منه أو المساوي له فلا يتحقق إطلاقا
+ * (status != 'ok')، إلا عند التساوي التام حيث تتقارب اللحظتان من لحظة الزوال نفسها (حالة حدية
+ * نادرة عمليا). الزاوية الهدف = atan(gnomonCm/targetShadowCm) (قلب مباشر لصيغة shadowLengthCm)،
+ * وهي صيغة مطابقة تماما لصيغة hAsrDeg في prayerTimes.js (hAsrDeg = atan(1/(asrFactor+tan|lat-dec|))
+ * حيث tan|lat-dec| = ظل الزوال/الطول أصلا - فالعصر نفسه حالة خاصة من هذه المسألة بعينها، بعامل
+ * ظل إضافي asrFactor بدل طول مطلق)، ثم يُستعمل sunAngleCrossing نفسها (المُستعملة فعلا للعصر
+ * وللفجر/العشاء) لإيجاد العبورين - فلا حاجة لأي تكرير عددي جديد، واللحظتان مضمونتا الدقة بنفس
+ * ضمانات تلك الدالة نفسها (إصلاح "اليوم الخطأ" المُوثَّق أعلى هذا الملف يشملها تلقائيا).
+ * @param {number} targetShadowCm - طول الظل المطلوب (سم) - يُفترض أكبر من صفر (مسؤولية التحقق
+ *   من صحة الإدخال على طبقة الواجهة، كبقية هذا الملف)
+ * @returns {{status:'ok'|'alwaysAbove'|'alwaysBelow', riseDate:Date|null, transitDate:Date|null, setDate:Date|null}}
+ *   riseDate = اللحظة الصباحية (قبل الزوال، والظل في تناقص)، setDate = اللحظة المسائية (بعد
+ *   الزوال، والظل في تزايد) - تسميتا الحقلين موروثتان من sunAngleCrossing/sunRiseTransitSet
+ *   (قبل/بعد الزوال، لا شروق/غروب الشمس الفعليين).
+ */
+export function shadowLengthToTimes (localYear, localMonth, localDay, observerTime, latDeg, lonEastDeg, targetShadowCm, gnomonCm = 60) {
+  const targetAltitudeDeg = Math.atan(gnomonCm / targetShadowCm) * R2D
+  return sunAngleCrossing(localYear, localMonth, localDay, observerTime, latDeg, lonEastDeg, targetAltitudeDeg)
+}
+
 export default {
   sunEclipticAndEquatorial,
   horizontalFromEquatorial,
@@ -211,6 +236,7 @@ export default {
   sunAngleCrossing,
   shadowLengthCm,
   shadowAzimuthDeg,
+  shadowLengthToTimes,
   earth,
   nutationModule: nutation,
   baseModule: base
