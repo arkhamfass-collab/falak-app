@@ -66,19 +66,28 @@ jobs:
         id: piperwav
         continue-on-error: true
         working-directory: qouroun-native/desktop
-        run: node synth-test.js piper-sample-kareem.wav
+        shell: pwsh
+        run: |
+          node synth-test.js piper-sample-kareem.wav *>&1 | Tee-Object -FilePath piper-sample-log.txt
+          if (!(Test-Path piper-sample-kareem.wav)) { exit 1 }
       - name: Build Windows EXE with built-in Piper voice
         if: steps.piperfetch.outcome == 'success'
         id: piperexe
         continue-on-error: true
         working-directory: qouroun-native/desktop
-        run: npx electron-builder --win portable --publish never -c.directories.output=dist-piper -c.portable.artifactName=Qouroun-Falak-Windows-Piper.exe "-c.extraResources.0.from=piper" "-c.extraResources.0.to=piper"
+        shell: pwsh
+        run: |
+          npx electron-builder --win portable --publish never -c.directories.output=dist-piper -c.portable.artifactName=Qouroun-Falak-Windows-Piper.exe "-c.extraResources.0.from=piper" "-c.extraResources.0.to=piper" *>&1 | Tee-Object -FilePath piper-build-log.txt
+          if (!(Test-Path dist-piper/Qouroun-Falak-Windows-Piper.exe)) { exit 1 }
       - uses: actions/upload-artifact@v4
         if: steps.piperexe.outcome == 'success'
         with: { name: exepiper, path: qouroun-native/desktop/dist-piper/Qouroun-Falak-Windows-Piper.exe }
       - uses: actions/upload-artifact@v4
         if: steps.piperwav.outcome == 'success'
         with: { name: wav, path: qouroun-native/desktop/piper-sample-kareem.wav }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: logs, path: qouroun-native/desktop/piper-*-log.txt, if-no-files-found: ignore }
   release:
     needs: [android, windows]
     runs-on: ubuntu-latest
@@ -94,3 +103,4 @@ jobs:
             out/exe/Qouroun-Falak-Windows.exe
             out/exepiper/Qouroun-Falak-Windows-Piper.exe
             out/wav/piper-sample-kareem.wav
+            out/logs/*.txt
