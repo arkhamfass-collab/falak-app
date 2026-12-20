@@ -2,7 +2,8 @@ const { app, BrowserWindow, Menu, ipcMain, session } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { execFile } = require('child_process');
-const piper = require('./piper-run');
+let piper, startErr = '';
+try { piper = require('./piper-run'); } catch (e) { startErr = (e && e.stack) || String(e); piper = { available: () => false, synth: async () => { throw new Error('piper module failed: ' + startErr); } }; }
 const base = app.isPackaged ? process.resourcesPath : __dirname;
 const errMsg = e => (e && (e.stack || e.message)) || String(e);
 let lastPiperError = '';
@@ -79,6 +80,7 @@ async function selfTest(dir) {
   fs.mkdirSync(dir, { recursive: true });
   const lf = path.join(dir, 'selftest-log.txt');
   const L = s => { console.log(s); try { fs.appendFileSync(lf, s + '\n'); } catch (e) {} };
+  if (startErr) L('STARTUP ERROR ' + startErr);
   L('packaged=' + app.isPackaged + ' base=' + base + ' node=' + process.versions.node + ' electron=' + process.versions.electron);
   try {
     L('resources/piper: ' + (fs.existsSync(path.join(base, 'piper')) ? fs.readdirSync(path.join(base, 'piper')).join(',') : 'MISSING'));

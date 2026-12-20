@@ -4,7 +4,19 @@
 const path = require('path');
 const fs = require('fs');
 const { fork } = require('child_process');
-const core = require('./piper-core');
+const LABELS = { miro: 'ميرو — سعودي، جودة عالية', kareem: 'كريم — أردني' };
+function list(base) {
+  try {
+    const r = path.join(base, 'piper');
+    return fs.readdirSync(r).filter(n => fs.existsSync(path.join(r, n, 'tokens.txt'))).sort((a, b) => (a === 'miro' ? -1 : b === 'miro' ? 1 : a.localeCompare(b))).map(id => ({ id, label: LABELS[id] || id }));
+  } catch (e) { return []; }
+}
+function available(base) {
+  const l = list(base);
+  if (!l.length) return false;
+  if (!fs.existsSync(path.join(base, 'piper', process.platform === 'win32' ? 'node.exe' : 'node')) && process.versions.electron) return false;
+  return l;
+}
 let child = null, seq = 0;
 const waiting = new Map();
 function startChild(base) {
@@ -26,7 +38,7 @@ function startChild(base) {
   return child;
 }
 function synth(base, text, rate, id) {
-  if (!process.versions.electron) return core.synth(base, text, rate, id);
+  if (!process.versions.electron) return require('./piper-core').synth(base, text, rate, id);
   return new Promise((res, rej) => {
     let c; try { c = startChild(base); } catch (e) { return rej(e); }
     const k = ++seq; const tm = setTimeout(() => { waiting.delete(k); rej(new Error('voice engine timeout')); }, 90000);
@@ -34,4 +46,4 @@ function synth(base, text, rate, id) {
     c.send({ id: k, text, rate, voice: id });
   });
 }
-module.exports = { available: core.available, list: core.list, synth };
+module.exports = { available, list, synth };
