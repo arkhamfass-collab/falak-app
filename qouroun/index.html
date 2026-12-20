@@ -567,6 +567,11 @@ function detect(){
  $('detMsg').textContent='جارٍ تحديد موقعك…';
  const fin=(o,msg)=>{const zc=true;detected=o;if(mode==='auto'){applyLoc(o);if(zc)setNow();}$('detMsg').textContent=msg;if(mode==='auto')run();};
  const fallback=reason=>{const h=getHome();fin(h,`تعذّر GPS (${reason}) — استُخدم موقعك المحفوظ: ${h.name}.`);};
+ const DG=window.desktopApi&&window.desktopApi.getLocation;
+ if(DG){let d0=false;const t0=setTimeout(()=>{if(!d0){d0=true;fallback('انتهت المهلة');}},30000);
+  window.desktopApi.getLocation().then(r=>{if(d0)return;d0=true;clearTimeout(t0);if(!r||r.error||!isFinite(r.lat)){fallback('تعذّر: '+((r&&r.error)||'غير متاح').toString().slice(0,90));return;}
+   const o={lat:r.lat,lon:r.lon,el:Math.max(0,r.alt||0),zone:'',off:offFor(r.lat,r.lon),name:nameFor(r.lat,r.lon)};
+   fin(o,r.src==='Windows'?'تم تحديد موقعك تلقائياً (خدمة الموقع في ويندوز).':'تم تحديد موقعك تقريبياً من عنوان الإنترنت (المدينة فقط) — فعّل «خدمات الموقع» في ويندوز لدقة أعلى.');}).catch(e=>{if(!d0){d0=true;clearTimeout(t0);fallback('خطأ');}});return;}
  const NG=nativePlug('Geolocation');if(!NG&&!navigator.geolocation)return fallback('غير مدعوم');
  let done=false;const tm=setTimeout(()=>{if(!done){done=true;fallback('انتهت المهلة');}},NG?40000:9000);
  const getPos=(ok,bad)=>{if(NG){NG.requestPermissions().then(()=>NG.getCurrentPosition({enableHighAccuracy:false,timeout:25000,maximumAge:600000})).then(ok).catch(()=>bad({code:1}));}else navigator.geolocation.getCurrentPosition(ok,bad,{enableHighAccuracy:false,timeout:8000,maximumAge:600000});};
@@ -1136,18 +1141,43 @@ function arVoices(){try{return speechSynthesis.getVoices().filter(x=>/^ar/i.test
 function vScore(v){return (/natural|online/i.test(v.name)?10:0)+(/hamed|zariyah|hoda|shakir|salma|maged|laila|naayf/i.test(v.name)?1:0);}
 function chosenVoice(){const all=arVoices();let n='';try{n=localStorage.getItem('astro-voice')||'';}catch(e){}
  return all.find(v=>v.name===n)||all.slice().sort((a,b)=>vScore(b)-vScore(a))[0]||null;}
-let PIPER=false,pAudio=null;
-function useP(){if(!PIPER)return false;let n='';try{n=localStorage.getItem('astro-voice')||'';}catch(e){}return n===''||n==='__piper__';}
-async function piperLines(lines){rm('جارٍ القراءة…');try{const get=i=>window.piperTTS.speak(lines[i].replace(/\u0640/g,''),curRate()).then(b=>URL.createObjectURL(new Blob([b],{type:'audio/wav'})));let nxt=get(0);for(let i=0;i<lines.length;i++){if(readAbort)break;const url=await nxt;if(i+1<lines.length&&!readAbort)nxt=get(i+1);await new Promise(res=>{const a=new Audio(url);pAudio=a;a.onended=()=>res();a.onerror=()=>res();a.play().catch(()=>res());});URL.revokeObjectURL(url);}pAudio=null;if(!readAbort)rm('انتهت القراءة.');return !readAbort;}catch(e){rm('تعذّر الصوت المحلي: '+((e&&e.message)||e));return false;}}
+let PIPER=false,PV=[],pAudio=null,EDGE=false;
+const EDGEV=[['ar-SA-HamedNeural','Microsoft حامد (عصبي — يحتاج إنترنت)'],['ar-SA-ZariyahNeural','Microsoft زارية (عصبي — يحتاج إنترنت)']];
+function curEng(){let n='';try{n=localStorage.getItem('astro-voice')||'';}catch(e){}
+ if(n.indexOf('__edge__:')===0&&EDGE)return {t:'edge',id:n.slice(9)};
+ if(n.indexOf('__piper__')===0&&PIPER){const id=n.slice(10);return {t:'piper',id:PV.some(v=>v.id===id)?id:PV[0].id};}
+ if(n!=='')return null;
+ if(EDGE&&navigator.onLine!==false)return {t:'edge',id:EDGEV[0][0],auto:true};
+ if(PIPER)return {t:'piper',id:PV[0].id};
+ return null;}
+function useP(){return !!curEng();}
+const blobUrl=(b,t)=>URL.createObjectURL(new Blob([b],{type:t}));
+async function piperLines(lines){rm('جارٍ القراءة…');
+ let eng=curEng();if(!eng)return false;let note='';
+ const fetchOne=async i=>{const txt=lines[i].replace(/\u0640/g,'');
+  if(eng.t==='edge'){try{return blobUrl(await window.desktopApi.edgeSpeak(txt,eng.id,curRate()),'audio/mpeg');}
+   catch(e){if(PIPER){note='تعذّر صوت Microsoft ('+((e&&e.message)||e).toString().slice(0,80)+') — استُخدم الصوت المحلي.';eng={t:'piper',id:PV[0].id};}else throw e;}}
+  return blobUrl(await window.piperTTS.speak(txt,curRate(),eng.id),'audio/wav');};
+ try{let nxt=fetchOne(0);for(let i=0;i<lines.length;i++){if(readAbort)break;const url=await nxt;if(i+1<lines.length&&!readAbort)nxt=fetchOne(i+1);
+  if(note)rm(note);
+  await new Promise(res=>{const a=new Audio(url);pAudio=a;a.onended=()=>res();a.onerror=()=>res();a.play().catch(()=>res());});URL.revokeObjectURL(url);}
+  pAudio=null;if(!readAbort)rm(note?note+' انتهت القراءة.':'انتهت القراءة.');return !readAbort;}
+ catch(e){pAudio=null;rm('تعذّر تشغيل الصوت: '+((e&&e.message)||e));return false;}}
 function fillVoices(){const sel=$('voiceSel');if(!sel)return;const all=arVoices().sort((a,b)=>vScore(b)-vScore(a)),cur=chosenVoice();
- sel.innerHTML=(PIPER?'<option value="__piper__">Piper — صوت محلي بدون إنترنت (كريم) ★</option>':'')+(all.length?all.map(v=>'<option value="'+escH(v.name)+'">'+escH(v.name)+(/natural|online/i.test(v.name)?' ★ طبيعي':'')+(v.localService?'':' (متصل بالإنترنت)')+'</option>').join(''):'<option value="">(الصوت الافتراضي للنظام)</option>');
- if(PIPER&&useP())sel.value='__piper__';else if(cur)sel.value=cur.name;
+ let o='';
+ if(EDGE)o+=EDGEV.map(v=>'<option value="__edge__:'+v[0]+'">'+v[1]+' ★</option>').join('');
+ if(PIPER)o+=PV.map(v=>'<option value="__piper__:'+v.id+'">Piper — '+escH(v.label)+' (محلي بدون إنترنت)</option>').join('');
+ o+=all.length?all.map(v=>'<option value="'+escH(v.name)+'">'+escH(v.name)+(/natural|online/i.test(v.name)?' ★ طبيعي':'')+(v.localService?'':' (متصل بالإنترنت)')+'</option>').join(''):'<option value="">(الصوت الافتراضي للنظام)</option>';
+ sel.innerHTML=o;
+ const ce=curEng();
+ if(ce)sel.value=ce.t==='edge'?'__edge__:'+ce.id:'__piper__:'+ce.id;else if(cur)sel.value=cur.name;
  const nat=all.some(v=>/natural|online/i.test(v.name));
- if(PIPER){$('voiceNote').textContent='الصوت المحلي Piper يعمل بدون إنترنت. يمكنك تجربة أصوات النظام من القائمة للمقارنة.';return;}
+ if(EDGE||PIPER){$('voiceNote').textContent=(EDGE?'أصوات Microsoft العصبية أجودها لكنها تحتاج إنترنت (وعند انقطاعه يُستخدم الصوت المحلي تلقائياً). ':'')+(PIPER?'أصوات Piper تعمل بدون إنترنت. ':'')+'ويمكنك تجربة أصوات النظام للمقارنة.';return;}
  $('voiceNote').textContent=!all.length?'لا يُظهر هذا الجهاز أصواتاً عربية. ثبّت صوتاً عربياً من إعدادات النظام (اللغة والكلام).':(nat?'':'لا توجد أصوات «طبيعية». للحصول على صوت أجود في ويندوز: افتح نسخة المتصفح من التطبيق في Microsoft Edge (يوفّر أصواتاً مثل Hamed وZariyah الطبيعية عبر الإنترنت)، أو أضف أصواتاً عربية من إعدادات ويندوز › الوقت واللغة › الكلام.');}
 try{if('speechSynthesis' in window){speechSynthesis.addEventListener('voiceschanged',fillVoices);}}catch(e){}
 fillVoices();setTimeout(fillVoices,800);
-try{if(window.piperTTS&&window.piperTTS.available)window.piperTTS.available().then(a=>{PIPER=!!a;fillVoices();}).catch(()=>{});}catch(e){}
+try{if(window.desktopApi&&window.desktopApi.edgeSpeak){EDGE=true;fillVoices();}}catch(e){}
+try{if(window.piperTTS&&window.piperTTS.available)window.piperTTS.available().then(a=>{if(Array.isArray(a)&&a.length){PIPER=true;PV=a;}fillVoices();}).catch(()=>{});}catch(e){}
 try{const r=localStorage.getItem('astro-rate');if(r)$('rateSel').value=r;}catch(e){}
 $('voiceSel').onchange=()=>{try{localStorage.setItem('astro-voice',$('voiceSel').value);}catch(e){}};
 $('rateSel').onchange=()=>{try{localStorage.setItem('astro-rate',$('rateSel').value);}catch(e){}};

@@ -48,29 +48,34 @@ jobs:
           npx electron-builder --win portable --publish never
       - uses: actions/upload-artifact@v4
         with: { name: exe, path: qouroun-native/desktop/dist/Qouroun-Falak-Windows.exe }
-      - name: Fetch Arabic voice (Piper VITS model)
+      - name: Fetch Arabic voices (Piper VITS models)
         id: piperfetch
         continue-on-error: true
         working-directory: qouroun-native/desktop
         shell: pwsh
         run: |
-          Invoke-WebRequest -Uri https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-ar_JO-kareem-medium.tar.bz2 -OutFile m.tar.bz2
-          tar xjf m.tar.bz2
           New-Item -ItemType Directory -Force piper | Out-Null
-          Move-Item vits-piper-ar_JO-kareem-medium piper/voice
+          Invoke-WebRequest -Uri https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-ar_JO-kareem-medium.tar.bz2 -OutFile k.tar.bz2
+          tar xjf k.tar.bz2
+          Move-Item vits-piper-ar_JO-kareem-medium piper/kareem
+          Remove-Item k.tar.bz2
+          Invoke-WebRequest -Uri https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-ar_JO-SA_miro-high.tar.bz2 -OutFile m.tar.bz2
+          tar xjf m.tar.bz2
+          Move-Item vits-piper-ar_JO-SA_miro-high piper/miro
           Remove-Item m.tar.bz2
           npm install sherpa-onnx-node@1.12.23 --save-exact
-          Get-ChildItem piper/voice
-      - name: Piper sample WAV (listen before installing)
+          Get-ChildItem piper/kareem, piper/miro
+      - name: Piper sample WAVs (listen before installing)
         if: steps.piperfetch.outcome == 'success'
         id: piperwav
         continue-on-error: true
         working-directory: qouroun-native/desktop
         shell: pwsh
         run: |
-          node synth-test.js piper-sample-kareem.wav *>&1 | Tee-Object -FilePath piper-sample-log.txt
-          if (!(Test-Path piper-sample-kareem.wav)) { exit 1 }
-      - name: Build Windows EXE with built-in Piper voice
+          node synth-test.js piper-sample-miro.wav miro *>&1 | Tee-Object -FilePath piper-sample-log.txt
+          node synth-test.js piper-sample-kareem.wav kareem *>&1 | Tee-Object -FilePath piper-sample-log2.txt
+          if (!(Test-Path piper-sample-miro.wav)) { exit 1 }
+      - name: Build Windows EXE with built-in Piper voices
         if: steps.piperfetch.outcome == 'success'
         id: piperexe
         continue-on-error: true
@@ -79,15 +84,31 @@ jobs:
         run: |
           npx electron-builder --win portable --config electron-builder-piper.json --publish never *>&1 | Tee-Object -FilePath piper-build-log.txt
           if (!(Test-Path dist-piper/Qouroun-Falak-Windows-Piper.exe)) { exit 1 }
+      - name: Self-test the packaged Piper app (voices, Microsoft voice, location)
+        if: steps.piperexe.outcome == 'success'
+        continue-on-error: true
+        working-directory: qouroun-native/desktop
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem dist-piper/win-unpacked/*.exe | Where-Object { $_.Name -notmatch 'uninstall' } | Select-Object -First 1
+          Write-Host $exe.FullName
+          $p = Start-Process -FilePath $exe.FullName -ArgumentList "--selftest=$PWD/selftest-out" -PassThru
+          $p | Wait-Process -Timeout 150 -ErrorAction SilentlyContinue
+          if (!$p.HasExited) { $p | Stop-Process -Force; "timeout" | Out-File selftest-out/timeout.txt }
+          Get-ChildItem selftest-out
+          Get-Content selftest-out/selftest-log.txt
       - uses: actions/upload-artifact@v4
         if: steps.piperexe.outcome == 'success'
         with: { name: exepiper, path: qouroun-native/desktop/dist-piper/Qouroun-Falak-Windows-Piper.exe }
       - uses: actions/upload-artifact@v4
         if: steps.piperwav.outcome == 'success'
-        with: { name: wav, path: qouroun-native/desktop/piper-sample-kareem.wav }
+        with: { name: wav, path: "qouroun-native/desktop/piper-sample-*.wav" }
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: logs, path: qouroun-native/desktop/piper-*-log.txt, if-no-files-found: ignore }
+        with: { name: logs, path: "qouroun-native/desktop/piper-*-log*.txt", if-no-files-found: ignore }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: selftest, path: qouroun-native/desktop/selftest-out, if-no-files-found: ignore }
   release:
     needs: [android, windows]
     runs-on: ubuntu-latest
@@ -102,5 +123,6 @@ jobs:
             out/apk/Qouroun-Falak-Android.apk
             out/exe/Qouroun-Falak-Windows.exe
             out/exepiper/Qouroun-Falak-Windows-Piper.exe
-            out/wav/piper-sample-kareem.wav
+            out/wav/*.wav
+            out/selftest/*
             out/logs/*.txt

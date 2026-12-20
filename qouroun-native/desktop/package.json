@@ -1,7 +1,7 @@
 {
   "name": "qouroun-falak",
   "productName": "الحاسب الفلكي للقرون",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "الحاسب الفلكي للقرون",
   "author": "Fass Toure",
   "main": "main.js",
@@ -25,5 +25,8 @@
     "portable": {
       "artifactName": "Qouroun-Falak-Windows.exe"
     }
+  },
+  "dependencies": {
+    "msedge-tts": "2.1.1"
   }
 }
