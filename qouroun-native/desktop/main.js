@@ -74,18 +74,21 @@ function createWindow() {
 
 // ---------- Self test (used by CI on the packaged app) ----------
 const SAMPLE = 'الوَقْتُ الآنَ: يَوْمُ السَّبْتِ، السَّاعَةُ التَّاسِعَةُ وَأَرْبَعُونَ دَقِيقَةً. شُرُوقُ الشَّمْسِ السَّاعَةُ السَّادِسَةُ وَأَرْبَعٌ وَعِشْرُونَ دَقِيقَةً وَثَلَاثُونَ ثَانِيَةً.';
+const withTimeout = (p, ms, what) => Promise.race([p, new Promise((_, r) => setTimeout(() => r(new Error('timeout ' + what)), ms))]);
 async function selfTest(dir) {
   fs.mkdirSync(dir, { recursive: true });
-  const log = []; const L = s => { log.push(s); console.log(s); };
-  L('packaged=' + app.isPackaged + ' base=' + base);
+  const lf = path.join(dir, 'selftest-log.txt');
+  const L = s => { console.log(s); try { fs.appendFileSync(lf, s + '\n'); } catch (e) {} };
+  L('packaged=' + app.isPackaged + ' base=' + base + ' node=' + process.versions.node + ' electron=' + process.versions.electron);
   try {
+    L('resources/piper: ' + (fs.existsSync(path.join(base, 'piper')) ? fs.readdirSync(path.join(base, 'piper')).join(',') : 'MISSING'));
     const av = piper.available(base); L('piper available: ' + JSON.stringify(av));
-    for (const v of (av || [])) { try { const b = await piper.synth(base, SAMPLE, 1, v.id); fs.writeFileSync(path.join(dir, 'packaged-' + v.id + '.wav'), b); L('piper ' + v.id + ' OK bytes ' + b.length); } catch (e) { L('piper ' + v.id + ' FAIL ' + errMsg(e)); } }
+    for (const v of (av || [])) { try { const b = await withTimeout(piper.synth(base, SAMPLE, 1, v.id), 60000, 'piper ' + v.id); fs.writeFileSync(path.join(dir, 'packaged-' + v.id + '.wav'), b); L('piper ' + v.id + ' OK bytes ' + b.length); } catch (e) { L('piper ' + v.id + ' FAIL ' + errMsg(e)); } }
   } catch (e) { L('piper FAIL ' + errMsg(e)); }
-  try { const b = await edgeSynth(SAMPLE, 'ar-SA-HamedNeural', 1); fs.writeFileSync(path.join(dir, 'edge-hamed.mp3'), Buffer.from(b)); L('edge OK bytes ' + b.length); } catch (e) { L('edge FAIL ' + errMsg(e)); }
-  try { L('winloc ' + JSON.stringify(await winLocation())); } catch (e) { L('winloc FAIL ' + e.message); }
-  try { L('iploc ' + JSON.stringify(await ipLocation())); } catch (e) { L('iploc FAIL ' + e.message); }
-  fs.writeFileSync(path.join(dir, 'selftest-log.txt'), log.join('\n'));
+  try { const b = await withTimeout(edgeSynth(SAMPLE, 'ar-SA-HamedNeural', 1), 40000, 'edge'); fs.writeFileSync(path.join(dir, 'edge-hamed.mp3'), Buffer.from(b)); L('edge OK bytes ' + b.length); } catch (e) { L('edge FAIL ' + errMsg(e)); }
+  try { L('winloc ' + JSON.stringify(await withTimeout(winLocation(), 20000, 'winloc'))); } catch (e) { L('winloc FAIL ' + e.message); }
+  try { L('iploc ' + JSON.stringify(await withTimeout(ipLocation(), 30000, 'iploc'))); } catch (e) { L('iploc FAIL ' + e.message); }
+  L('done');
   app.exit(0);
 }
 const st = process.argv.find(a => a.startsWith('--selftest='));

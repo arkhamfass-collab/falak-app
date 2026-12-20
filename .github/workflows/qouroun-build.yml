@@ -93,11 +93,12 @@ jobs:
         run: |
           $exe = Get-ChildItem dist-piper/win-unpacked/*.exe | Where-Object { $_.Name -notmatch 'uninstall' } | Select-Object -First 1
           Write-Host $exe.FullName
+          New-Item -ItemType Directory -Force selftest-out | Out-Null
           $p = Start-Process -FilePath $exe.FullName -ArgumentList "--selftest=$PWD/selftest-out" -PassThru
           $p | Wait-Process -Timeout 150 -ErrorAction SilentlyContinue
           if (!$p.HasExited) { $p | Stop-Process -Force; "timeout" | Out-File selftest-out/timeout.txt }
           Get-ChildItem selftest-out
-          Get-Content selftest-out/selftest-log.txt
+          Get-Content selftest-out/selftest-log.txt -ErrorAction SilentlyContinue
       - uses: actions/upload-artifact@v4
         if: steps.piperexe.outcome == 'success'
         with: { name: exepiper, path: qouroun-native/desktop/dist-piper/Qouroun-Falak-Windows-Piper.exe }

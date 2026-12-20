@@ -29,7 +29,8 @@ function synth(base, text, rate, id) {
   if (!process.versions.electron) return core.synth(base, text, rate, id);
   return new Promise((res, rej) => {
     let c; try { c = startChild(base); } catch (e) { return rej(e); }
-    const k = ++seq; waiting.set(k, { res, rej });
+    const k = ++seq; const tm = setTimeout(() => { waiting.delete(k); rej(new Error('voice engine timeout')); }, 90000);
+    waiting.set(k, { res: v => { clearTimeout(tm); res(v); }, rej: e => { clearTimeout(tm); rej(e); } });
     c.send({ id: k, text, rate, voice: id });
   });
 }
