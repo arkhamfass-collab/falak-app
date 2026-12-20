@@ -63,8 +63,9 @@ jobs:
           tar xjf m.tar.bz2
           Move-Item vits-piper-ar_JO-SA_miro-high piper/miro
           Remove-Item m.tar.bz2
+          Copy-Item (Get-Command node).Source piper/node.exe
           npm install sherpa-onnx-node@1.12.23 --save-exact
-          Get-ChildItem piper/kareem, piper/miro
+          Get-ChildItem piper
       - name: Piper sample WAVs (listen before installing)
         if: steps.piperfetch.outcome == 'success'
         id: piperwav

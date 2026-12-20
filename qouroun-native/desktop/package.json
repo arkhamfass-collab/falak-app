@@ -16,6 +16,7 @@
       "main.js",
       "preload.js",
       "piper-run.js",
+      "piper-core.js",
       "index.html"
     ],
     "win": {

@@ -1,10 +1,38 @@
 {
   "appId": "com.fass.qouroun",
   "productName": "Qouroun-Falak",
-  "directories": { "output": "dist-piper" },
-  "files": ["main.js", "preload.js", "piper-run.js", "index.html"],
-  "asarUnpack": ["**/node_modules/sherpa-onnx*/**"],
-  "extraResources": [{ "from": "piper", "to": "piper" }],
-  "win": { "target": "portable", "icon": "build/icon.png" },
-  "portable": { "artifactName": "Qouroun-Falak-Windows-Piper.exe" }
+  "directories": {
+    "output": "dist-piper"
+  },
+  "files": [
+    "main.js",
+    "preload.js",
+    "piper-run.js",
+    "piper-core.js",
+    "index.html"
+  ],
+  "asarUnpack": [
+    "**/node_modules/sherpa-onnx*/**"
+  ],
+  "extraResources": [
+    {
+      "from": "piper",
+      "to": "piper"
+    },
+    {
+      "from": "piper-worker.js",
+      "to": "piper/worker.js"
+    },
+    {
+      "from": "piper-core.js",
+      "to": "piper/core.js"
+    }
+  ],
+  "win": {
+    "target": "portable",
+    "icon": "build/icon.png"
+  },
+  "portable": {
+    "artifactName": "Qouroun-Falak-Windows-Piper.exe"
+  }
 }
