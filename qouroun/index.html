@@ -107,7 +107,7 @@ input[readonly]{opacity:.75;cursor:default}
 <div id="err"></div>
 </section>
 <section class="card"><h2>القراءة الصوتية</h2>
-<div class="row" style="margin-top:0"><button class="p" id="readNow">🔊 القراءة الآن</button><button id="stopRead">⏹ إيقاف</button><label class="ck" style="margin:0 6px;font-size:.9rem;color:var(--ink)"><input type="checkbox" id="autoRead"> القارئ الآلي: كل نصف ساعة عند الدقيقة 0 والدقيقة 30</label></div>
+<div class="row" style="margin-top:0"><button class="p" id="readNow">🔊 القراءة الآن</button><button id="stopRead">⏹ إيقاف</button><label class="ck" style="margin:0 6px;font-size:.9rem;color:var(--ink)"><input type="checkbox" id="autoRead"> القارئ الآلي: كل نصف ساعة عند الدقيقة 15 والدقيقة 45</label></div>
 <div class="row" id="voiceRow" style="margin:8px 0 0;align-items:center"><label style="margin:0">الصوت</label><select id="voiceSel" style="flex:1;min-width:160px"></select><label style="margin:0">السرعة</label><input id="rateSel" type="range" min="0.6" max="1.4" step="0.05" value="1" style="width:110px"><button id="voiceTest">▶ تجربة الصوت</button></div>
 <p class="note" id="voiceNote" style="margin:4px 0 0"></p>
 <p class="note" id="readMsg" style="margin:8px 0 0"></p>
@@ -909,10 +909,10 @@ $('rCalc').onclick=rangeCalc;$('rRead').onclick=rangeRead;$('rStop').onclick=()=
 $('stopRead').onclick=()=>{readAbort=true;try{if(TTS)TTS.stop().catch(()=>{});}catch(e){}try{const NT=nativePlug('TextToSpeech');if(NT)NT.stop();}catch(er){}try{if('speechSynthesis' in window)speechSynthesis.cancel();}catch(e){}rm('أُوقفت القراءة.');};
 let lastSlot=-1;
 setInterval(()=>{if(!$('autoRead').checked)return;const off=(+$('tz').value||0)*3600000,n=new Date(Date.now()+off),mi=n.getUTCMinutes(),se=n.getUTCSeconds();
- const slot=Math.floor((Date.now()+off)/1800000);
- if((mi===0||mi===30)&&se<3&&slot!==lastSlot){lastSlot=slot;readAuto();}
- else if(mi!==0&&mi!==30){const nxt=mi<30?30-mi:60-mi;$('readMsg').dataset.next=nxt;}},1000);
-$('autoRead').onchange=()=>{if($('autoRead').checked){rm('القارئ الآلي مفعّل: ستبدأ القراءة عند الدقيقة 00 أو 30 من الساعة (بتوقيت موقعك).');lastSlot=Math.floor((Date.now()+(+$('tz').value||0)*3600000)/1800000);}else rm('أُوقف القارئ الآلي.');};
+ const slot=Math.floor((Date.now()+off-900000)/1800000);
+ if((mi===15||mi===45)&&se<3&&slot!==lastSlot){lastSlot=slot;readAuto();}
+ else if(mi!==15&&mi!==45){const nxt=(15-mi%30+30)%30;$('readMsg').dataset.next=nxt;}},1000);
+$('autoRead').onchange=()=>{if($('autoRead').checked){rm('القارئ الآلي مفعّل: ستبدأ القراءة عند الدقيقة 15 أو 45 من الساعة (بتوقيت موقعك).');lastSlot=Math.floor((Date.now()+(+$('tz').value||0)*3600000-900000)/1800000);}else rm('أُوقف القارئ الآلي.');};
 $('crit').onchange=run;$('go').onclick=run;$('now').onclick=()=>{setNow();run();};['y','mo','d','h','mi','s','cal','tz'].forEach(i=>{const e=$(i);if(e)e.addEventListener('input',()=>{manualTime=true;});});
 document.querySelectorAll('input,select#cal').forEach(e=>e.addEventListener('keydown',ev=>{if(ev.key==='Enter')run();}));
 
