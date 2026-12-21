@@ -243,4 +243,23 @@ export function computeCrescentSurvey (location = DEFAULT_LOCATION, nowUtc = new
   return crescentVisibilityModule.crescentSurvey(location, nowUtc)
 }
 
-export default { computeAll, computeCrescentSurvey, DEFAULT_LOCATION }
+/**
+ * تحويل طول ظل مستهدف (سم) إلى لحظتي بلوغه (صباحا ومساء) في اليوم المحلي الذي تقع فيه nowUtc -
+ * طلب المستخدم 2026-12-19 (تبويب "تحويل الظل" الجديد). حساب خفيف (استدعاء واحد مباشر لـ
+ * sunAngleCrossing الموجودة فعلا، لا مسح متعدد الأيام كتحري الهلال أعلاه) لكنه يبقى دالة مستقلة
+ * لا جزءا من computeAll نفسها لأنه يحتاج مُدخلا من المستخدم (طول الظل المستهدف) لا معنى لحسابه
+ * تلقائيا كل ثانية بصرف النظر عن ذلك المُدخل - يُستدعى فقط عند الضغط على زر الحساب في ذلك التبويب.
+ * @param {{latDeg:number, lonEastDeg:number, observerTime:object, gnomonCm?:number}} [location]
+ * @param {Date} [nowUtc] - يُستعمل لتحديد اليوم المحلي المطلوب فقط (لا لحظة بعينها داخله)
+ * @param {number} targetShadowCm - طول الظل المطلوب (سم) - يُفترض أكبر من صفر (التحقق من صحة
+ *   الإدخال مسؤولية طبقة الواجهة قبل هذا الاستدعاء)
+ */
+export function computeShadowTimeForLength (location = DEFAULT_LOCATION, nowUtc = new Date(), targetShadowCm) {
+  const { latDeg, lonEastDeg, observerTime, gnomonCm = 60 } = location
+  const localParts = timeutilModule.localPartsFromUTC(nowUtc, observerTime)
+  const result = sunModule.shadowLengthToTimes(
+    localParts.year, localParts.month, localParts.day, observerTime, latDeg, lonEastDeg, targetShadowCm, gnomonCm)
+  return { ...result, targetShadowCm, gnomonCm }
+}
+
+export default { computeAll, computeCrescentSurvey, computeShadowTimeForLength, DEFAULT_LOCATION }

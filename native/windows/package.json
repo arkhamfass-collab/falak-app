@@ -16,6 +16,9 @@
     "asar": true,
     "files": [
       "main.js",
+      "preload.js",
+      "piper-run.js",
+      "piper-core.js",
       "app/**/*",
       "build/icon.png"
     ],
@@ -24,7 +27,12 @@
     },
     "win": {
       "target": [
-        { "target": "nsis", "arch": ["x64"] }
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
       ],
       "icon": "build/icon.ico"
     },
@@ -33,10 +41,31 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true
-    }
+    },
+    "asarUnpack": [
+      "**/node_modules/sherpa-onnx*/**"
+    ],
+    "extraResources": [
+      {
+        "from": "piper",
+        "to": "piper"
+      },
+      {
+        "from": "piper-worker.js",
+        "to": "piper/worker.js"
+      },
+      {
+        "from": "piper-core.js",
+        "to": "piper/core.js"
+      }
+    ]
   },
   "devDependencies": {
     "electron": "33.2.1",
     "electron-builder": "25.1.8"
+  },
+  "dependencies": {
+    "msedge-tts": "2.1.1",
+    "sherpa-onnx-node": "1.12.23"
   }
 }

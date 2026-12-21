@@ -14,3 +14,6 @@ native/windows/dist/
 # ملفات نظام شائعة
 .DS_Store
 Thumbs.db
+
+# نماذج الأصوات تُنزَّل أثناء البناء فقط
+native/windows/piper/

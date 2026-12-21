@@ -88,6 +88,23 @@ jobs:
         working-directory: native/windows
         run: npm ci
 
+      # أصوات القارئ (Piper محلية بلا إنترنت): تُنزَّل نماذج ميرو وكريم وتُرفق مع برنامج Node.js
+      # الحقيقي (Electron يمنع المكتبة الأصلية داخله، فتعمل في عملية مساعدة) - راجع native/windows/piper-run.js.
+      - name: Fetch Arabic voice models + Node runtime
+        working-directory: native/windows
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force piper | Out-Null
+          Invoke-WebRequest -Uri https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-ar_JO-kareem-medium.tar.bz2 -OutFile k.tar.bz2
+          tar xjf k.tar.bz2
+          Move-Item vits-piper-ar_JO-kareem-medium piper/kareem
+          Invoke-WebRequest -Uri https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-ar_JO-SA_miro-high.tar.bz2 -OutFile m.tar.bz2
+          tar xjf m.tar.bz2
+          Move-Item vits-piper-ar_JO-SA_miro-high piper/miro
+          Remove-Item k.tar.bz2, m.tar.bz2
+          Copy-Item (Get-Command node).Source piper/node.exe
+          Get-ChildItem piper
+
       - name: Build Windows installer (NSIS)
         working-directory: native/windows
         run: npx electron-builder --win nsis
