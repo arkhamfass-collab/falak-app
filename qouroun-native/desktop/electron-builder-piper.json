@@ -9,7 +9,8 @@
     "preload.js",
     "piper-run.js",
     "piper-core.js",
-    "index.html"
+    "index.html",
+    "build/icon.png"
   ],
   "asarUnpack": [
     "**/node_modules/sherpa-onnx*/**"

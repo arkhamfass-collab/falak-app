@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu, ipcMain, session } = require('electron');
+const { app, BrowserWindow, Menu, ipcMain, session, Tray, nativeImage } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { execFile } = require('child_process');
@@ -67,10 +67,26 @@ ipcMain.handle('geo:get', async () => {
   return { error: errs.join(' | ') };
 });
 
+let win = null, tray = null, quitting = false;
+function showWin() { if (!win) return; if (win.isMinimized()) win.restore(); win.show(); win.focus(); }
 function createWindow() {
-  const win = new BrowserWindow({ width: 1200, height: 900, autoHideMenuBar: true, title: 'الحاسب الفلكي للقرون', webPreferences: { contextIsolation: true, preload: path.join(__dirname, 'preload.js') } });
+  win = new BrowserWindow({ width: 1200, height: 900, autoHideMenuBar: true, title: 'الحاسب الفلكي للقرون', icon: path.join(__dirname, 'build', 'icon.png'),
+    webPreferences: { contextIsolation: true, preload: path.join(__dirname, 'preload.js'), backgroundThrottling: false, autoplayPolicy: 'no-user-gesture-required' } });
   Menu.setApplicationMenu(null);
   win.loadFile(path.join(__dirname, 'index.html'));
+  // closing the window only hides it: the app stays in the tray so the auto reader keeps running
+  win.on('close', e => { if (!quitting) { e.preventDefault(); win.hide(); } });
+  win.on('minimize', e => { e.preventDefault(); win.hide(); });
+  try {
+    tray = new Tray(nativeImage.createFromPath(path.join(__dirname, 'build', 'icon.png')).resize({ width: 16, height: 16 }));
+    tray.setToolTip('الحاسب الفلكي للقرون — يعمل في الخلفية');
+    tray.setContextMenu(Menu.buildFromTemplate([
+      { label: 'إظهار التطبيق', click: showWin },
+      { type: 'separator' },
+      { label: 'إنهاء التطبيق (إيقاف القراءة الآلية)', click: () => { quitting = true; app.quit(); } },
+    ]));
+    tray.on('click', showWin);
+  } catch (e) {}
 }
 
 // ---------- Self test (used by CI on the packaged app) ----------
@@ -94,10 +110,15 @@ async function selfTest(dir) {
   app.exit(0);
 }
 const st = process.argv.find(a => a.startsWith('--selftest='));
+const gotLock = st ? true : app.requestSingleInstanceLock();
+if (!gotLock) app.quit();
+app.on('second-instance', showWin);
+app.on('before-quit', () => { quitting = true; });
 app.whenReady().then(() => {
+  if (!gotLock) return;
   if (st) return selfTest(st.slice(11));
   // allow geolocation permission prompts inside the app window (best effort)
   try { session.defaultSession.setPermissionRequestHandler((wc, perm, cb) => cb(true)); } catch (e) {}
   createWindow();
 });
-app.on('window-all-closed', () => app.quit());
+app.on('window-all-closed', () => { if (quitting) app.quit(); });

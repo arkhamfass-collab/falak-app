@@ -104,7 +104,7 @@ input[readonly]{opacity:.75;cursor:default}
 </section>
 <section class="card"><h2>القراءة الصوتية</h2>
 <div class="row" style="margin-top:0"><button class="p" id="readNow">🔊 القراءة الآن</button><button id="stopRead">⏹ إيقاف</button><label class="ck" style="margin:0 6px;font-size:.9rem;color:var(--ink)"><input type="checkbox" id="autoRead"> القارئ الآلي: كل نصف ساعة عند الدقيقة 15 والدقيقة 45</label>
-<label class="ck" style="margin:0 6px;font-size:.9rem;color:var(--ink)"><input type="checkbox" id="winOn" checked> فقط بين</label><input type="time" id="winFrom" value="05:00" style="width:auto"><span style="color:var(--ink)">و</span><input type="time" id="winTo" value="22:00" style="width:auto"></div>
+<label class="ck" style="margin:0 6px;font-size:.9rem;color:var(--ink)"><input type="checkbox" id="winOn" checked> فقط بين</label><input type="time" id="winFrom" value="05:00" style="width:auto"><span style="color:var(--ink)">و</span><input type="time" id="winTo" value="22:00" style="width:auto"><button id="saveSet">💾 حفظ الإعدادات</button><span id="saveMsg" style="color:var(--ink);font-size:.85rem"></span></div>
 <div class="row" id="voiceRow" style="margin:8px 0 0;align-items:center"><label style="margin:0">الصوت</label><select id="voiceSel" style="flex:1;min-width:160px"></select><label style="margin:0">السرعة</label><input id="rateSel" type="range" min="0.6" max="1.4" step="0.05" value="1" style="width:110px"><button id="voiceTest">▶ تجربة الصوت</button></div>
 <p class="note" id="voiceNote" style="margin:4px 0 0"></p>
 <p class="note" id="readMsg" style="margin:8px 0 0"></p>
@@ -907,9 +907,10 @@ $('stopRead').onclick=()=>{readAbort=true;try{if(TTS)TTS.stop().catch(()=>{});}c
 let lastSlot=-1;
 function tmin(v,d){const m=/^(\d{1,2}):(\d{2})/.exec(v||'');return m?(+m[1])*60+(+m[2]):d;}
 function inWin(n){if(!$('winOn').checked)return true;const a=tmin($('winFrom').value,300),b=tmin($('winTo').value,1320),c=n.getUTCHours()*60+n.getUTCMinutes();return a<=b?(c>=a&&c<=b):(c>=a||c<=b);}
-(function(){try{const w=JSON.parse(localStorage.getItem('astro-win')||'null');if(w){$('winOn').checked=!!w.on;if(w.f)$('winFrom').value=w.f;if(w.t)$('winTo').value=w.t;}}catch(e){}
- const sv=()=>{try{localStorage.setItem('astro-win',JSON.stringify({on:$('winOn').checked,f:$('winFrom').value,t:$('winTo').value}));}catch(e){}};
- ['winOn','winFrom','winTo'].forEach(i=>$(i).addEventListener('change',sv));})();
+(function(){try{const w=JSON.parse(localStorage.getItem('astro-win')||'null');if(w){$('winOn').checked=!!w.on;if(w.f)$('winFrom').value=w.f;if(w.t)$('winTo').value=w.t;if(w.auto){$('autoRead').checked=true;lastSlot=Math.floor((Date.now()+(+$('tz').value||0)*3600000-900000)/1800000);}}}catch(e){}
+ const sv=()=>{try{localStorage.setItem('astro-win',JSON.stringify({on:$('winOn').checked,f:$('winFrom').value,t:$('winTo').value,auto:$('autoRead').checked}));return true;}catch(e){return false;}};
+ ['winOn','winFrom','winTo','autoRead'].forEach(i=>$(i).addEventListener('change',sv));
+ $('saveSet').onclick=()=>{const ok=sv();try{localStorage.setItem('astro-voice',$('voiceSel').value);localStorage.setItem('astro-rate',$('rateSel').value);}catch(e){}$('saveMsg').textContent=ok?'تم الحفظ — سيُستعاد القارئ الآلي والفترة والصوت عند فتح التطبيق.':'تعذّر الحفظ في هذا المتصفح.';setTimeout(()=>$('saveMsg').textContent='',5000);};})();
 setInterval(()=>{if(!$('autoRead').checked)return;const off=(+$('tz').value||0)*3600000,n=new Date(Date.now()+off),mi=n.getUTCMinutes(),se=n.getUTCSeconds();
  const slot=Math.floor((Date.now()+off-900000)/1800000);
  if((mi===15||mi===45)&&se<3&&slot!==lastSlot){lastSlot=slot;if(inWin(n))readAuto();else $('readMsg').dataset.skip=1;}
