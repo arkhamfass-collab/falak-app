@@ -787,6 +787,16 @@ function buildSpeech(mode){const L=LAST;if(!L)return [];const {inp,o,tri,Q}=L,S=
    c+=`نَتِيجَةُ المِعْيَارَيْنِ: مِعْيَارُ يَالُوبَ، القِيمَةُ ${Math.round(ev.q*1000)/1000}، المَنْطِقَةُ ${yz[0]}، وَدَلَالَتُهَا: ${V_YZ[yz[0]]}. وَمِعْيَارُ عُودَةَ، القِيمَةُ ${nz(ev.V)}، المَنْطِقَةُ ${oz[0]}، وَدَلَالَتُهَا: ${ot}.`;}
   if(LAST2){const e2=LAST2.ev;c+=` وَلَمْ يُرَ الهِلَالُ مَسَاءَ الِاسْتِطْلَاعِ الأَوَّلِ، فَبَيَانَاتُ مَسَاءِ اليَوْمِ التَّالِي، يَوْمِ ${V_WDAY[LAST2.wd]} ${LAST2.date}: غُرُوبُ الشَّمْسِ ${spT(LAST2.fmt(e2.sunset))}. مُكْثُ الهِلَالِ ${e2.lag==null||e2.lag<=0?'لَا مُكْثَ':cMin(e2.lag)}. عُمْرُ الهِلَالِ عِنْدَ الغُرُوبِ ${ageV(e2.ageSunset)}. الِاسْتِطَالَةُ ${dgV(e2.arcl)}. قَوْسُ الرُّؤْيَةِ ${dgV(e2.arcvT)}. يَالُوبُ: المَنْطِقَةُ ${LAST2.yz}. عُودَةُ: المَنْطِقَةُ ${LAST2.oz}. ${LAST2.ok?'وَيُسْتَهَلُّ الهِلَالُ فِيهِ':'وَلَا يُرَى الهِلَالُ فِيهِ أَيْضًا بِالمِعْيَارِ المُخْتَارِ'}.`;}
   out.push(c);}
+ // ---- بيانات تفصيلية أخرى معروضة في «الحاسب» ----
+ try{const hh=L.hy,cal=inp.cal,sc=jdnToCal(hh.start,cal),cj=jdToCal(hh.conj+tz/24,cal),cjs=Math.round((cj.day-Math.floor(cj.day))*86400),utc=jdToCal(o.jdUT,cal),uts=Math.round((utc.day-Math.floor(utc.day))*86400);
+  const aya2=lahiriAya(o.T),tgS=signOf(S.ecl.lon),tgM=signOf(M.ecl.lon),sidS=norm(S.ecl.lon-o.dpsi-aya2),sidM=norm(M.ecl.lon-o.dpsi-aya2),te=M.topEq;
+  out.push(`تَفَاصِيلُ الزَّمَنِ وَالتَّقْوِيمِ. التَّوْقِيتُ العَالَمِيُّ: ${Math.floor(utc.day)} / ${utc.month} / ${utc.year}، ${clk(Math.floor(uts/3600),Math.floor(uts%3600/60),uts%60)}. بِدَايَةُ هَذَا الشَّهْرِ الهِجْرِيِّ يَوْمُ ${V_WDAY[weekday(hh.start-0.5)]} ${Math.floor(sc.day)} / ${sc.month} / ${sc.year} مِيلَادِيَّةً. طُولُ الشَّهْرِ ${cDay(hh.length)}. الِاقْتِرَانُ الحَقِيقِيُّ لِلشَّهْرِ: ${Math.floor(cj.day)} / ${cj.month} / ${cj.year}، ${clk(Math.floor(cjs/3600),Math.floor(cjs%3600/60),cjs%60)}.`);
+  out.push(`تَفَاصِيلُ إِضَافِيَّةٌ لِلشَّمْسِ. الطُّولُ النَّجْمِيُّ بِحَسَبِ لَاهِيرِي ${dgV(sidS)}. الِاعْتِدَالُ المُسَمَّى أَيَانَامَاسَا لَاهِيرِي ${dgV(aya2)}. البُرْجُ المَدَارِيُّ لِلْمُقَارَنَةِ: ${dgV(tgS.deg)} مِنْ بُرْجِ ${V_SIGN[tgS.i]}. البُعْدُ ${S.ecl.dist.toFixed(7)} وَحْدَةً فَلَكِيَّةً. الِارْتِفَاعُ الظَّاهِرِيُّ مَعَ الِانْكِسَارِ ${dgV(S.topHor.altRef)}. الِانْكِسَارُ الجَوِّيُّ ${dgV(S.topHor.ref)}.`);
+  out.push(`تَفَاصِيلُ إِضَافِيَّةٌ لِلْقَمَرِ. الطُّولُ النَّجْمِيُّ بِحَسَبِ لَاهِيرِي ${dgV(sidM)}. البُرْجُ المَدَارِيُّ لِلْمُقَارَنَةِ: ${dgV(tgM.deg)} مِنْ بُرْجِ ${V_SIGN[tgM.i]}. الِارْتِفَاعُ مِنْ مَرْكَزِ الأَرْضِ ${dgV(M.geoHor.alt)}، وَالسَّمْتُ مِنْ مَرْكَزِ الأَرْضِ ${dgV(M.geoHor.az)}. اخْتِلَافُ المَنْظَرِ الأُفُقِيُّ ${dgV(M.parallax)}. المَطْلَعُ المُسْتَقِيمُ المَرْصَدِيُّ ${hmsV(te.ra)}، وَالمَيْلُ المَرْصَدِيُّ ${dgV(te.dec)}. الِارْتِفَاعُ الظَّاهِرِيُّ مَعَ الِانْكِسَارِ ${dgV(M.topHor.altRef)}. مُدَّةُ مُكْثِ القَمَرِ فَوْقَ الأُفُقِ ${durV(em.rise,em.set)}.`);
+  if(!tri.night)out.push(`تَفَاصِيلُ إِضَافِيَّةٌ لِلْقِبْلَةِ وَالظِّلِّ. نَظِيرُ القِبْلَةِ ${dgV(norm(Q+180))}. المُثَلَّثُ مَبْنِيٌّ عَلَى ${tri.useQ?'سَمْتِ القِبْلَةِ':'نَظِيرِ القِبْلَةِ'}. فَرْقُ السَّمْتَيْنِ بَيْنَ الظِّلِّ وَ${tri.useQ?'القِبْلَةِ':'نَظِيرِهَا'} ${dgV(tri.delta)}. قَاعِدَةُ المُثَلَّثِ عَلَى خَطِّ القِبْلَةِ ${lenV(tri.base)}.`);
+  else out.push(`نَظِيرُ القِبْلَةِ ${dgV(norm(Q+180))}.`);
+  const e3=L.evc;if(e3&&e3.ok)out.push(`تَفَاصِيلُ إِضَافِيَّةٌ لِلْهِلَالِ. أَفْضَلُ وَقْتٍ لِلرُّؤْيَةِ ${spT(L.sight.fmt(e3.tb))}، وَعُمْرُ الهِلَالِ حِينَهَا ${ageV(e3.age)}. الِاقْتِرَانُ بِالتَّوْقِيتِ المَحَلِّيِّ: ${(()=>{const q=jdToCal(e3.conj+tz/24,cal),qs=Math.round((q.day-Math.floor(q.day))*86400);return Math.floor(q.day)+' / '+q.month+' / '+q.year+'، '+clk(Math.floor(qs/3600),Math.floor(qs%3600/60),qs%60);})()}. قَوْسُ الرُّؤْيَةِ مِنْ مَرْكَزِ الأَرْضِ ${dgV(e3.arcvG)}. ارْتِفَاعُ القَمَرِ مِنْ مَرْكَزِ الأَرْضِ ${dgV(e3.moonAltG)}. نِصْفُ القُطْرِ المَرْصَدِيُّ ${nz(e3.SDp)} دَقِيقَةٍ قَوْسِيَّةٍ. الجُزْءُ المُضِيءُ لِلْهِلَالِ ${nz(e3.illum*100)} بِالمِئَةِ.`);
+ }catch(e){console.error('speech extras',e);}
  return out.map(s=>s.replace(/\s+/g,' ').trim()).filter(Boolean);}
 // ---- pronunciation helpers ----
 // ---- numbers to Arabic words (so that the voice never spells digits one by one) ----
@@ -872,26 +882,25 @@ function rangeInfo(){const g=i=>+$(i).value,cal=$('cal').value,ids=['ry1','rm1',
  if(b<a)return {err:'تاريخ النهاية قبل تاريخ البداية.'};if(b-a+1>RMAX)return {err:'الفترة أطول من '+RMAX+' يوماً.'};
  if(g('ry1')<1||g('ry2')>3026)return {err:'الفترة خارج المدى 1 – 3026.'};
  return {a,b,n:b-a+1,cal};}
-function dayRow(){const L=LAST,o=L.o,S=o.bodies.sun,M=o.bodies.moon,aya=lahiriAya(o.T);
- const sgS=signOf(norm(S.ecl.lon-o.dpsi-aya)),sgM=signOf(norm(M.ecl.lon-o.dpsi-aya)),mS=mansionOf(S.eq.ra,o.T),mM=mansionOf(M.eq.ra,o.T);
- const wd=DAYS[weekday(L.JDN-0.5)],inp=L.inp,T=k=>L.PR[k]==null?'—':L.fmt(L.PR[k]).replace(/ \(.*\)/,''),D=(v,sg)=>dms(v,!!sg,1),Hh=v=>hms(v,1);
- const r={date:inp.year+'-'+pad(inp.month)+'-'+pad(inp.day),wd,hij:hijriStr(L.hy),jd:o.jdUT.toFixed(5),
-  sLon:D(S.ecl.lon),sLat:D(S.ecl.lat,1),sRA:Hh(S.eq.ra),sDec:D(S.eq.dec,1),sH:Hh(S.eq.H),sAz:D(S.geoHor.az),sAlt:D(S.geoHor.alt,1),sDist:(S.ecl.distKm/1e6).toFixed(3),
-  mLon:D(M.ecl.lon),mLat:D(M.ecl.lat,1),mRA:Hh(M.eq.ra),mDec:D(M.eq.dec,1),mH:Hh(M.eq.H),mAz:D(M.geoHor.az),mAlt:D(M.geoHor.alt,1),mAzT:D(M.topHor.az),mAltT:D(M.topHor.alt,1),mDist:Math.round(M.ecl.distKm),sAltR:D(S.topHor.altRef,1),mPar:dms(M.parallax,false,2),mRaT:Hh(M.topEq.ra),mDecT:D(M.topEq.dec,1),mAltR:D(M.topHor.altRef,1),noonShadow:L.zlz+L.zdir,qibla:dms(L.Q,false,1),
-  third:T('third'),fajr:T('fajr'),isfar:T('isfar'),sunrise:T('sunrise'),nafila:T('nafila'),dhuhr:T('dhuhr'),asr:T('asr'),asr2:T('asr2'),maghrib:T('maghrib'),isha:T('isha'),
-  mrise:L.evMoon.rise==null?'—':L.fmt(L.evMoon.rise).replace(/ \(.*\)/,''),mtr:L.evMoon.transit==null?'—':L.fmt(L.evMoon.transit).replace(/ \(.*\)/,''),mset:L.evMoon.set==null?'—':L.fmt(L.evMoon.set).replace(/ \(.*\)/,''),
-  sunSign:sgS.name+' '+dms(sgS.deg,false,1),sunMans:MANSION_AR[mS.n-1],moonSign:sgM.name+' '+dms(sgM.deg,false,1),moonMans:MANSION_AR[mM.n-1],age:(L.ageNow/24).toFixed(2),elong:dms(o.elong,false,1),illum:(o.illum*100).toFixed(1)};
- return r;}
-const RCOLS=[['date','التاريخ الميلادي'],['wd','اليوم'],['hij','التاريخ الهجري'],['jd','اليوم اليولياني JD'],
- ['sLon','☉ الطُول السماوي λ'],['sLat','☉ العرض β'],['sRA','☉ المطلع المستقيم α'],['sDec','☉ الميل δ'],['sH','☉ الزاوية الساعية H'],['sAz','☉ السمت'],['sAlt','☉ الارتفاع'],['sAltR','☉ الارتفاع الظاهري'],['sDist','☉ البعد (مليون كم)'],
- ['mLon','☾ الطُول السماوي λ'],['mLat','☾ العرض β'],['mRA','☾ المطلع المستقيم α'],['mDec','☾ الميل δ'],['mH','☾ الزاوية الساعية H'],['mAz','☾ السمت (مركزي)'],['mAlt','☾ الارتفاع (مركزي)'],['mAzT','☾ السمت (مرصدي)'],['mAltT','☾ الارتفاع (مرصدي)'],['mAltR','☾ الارتفاع الظاهري'],['mPar','☾ اختلاف المنظر π'],['mRaT','☾ α′ (مرصدية)'],['mDecT','☾ δ′ (مرصدية)'],['mDist','☾ البعد (كم)'],
- ['noonShadow','ظل الزوال (60 سم)'],['qibla','سمت القبلة'],['third','الثلث الأخير'],['fajr','الفجر'],['isfar','الإسفار'],['sunrise','الشروق'],['nafila','حل النافلة'],['dhuhr','الظهر'],['asr','العصر'],['asr2','آخر العصر'],['maghrib','المغرب'],['isha','العشاء'],
- ['mrise','شروق القمر'],['mtr','زوال القمر'],['mset','غروب القمر'],
- ['sunSign','برج الشمس (لاهيري)'],['sunMans','منزلة الشمس'],['moonSign','برج القمر (لاهيري)'],['moonMans','منزلة القمر'],['age','عمر القمر (يوم)'],['elong','الاستطالة'],['illum','المضيء %']];
-function drawRange(){$('rTbl').innerHTML='<table><thead><tr>'+RCOLS.map(c=>'<th>'+c[1]+'</th>').join('')+'</tr></thead><tbody>'+RROWS.map((r,i)=>'<tr data-i="'+i+'" style="cursor:pointer">'+RCOLS.map(c=>'<td class="n">'+r[c[0]]+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+// ---- جدول الفترة: يلتقط كل بيانات «الحاسب» كما هي معروضة وبالترتيب نفسه ----
+const SEC_ORDER=[['timeKV','الزمن'],['hijriKV','التاريخ الهجري'],['prayKV','الصلاة'],['sunT','☉ الشمس'],['shadowKV','الظل والقبلة'],['moonT','☾ القمر'],['moonKV','☾ القمر'],['crescKV','الهلال']];
+let RKEYS=[],RMETA={};
+const subShort=t=>t.replace(/\s*\(.*$/,'').trim();
+function dayCells(){const out=[];
+ for(const [id,grp] of SEC_ORDER){const el=$(id);if(!el)continue;let sub='';const seen={};
+  const add=(label,val)=>{label=label.replace(/\s+/g,' ').trim();if(!label)return;const base=id+'|'+sub+'|'+label;seen[base]=(seen[base]||0)+1;const key=seen[base]>1?base+'#'+seen[base]:base;out.push({key,grp,sub,label,val:String(val).replace(/\s+/g,' ').trim()});};
+  if(el.classList.contains('kv')){el.querySelectorAll(':scope>div').forEach(d=>{const b=d.querySelector('b'),sp=d.querySelector('span');if(b&&sp)add(b.textContent,sp.textContent);else sub=subShort(d.textContent);});}
+  else{el.querySelectorAll('tbody tr').forEach(tr=>{const td=tr.children;if(td.length===1){sub=subShort(td[0].textContent);return;}
+   const dec=td[2]?td[2].textContent.trim():'',dm=td[3]?td[3].textContent.trim():'';add(td[1].textContent,dec&&dm?dec+' — '+dm:(dec||dm));});}}
+ return out;}
+function mergeKeys(cells){let pos=-1;for(const c of cells){const i=RKEYS.indexOf(c.key);if(i>=0)pos=i;else{RKEYS.splice(pos+1,0,c.key);pos++;RMETA[c.key]={grp:c.grp,sub:c.sub,label:c.label};}}}
+function dayRow(){const L=LAST,inp=L.inp,cells=dayCells(),v={};cells.forEach(c=>v[c.key]=c.val);mergeKeys(cells);
+ return {date:inp.year+'-'+pad(inp.month)+'-'+pad(inp.day),v};}
+const hdrText=k=>{const m=RMETA[k];return m.grp+' · '+(m.sub?m.sub+' · ':'')+m.label;};
+function drawRange(){$('rTbl').innerHTML='<table><thead><tr><th>التاريخ الميلادي</th>'+RKEYS.map(k=>'<th>'+hdrText(k)+'</th>').join('')+'</tr></thead><tbody>'+RROWS.map((r,i)=>'<tr data-i="'+i+'" style="cursor:pointer"><td class="n">'+r.date+'</td>'+RKEYS.map(k=>'<td class="n">'+(r.v[k]===undefined?'—':r.v[k])+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
  $('rTbl').querySelectorAll('tr[data-i]').forEach(tr=>tr.onclick=()=>{const r=RROWS[+tr.dataset.i];setDayFields(r.jdn,r.cal);run();window.scrollTo({top:0,behavior:'smooth'});});}
 async function rangeCalc(){const R=rangeInfo();if(R.err){$('rMsg').textContent=R.err;return;}
- readAbort=false;const snap=snapTime(),keep=manualTime;RROWS=[];
+ readAbort=false;const snap=snapTime(),keep=manualTime;RROWS=[];RKEYS=[];RMETA={};
  for(let j=R.a;j<=R.b;j++){if(readAbort){break;}setDayFields(j,R.cal);run();if($('err').textContent)break;if(!LAST)break;const r=dayRow();r.jdn=j;r.cal=R.cal;RROWS.push(r);
   if((j-R.a)%6===0){$('rMsg').textContent='يُحسب اليوم '+(j-R.a+1)+' من '+R.n+'…';await sleep(0);}}
  restoreTime(snap);manualTime=keep;run();drawRange();$('rMsg').textContent='تم حساب '+RROWS.length+' يوماً. انقر أي صف لعرض تفاصيله، أو نزّل الجدول.';}
